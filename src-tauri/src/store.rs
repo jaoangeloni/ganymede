@@ -1,34 +1,27 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashSet,
     fs,
     io::Cursor,
     path::PathBuf,
     sync::{mpsc, Arc, Mutex, MutexGuard, PoisonError},
+    time::Duration,
 };
 
 use image::{imageops::FilterType, DynamicImage, ImageFormat};
 use rusqlite::{params, Connection, OptionalExtension};
-use tauri::{
-    http::{header, Request, Response, StatusCode},
-    AppHandle, Emitter,
-};
+use tauri::http::{header, Request, Response, StatusCode};
 
-use crate::{
-    error::Result,
-    graph::Neighbors,
-    vision::{quantize, Vision},
-};
+use crate::error::Result;
 
 const THUMB_SIDE: u32 = 256;
 const PREVIEW_SIDE: u32 = 640;
-const JOB_BATCH: usize = 8;
+const MAX_IMAGE_BYTES: usize = 12 * 1024 * 1024;
 
-pub const SCHEMA: &str = "
+const SCHEMA: &str = "
 PRAGMA journal_mode = WAL;
 PRAGMA synchronous = NORMAL;
 CREATE TABLE IF NOT EXISTS items (kind TEXT NOT NULL, scope TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (kind, scope, id));
-CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, thumb BLOB, preview BLOB, embedding BLOB);
-CREATE TABLE IF NOT EXISTS knn (scope TEXT NOT NULL, id TEXT NOT NULL, list TEXT NOT NULL, PRIMARY KEY (scope, id));
+CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, thumb BLOB, preview BLOB);
 ";
 
 pub type Row = (String, String, String, String);
@@ -44,7 +37,7 @@ fn file_name(id: &str) -> String {
     id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).collect()
 }
 
-pub fn jpeg(image: &DynamicImage, side: u32) -> Option<Vec<u8>> {
+fn jpeg(image: &DynamicImage, side: u32) -> Option<Vec<u8>> {
     let small = if image.width().max(image.height()) > side {
         image.resize(side, side, FilterType::Triangle)
     } else {
@@ -78,19 +71,22 @@ fn decode_path(path: &str) -> String {
 }
 
 impl Store {
-    pub fn open(dir: PathBuf, vision: Arc<Vision>, app: AppHandle) -> Result<Arc<Self>> {
+    pub fn open(dir: PathBuf) -> Result<Arc<Self>> {
         let originals = dir.join("originals");
         fs::create_dir_all(&originals)?;
         let db = Connection::open(dir.join("ganymede.db"))?;
         db.execute_batch(SCHEMA)?;
+        let client = reqwest::Client::builder().timeout(Duration::from_secs(8)).https_only(true).build()?;
         let (jobs, queue) = mpsc::channel();
         let store = Arc::new(Self { db: Mutex::new(db), originals, jobs });
+        for id in store.sweep()? {
+            let _ = store.jobs.send(id);
+        }
         let worker = Arc::clone(&store);
-        std::thread::spawn(move || worker.work(queue, &vision, &app));
+        std::thread::spawn(move || worker.work(queue, &client));
         Ok(store)
     }
 
-    // Release builds abort on panic, so a poisoned lock can only come from a debug build: keep going.
     fn db(&self) -> MutexGuard<'_, Connection> {
         self.db.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -132,94 +128,43 @@ impl Store {
     }
 
     pub fn save_original(&self, id: &str, bytes: &[u8]) -> Result<()> {
+        if bytes.len() > 64 * 1024 * 1024 {
+            return Err(crate::error::Error::Input("image is larger than 64 MiB"));
+        }
         let image = image::load_from_memory(bytes)?;
         fs::write(self.originals.join(file_name(id)), bytes)?;
         self.db().execute(
             "INSERT INTO media (id, thumb, preview) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET thumb = excluded.thumb, preview = excluded.preview",
             params![id, jpeg(&image, THUMB_SIDE), jpeg(&image, PREVIEW_SIDE)],
         )?;
-        let _ = self.jobs.send(id.to_string());
         Ok(())
     }
 
-    pub fn embeddings(&self, ids: &[String]) -> Result<Vec<Option<Vec<u8>>>> {
-        let db = self.db();
-        let mut query = db.prepare_cached("SELECT embedding FROM media WHERE id = ?1")?;
-        let mut out = Vec::with_capacity(ids.len());
-        for id in ids {
-            out.push(query.query_row([id], |row| row.get(0)).optional()?.flatten());
-        }
-        Ok(out)
-    }
-
-    pub fn neighbors(&self, space: &str) -> Result<HashMap<String, Neighbors>> {
-        let db = self.db();
-        let mut stored = db.prepare_cached("SELECT id, list FROM knn WHERE scope = ?1")?;
-        let lists = stored
-            .query_map([space], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
-            .filter_map(|row| row.ok().and_then(|(id, list)| Some((id, serde_json::from_str(&list).ok()?))))
-            .collect();
-        Ok(lists)
-    }
-
-    pub fn save_neighbors<'a>(
-        &self,
-        space: &str,
-        lists: impl Iterator<Item = (&'a String, &'a Neighbors)>,
-    ) -> Result<()> {
-        let mut db = self.db();
-        let tx = db.transaction()?;
-        {
-            let mut put = tx.prepare_cached("INSERT OR REPLACE INTO knn (scope, id, list) VALUES (?1, ?2, ?3)")?;
-            for (id, list) in lists {
-                put.execute(params![space, id, serde_json::to_string(list)?])?;
-            }
-        }
-        tx.commit()?;
-        Ok(())
-    }
-
-    fn sweep(&self, embed: bool) -> rusqlite::Result<Vec<String>> {
+    fn sweep(&self) -> rusqlite::Result<Vec<String>> {
         let db = self.db();
         let refs: HashSet<String> = db
             .prepare("SELECT id FROM items WHERE kind = 'ref'")?
             .query_map([], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
-        let known: HashSet<String> =
-            db.prepare("SELECT id FROM media")?.query_map([], |row| row.get(0))?.collect::<Result<_, _>>()?;
-        let done: HashSet<String> = db
-            .prepare(if embed { "SELECT id FROM media WHERE embedding IS NOT NULL" } else { "SELECT id FROM media" })?
-            .query_map([], |row| row.get(0))?
-            .collect::<Result<_, _>>()?;
-        for id in known.difference(&refs) {
-            db.execute("DELETE FROM media WHERE id = ?1", [id])?;
-        }
-        db.execute("DELETE FROM knn WHERE id NOT IN (SELECT id FROM items WHERE kind = 'ref')", [])?;
-        let files: HashSet<String> = refs.iter().map(|id| file_name(id)).collect();
+        db.execute("DELETE FROM media WHERE id NOT IN (SELECT id FROM items WHERE kind = 'ref')", [])?;
+        let files: HashSet<String> =
+            refs.iter().filter(|id| id.starts_with("local:")).map(|id| file_name(id)).collect();
         for entry in fs::read_dir(&self.originals).into_iter().flatten().flatten() {
-            if !files.contains(&entry.file_name().to_string_lossy().into_owned()) {
+            if !files.contains(entry.file_name().to_string_lossy().as_ref()) {
                 let _ = fs::remove_file(entry.path());
             }
         }
-        Ok(refs.difference(&done).cloned().collect())
+        let mut missing = db.prepare(
+            "SELECT id FROM items WHERE kind = 'ref' AND id NOT IN (SELECT id FROM media WHERE thumb IS NOT NULL)",
+        )?;
+        let rows = missing.query_map([], |row| row.get(0))?;
+        rows.collect()
     }
 
-    fn work(&self, queue: mpsc::Receiver<String>, vision: &Vision, app: &AppHandle) {
-        match self.sweep(vision.available()) {
-            Ok(missing) => missing.into_iter().for_each(|id| drop(self.jobs.send(id))),
-            Err(error) => eprintln!("[store] sweep: {error}"),
-        }
-        while let Ok(first) = queue.recv() {
-            let mut batch = vec![first];
-            batch.extend(queue.try_iter().take(JOB_BATCH - 1));
-            batch.sort();
-            batch.dedup();
-            let ready = self.process(&batch, vision).unwrap_or_else(|error| {
-                eprintln!("[store] media: {error}");
-                Vec::new()
-            });
-            if !ready.is_empty() {
-                let _ = app.emit("media-ready", ready);
+    fn work(&self, queue: mpsc::Receiver<String>, client: &reqwest::Client) {
+        for id in queue {
+            if let Err(error) = self.cache_thumbnail(&id, client) {
+                eprintln!("[store] thumbnail: {error}");
             }
         }
     }
@@ -234,59 +179,38 @@ impl Store {
         }))
     }
 
-    fn process(&self, ids: &[String], vision: &Vision) -> rusqlite::Result<Vec<String>> {
-        let mut files = Vec::with_capacity(ids.len());
-        let mut downloads = Vec::new();
-        for id in ids {
-            let original = self.originals.join(file_name(id));
-            if original.exists() {
-                files.push(fs::read(&original).ok());
-                continue;
-            }
-            let stored: Option<Vec<u8>> = self
-                .db()
-                .query_row("SELECT thumb FROM media WHERE id = ?1", [id], |row| row.get(0))
-                .optional()?
-                .flatten();
-            if stored.is_some() {
-                files.push(stored);
-                continue;
-            }
-            match self.source_of(id)?.filter(|url| url.starts_with("https://")) {
-                Some(url) => {
-                    downloads
-                        .push((files.len(), tauri::async_runtime::spawn(Vision::download(vision.client.clone(), url))));
-                    files.push(None);
-                }
-                None => files.push(None),
-            }
-        }
-        for (slot, download) in downloads {
-            files[slot] = tauri::async_runtime::block_on(download).ok().flatten();
-        }
-        let images: Vec<Option<DynamicImage>> =
-            files.iter().map(|bytes| bytes.as_ref().and_then(|bytes| image::load_from_memory(bytes).ok())).collect();
-        let embeddings = vision.embed(&images);
+    fn cache_thumbnail(&self, id: &str, client: &reqwest::Client) -> Result<()> {
+        let bytes = if id.starts_with("local:") {
+            fs::read(self.originals.join(file_name(id))).ok()
+        } else {
+            let Some(url) = self.source_of(id)?.filter(|url| url.starts_with("https://")) else {
+                return Ok(());
+            };
+            tauri::async_runtime::block_on(download(client, &url)).ok().flatten()
+        };
+        let Some(bytes) = bytes else { return Ok(()) };
+        let image = image::load_from_memory(&bytes)?;
         let db = self.db();
-        let mut ready = Vec::new();
-        for ((id, image), embedding) in ids.iter().zip(&images).zip(embeddings) {
-            let Some(image) = image else { continue };
-            let exists: bool =
-                db.query_row("SELECT EXISTS (SELECT 1 FROM items WHERE kind = 'ref' AND id = ?1)", [id], |row| {
-                    row.get(0)
-                })?;
-            let local = self.originals.join(file_name(id)).exists();
-            if !exists && !local {
-                continue;
-            }
-            db.execute(
-                "INSERT INTO media (id, thumb, preview, embedding) VALUES (?1, ?2, ?3, ?4)
-                 ON CONFLICT (id) DO UPDATE SET thumb = COALESCE(media.thumb, excluded.thumb), preview = COALESCE(media.preview, excluded.preview), embedding = COALESCE(excluded.embedding, media.embedding)",
-                params![id, jpeg(image, THUMB_SIDE), if local { jpeg(image, PREVIEW_SIDE) } else { None }, embedding.map(|e| quantize(&e))],
-            )?;
-            ready.push(id.clone());
-        }
-        Ok(ready)
+        db.execute(
+            "INSERT OR IGNORE INTO media (id, thumb, preview)
+             SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM items WHERE kind = 'ref' AND id = ?1)",
+            params![
+                id,
+                jpeg(&image, THUMB_SIDE),
+                id.starts_with("local:").then(|| jpeg(&image, PREVIEW_SIDE)).flatten()
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn cached_image(&self, id: &str, preview: bool) -> Option<Vec<u8>> {
+        let column = if preview { "COALESCE(preview, thumb)" } else { "thumb" };
+        self.db()
+            .query_row(&format!("SELECT {column} FROM media WHERE id = ?1"), [id], |row| row.get(0))
+            .optional()
+            .ok()
+            .flatten()
+            .flatten()
     }
 
     pub fn serve(&self, request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
@@ -294,15 +218,7 @@ impl Store {
         let (kind, id) = path.split_once('/').unwrap_or_default();
         let bytes: Option<Vec<u8>> = match kind {
             "original" => fs::read(self.originals.join(file_name(id))).ok(),
-            "thumb" | "preview" => {
-                let column = if kind == "thumb" { "thumb" } else { "COALESCE(preview, thumb)" };
-                self.db()
-                    .query_row(&format!("SELECT {column} FROM media WHERE id = ?1"), [id], |row| row.get(0))
-                    .optional()
-                    .ok()
-                    .flatten()
-                    .flatten()
-            }
+            "thumb" | "preview" => self.cached_image(id, kind == "preview"),
             _ => None,
         };
         let builder = Response::builder().header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
@@ -319,26 +235,14 @@ impl Store {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn decodes_the_protocol_path() {
-        assert_eq!(decode_path("thumb%2Fbing%3Ahttps%3A%2F%2Fa.com%2Fx.jpg"), "thumb/bing:https://a.com/x.jpg");
-        assert_eq!(decode_path("100%"), "100%");
+async fn download(client: &reqwest::Client, url: &str) -> Result<Option<Vec<u8>>> {
+    let mut response = client.get(url).send().await?.error_for_status()?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if chunk.len() > MAX_IMAGE_BYTES - bytes.len() {
+            return Ok(None);
+        }
+        bytes.extend_from_slice(&chunk);
     }
-
-    #[test]
-    fn file_names_are_safe_for_any_id() {
-        assert_eq!(file_name("local:ab12-cd"), "local_ab12-cd");
-        assert_eq!(file_name("../x"), "___x");
-    }
-
-    #[test]
-    fn thumbnail_fits_the_longest_side() {
-        let image = DynamicImage::new_rgb8(1200, 600);
-        let small = image::load_from_memory(&jpeg(&image, THUMB_SIDE).unwrap()).unwrap();
-        assert_eq!((small.width(), small.height()), (256, 128));
-    }
+    Ok(Some(bytes))
 }

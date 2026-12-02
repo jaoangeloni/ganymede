@@ -2,10 +2,6 @@ node_modules
 dist
 target
 src-tauri/gen/schemas
-src-tauri/models/*.onnx
-src-tauri/models/*.dll
-src-tauri/models/*.so
-src-tauri/models/*.dylib
 .env
 .env.*
 *.log

@@ -1,0 +1,108 @@
+import { MOD } from "../../../lib/platform";
+import { Icon, type IconName } from "../../../components/Icon";
+import { zoomPercent } from "../camera";
+
+export type Tool = "select" | "note" | "shape";
+type ToolDef = { id: Tool; icon: IconName; label: string; keys: string };
+
+const SIZE = 32;
+const GAP = 2;
+const ZOOM_STEP = 1.25;
+
+export function viewShortcut(key: string, onFit: () => void, onZoom: (factor?: number) => void): boolean {
+  const keys: Record<string, () => void> = {
+    e: onFit,
+    "0": () => onZoom(),
+    "=": () => onZoom(ZOOM_STEP),
+    "+": () => onZoom(ZOOM_STEP),
+    "-": () => onZoom(1 / ZOOM_STEP),
+  };
+  const run = keys[key];
+  run?.();
+  return run !== undefined;
+}
+
+interface Props {
+  tools: ToolDef[];
+  tool: Tool;
+  onTool(tool: Tool): void;
+  onImport(): void;
+  zoom: { scale: number; onFit(): void; fitLabel: string; onActual(): void };
+}
+
+export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
+  const index = tools.findIndex((item) => item.id === tool);
+  const button =
+    "relative grid shrink-0 place-items-center rounded-md transition-[color,background-color,scale] duration-150 active:scale-90";
+  return (
+    <div className="pointer-events-none absolute top-11 bottom-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-230 ease-swift">
+      <div
+        role="toolbar"
+        aria-label="Tools"
+        aria-orientation="vertical"
+        className="workspace-toolbar pointer-events-auto flex flex-col items-center gap-0.5 rounded-xl bg-surface p-1"
+      >
+        <div className="relative flex flex-col" style={{ gap: GAP }}>
+          <span
+            aria-hidden
+            className="absolute top-0 left-0 rounded-md bg-primary transition-[translate,opacity] duration-260 ease-swift"
+            style={{
+              width: SIZE,
+              height: SIZE,
+              translate: `0 ${index * (SIZE + GAP)}px`,
+              opacity: index >= 0 ? 1 : 0,
+            }}
+          />
+          {tools.map((item) => {
+            const on = item.id === tool;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={item.id === tool}
+                onClick={() => onTool(item.id)}
+                data-tooltip={`${item.label} (${item.keys})`}
+                aria-label={item.label}
+                className={`${button} ${on ? "text-on-primary" : "text-muted hover:bg-skeleton hover:text-fg"}`}
+                style={{ width: SIZE, height: SIZE }}
+              >
+                <Icon name={item.icon} size={16} variant="duotone" />
+              </button>
+            );
+          })}
+        </div>
+        <span className="my-1 h-px w-5 bg-line" />
+        <button
+          type="button"
+          onClick={onImport}
+          data-tooltip={`Import image files (${MOD}O)`}
+          aria-label="Import image files"
+          className={`${button} brand-icon hover:bg-skeleton`}
+          style={{ width: SIZE, height: SIZE }}
+        >
+          <Icon name="image" size={16} variant="duotone" />
+        </button>
+        <span className="my-1 h-px w-5 bg-line" />
+        <button
+          type="button"
+          onClick={zoom.onFit}
+          data-tooltip={`${zoom.fitLabel} (${MOD}E)`}
+          aria-label={zoom.fitLabel}
+          className={`${button} text-muted hover:bg-skeleton hover:text-fg`}
+          style={{ width: SIZE, height: SIZE }}
+        >
+          <Icon name="fit" size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={zoom.onActual}
+          data-tooltip={`Actual size (${MOD}0)`}
+          className={`${button} text-xs text-muted tabular-nums hover:bg-skeleton hover:text-fg`}
+          style={{ width: SIZE, height: 26 }}
+        >
+          {zoomPercent(zoom.scale)}%
+        </button>
+      </div>
+    </div>
+  );
+}

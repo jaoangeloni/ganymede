@@ -37,7 +37,7 @@ export function ConfirmDialog({ title, body, action, onConfirm, onClose }: Confi
               onConfirm();
               dialog.current?.close();
             }}
-            className="h-9 rounded-lg bg-danger px-3.5 font-medium text-white transition-[filter,scale] duration-150 hover:brightness-110 active:scale-95"
+            className="h-9 rounded-lg bg-danger px-3.5 font-medium text-on-danger transition-[filter,scale] duration-150 hover:brightness-110 active:scale-95"
           >
             {action}
           </button>

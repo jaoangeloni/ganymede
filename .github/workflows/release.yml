@@ -28,9 +28,6 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf
       - run: bun install --frozen-lockfile
-      - run: bun run model
-      - name: CLIP runs on this platform
-        run: cargo test --manifest-path src-tauri/Cargo.toml clip_produces_normalized_embeddings -- --ignored
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

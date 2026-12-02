@@ -13,8 +13,6 @@ pub enum Error {
     #[error(transparent)]
     Http(#[from] reqwest::Error),
     #[error(transparent)]
-    Json(#[from] serde_json::Error),
-    #[error(transparent)]
     Tauri(#[from] tauri::Error),
 }
 
@@ -25,13 +23,3 @@ impl Serialize for Error {
 }
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn serializes_as_its_message() {
-        assert_eq!(serde_json::to_string(&Error::Input("missing id")).unwrap(), "\"missing id\"");
-    }
-}

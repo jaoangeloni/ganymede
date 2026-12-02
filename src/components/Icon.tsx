@@ -1,46 +1,94 @@
 const PATHS = {
+  down: "M6 9l6 6 6-6",
+  enter: "M19 5v8H5m5-5l-5 5 5 5",
   check: "M5 12.5l4.5 4.5L19 7.5",
+  minus: "M6 12h12",
+  maximize: "M5.5 5.5h13v13h-13z",
   close: "M6 6l12 12M18 6L6 18",
   external: "M8 16l8-8M9.5 8H16v6.5",
   plus: "M12 5v14M5 12h14",
   more: "M6.5 12a1 1 0 11-2 0 1 1 0 012 0zM13 12a1 1 0 11-2 0 1 1 0 012 0zM19.5 12a1 1 0 11-2 0 1 1 0 012 0z",
   sidebar: "M4 5h16v14H4zM10 5v14",
-  minimize: "M7 12h10",
-  grip: "M8.75 6.5a.75.75 0 101.5 0 .75.75 0 10-1.5 0M13.75 6.5a.75.75 0 101.5 0 .75.75 0 10-1.5 0M8.75 12a.75.75 0 101.5 0 .75.75 0 10-1.5 0M13.75 12a.75.75 0 101.5 0 .75.75 0 10-1.5 0M8.75 17.5a.75.75 0 101.5 0 .75.75 0 10-1.5 0M13.75 17.5a.75.75 0 101.5 0 .75.75 0 10-1.5 0",
-  maximize: "M8 5.5h8A2.5 2.5 0 0118.5 8v8a2.5 2.5 0 01-2.5 2.5H8A2.5 2.5 0 015.5 16V8A2.5 2.5 0 018 5.5z",
-  restore: "M7 9h7a2 2 0 012 2v7a2 2 0 01-2 2H7a2 2 0 01-2-2v-7a2 2 0 012-2zM9 5.5h7.5A2.5 2.5 0 0119 8v7.5",
-  hand: "M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-.5a6 6 0 01-4.6-2.2L4 15.6a1.5 1.5 0 012.3-1.9L8 15.5",
-  marquee: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M11 4h2M11 20h2M4 11v2M20 11v2",
+  rectangle: "M7 6.5h10A1.5 1.5 0 0118.5 8v8a1.5 1.5 0 01-1.5 1.5H7A1.5 1.5 0 015.5 16V8A1.5 1.5 0 017 6.5z",
+  raise: "M12 18V7M7.5 11.5L12 7l4.5 4.5",
+  lower: "M12 6v11M7.5 12.5L12 17l4.5-4.5",
+  top: "M6 5h12M12 19V9.5M7.5 14L12 9.5l4.5 4.5",
+  bottom: "M6 19h12M12 5v9.5M7.5 10l4.5 4.5 4.5-4.5",
+  cursor: "M5.5 4 19 13l-6.25 1 2.5 5.5-2.5 1.25-2.5-5.5-4.75 4.25z",
   fit: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 12h6M12 9v6",
-  board: "M3 5h11v9H3zM10 10h11v9H10z",
-  expand: "M4 14v6h6M20 10V4h-6M4 20l6-6M20 4l-6 6",
-  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   left: "M15 6l-6 6 6 6",
-  down: "M6 9l6 6 6-6",
-  up: "M6 15l6-6 6 6",
   right: "M9 6l6 6-6 6",
-  image: "M4 5h16v14H4zM4 16l5-5 5 5M13 15l2.5-2.5L20 17M14.5 9a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0",
-  search: "M4 10.5a6.5 6.5 0 1013 0 6.5 6.5 0 10-13 0M15.5 15.5L20 20",
-  sliders: "M4 8h8M16 8h4M12 8a2 2 0 104 0 2 2 0 10-4 0M4 16h3M11 16h9M7 16a2 2 0 104 0 2 2 0 10-4 0",
-  save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
   folder: "M3.5 6.5a1 1 0 011-1h5l2 2.5h8a1 1 0 011 1v9a1 1 0 01-1 1h-15a1 1 0 01-1-1z",
-  cluster: "M4 14.5a5 5 0 1010 0 5 5 0 10-10 0M14 7.5a3 3 0 106 0 3 3 0 10-6 0M16 16a2 2 0 104 0 2 2 0 10-4 0",
-  map: "M3.5 4.5h5v5h-5zM15.5 7.5h5v5h-5zM6.5 15.5h5v5h-5zM8.5 7.6L15.5 9.4M6.7 9.5L8.3 15.5M15.2 12.5L11.5 15.8",
-  orbit: "M9 12a3 3 0 106 0 3 3 0 10-6 0M19.7 8.4A8.5 8.5 0 1115.6 4.3M16.4 6a1.6 1.6 0 103.2 0 1.6 1.6 0 10-3.2 0",
-  release: "M4 15a5 5 0 1010 0 5 5 0 10-10 0M13.5 10.5L20 4M15 4h5v5",
-  join: "M4 15a5 5 0 1010 0 5 5 0 10-10 0M20 4l-7 7M13 6.5V11h4.5",
+  image: "M4 5h16v14H4zM4 16l5-5 5 5M13 15l2.5-2.5L20 17M14.5 9a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0",
+  connect: "M4 17h5c4 0 2-10 6-10h5m-4-4 4 4-4 4",
+  search: "M4 10.5a6.5 6.5 0 1013 0 6.5 6.5 0 10-13 0M15.5 15.5L20 20",
   eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM9.5 12a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0",
   copy: "M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9",
   pencil: "M4.5 19.5l1-4L16 5l3 3L8.5 18.5zM14 7l3 3",
-  note: "M5 4h14v10.5L14.5 20H5zM14.5 20v-5.5H19",
   trash: "M4.5 7h15M10 7V4.5h4V7M6.5 7l.9 12.5h9.2l.9-12.5M10 11v5M14 11v5",
-  popout: "M14 5h5v5M19 5l-7 7M17 14v3.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 015 17.5v-9A1.5 1.5 0 016.5 7H10",
-  dock: "M19 5l-7 7M12 7.5V12h4.5M17 14v3.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 015 17.5v-9A1.5 1.5 0 016.5 7H10",
 };
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof PATHS | "note";
 
-export function Icon({ name, size = 16 }: { name: IconName; size?: number | string }) {
+const DUOTONE: Partial<Record<keyof typeof PATHS, readonly [string, string?, string?]>> = {
+  sidebar: [
+    "M5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5Z",
+    "M5.5 5H10v14H5.5A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5ZM14 8h3a1 1 0 1 1 0 2h-3a1 1 0 0 1 0-2Zm0 4h3a1 1 0 1 1 0 2h-3a1 1 0 0 1 0-2Z",
+  ],
+  image: [
+    "M6.5 4h11A3.5 3.5 0 0 1 21 7.5v9a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4Z",
+    "M3 16l5.2-5.1a1.4 1.4 0 0 1 2 0l3.3 3.5 1.7-1.8a1.4 1.4 0 0 1 2 0L21 16.5a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z",
+    "M19 8.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+  ],
+  rectangle: [
+    "M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+    "M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v10h12V7z",
+  ],
+  folder: [
+    "M5.5 4.5h3.6a2.5 2.5 0 0 1 1.77.73l1.77 1.77h5.86A2.5 2.5 0 0 1 21 9.5v7A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5V7a2.5 2.5 0 0 1 2.5-2.5Z",
+    "M5.5 10h13a2.5 2.5 0 0 1 2.5 2.5v4a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-4A2.5 2.5 0 0 1 5.5 10Z",
+    "M5 9V7a.75.75 0 0 1 .75-.75h3.1a.75.75 0 0 1 .53.22L11.9 9Z",
+  ],
+  more: ["M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],
+};
+
+export function Icon({ name, size = 16, variant }: { name: IconName; size?: number | string; variant?: "duotone" }) {
+  if (name === "note") {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
+        <path
+          d="M7 3h10a3 3 0 0 1 3 3v8.25a3 3 0 0 1-.88 2.12l-3.75 3.75a3 3 0 0 1-2.12.88H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"
+          fill="var(--note-paper)"
+          stroke="var(--note-ink)"
+          strokeWidth={1.4}
+        />
+        <path
+          d="M8.5 7.5h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Zm0 4h4a1 1 0 1 1 0 2h-4a1 1 0 1 1 0-2Z"
+          fill="var(--note-ink)"
+        />
+        <path
+          d="M13.75 20.55V17a2.5 2.5 0 0 1 2.5-2.5h3.3a2.6 2.6 0 0 1-.65 1.55l-3.85 3.85a2.5 2.5 0 0 1-1.3.65Z"
+          fill="var(--note)"
+          stroke="var(--note-ink)"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  const solid = variant === "duotone" ? DUOTONE[name] : undefined;
+  if (solid) {
+    const [body, detail, accent] = solid;
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" fillRule="evenodd" aria-hidden>
+        <path d={body} opacity={detail ? 0.42 : undefined} />
+        {detail && <path d={detail} />}
+        {accent && (
+          <path d={accent} fill="var(--icon-accent, currentColor)" stroke="currentColor" strokeLinejoin="round" />
+        )}
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 24 24"
@@ -53,7 +101,19 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number | stri
       strokeLinejoin="round"
       aria-hidden
     >
-      <path d={PATHS[name]} />
+      {name === "cursor" && variant === "duotone" ? (
+        <path d={PATHS.cursor} fill="currentColor" fillOpacity={0.42} />
+      ) : (
+        <path d={PATHS[name]} />
+      )}
     </svg>
+  );
+}
+
+export function SearchIcon({ className = "" }: { className?: string }) {
+  return (
+    <span className={`search-icon ${className}`}>
+      <Icon name="search" size={15} />
+    </span>
   );
 }

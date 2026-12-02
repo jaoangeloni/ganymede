@@ -11,62 +11,7 @@ export interface Reference {
   author?: string;
   title?: string;
   alt?: string;
-  palette?: string[];
 }
-
-export interface WaveTimings {
-  waitMs: number;
-  rankMs: number;
-  visionMs: number;
-  candidates: number;
-}
-
-export interface SearchWave {
-  plan: SearchPlan;
-  pool: Reference[];
-  timings: WaveTimings;
-}
-
-export interface SearchPlan {
-  queries: string[];
-  avoid: string[];
-  filters?: string;
-}
-
-interface SearchIteration {
-  plan: SearchPlan;
-  results: Reference[];
-}
-
-export interface SearchSession {
-  prompt: string;
-  iterations: SearchIteration[];
-  approved: Reference[];
-  target: SearchTarget;
-  seed: Reference[];
-}
-
-export interface SearchTarget {
-  spaceId?: string;
-  collectionId?: string;
-}
-
-export interface Collection {
-  id: string;
-  name: string;
-  refIds: string[];
-  prompt?: string;
-  spaceId?: string;
-}
-
-interface Placed {
-  id: string;
-  x: number;
-  y: number;
-}
-
-export type SpaceNode =
-  (Placed & { kind: "ref"; refId: string }) | (Placed & { kind: "collection"; collectionId: string });
 
 export interface Pin {
   refId: string;
@@ -82,38 +27,56 @@ export interface BoardNote {
   y: number;
   w: number;
   text: string;
+  title?: string;
+  fontSize?: number;
   angle?: number;
 }
 
+export interface BoardShape {
+  text?: string;
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type Side = "top" | "right" | "bottom" | "left";
+
 export interface BoardLink {
+  fromSide?: Side;
+  toSide?: Side;
   id: string;
   from: string;
   to: string;
 }
 
-export interface Board {
+export interface BoardFolder {
+  id: string;
+  name: string;
+  itemIds: string[];
+}
+
+interface Board {
   viewport: Viewport;
   pins: Pin[];
   notes?: BoardNote[];
+  shapes?: BoardShape[];
   links?: BoardLink[];
+  order?: string[];
+  folders?: BoardFolder[];
 }
 
 export interface Space {
   id: string;
   name: string;
-  viewport: Viewport;
-  nodes: SpaceNode[];
   board: Board;
-  places?: Record<string, Point>;
 }
 
 export interface Library {
   refs: Record<string, Reference>;
-  collections: Collection[];
   spaces: Space[];
 }
-
-export type View = { kind: "space"; id: string } | { kind: "collection"; id: string } | { kind: "home" };
 
 export interface Box {
   x: number;

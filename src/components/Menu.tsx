@@ -3,16 +3,14 @@ import { Icon, type IconName } from "./Icon";
 
 export function Menu({
   label,
-  text,
-  icon = "more",
+  value,
   children,
-  className = "",
+  variant,
 }: {
   label: string;
-  text?: ReactNode;
-  icon?: IconName;
+  value?: string;
   children: ReactNode;
-  className?: string;
+  variant?: "duotone";
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -27,10 +25,17 @@ export function Menu({
         type="button"
         popoverTarget={id}
         aria-label={label}
-        title={label}
-        className={`shrink-0 transition-[color,background-color,scale] duration-150 active:scale-95 ${text ? "rounded-lg px-3 py-1.5" : "grid size-6 place-items-center rounded-md text-muted hover:bg-skeleton hover:text-fg"} ${className}`}
+        data-tooltip={label}
+        className={`rounded-md transition-[color,background-color,scale] duration-150 hover:bg-skeleton hover:text-fg active:scale-95 ${value ? "flex h-7 min-w-0 items-center gap-1 px-1.5 text-left text-xs font-medium text-fg" : "grid size-8 shrink-0 place-items-center text-muted"}`}
       >
-        {text ?? <Icon name={icon} size={14} />}
+        {value ? (
+          <>
+            <span className="flex-1 truncate">{value}</span>
+            <Icon name="down" size={13} />
+          </>
+        ) : (
+          <Icon name="more" size={14} variant={variant} />
+        )}
       </button>
       <div
         id={id}
@@ -54,7 +59,7 @@ export function Menu({
           "--menu-from": position.bottom === undefined ? "-4px" : "4px",
           transformOrigin: `${position.right === undefined ? "left" : "right"} ${position.bottom === undefined ? "top" : "bottom"}`,
         }}
-        className="pointer-events-auto fixed m-0 min-w-44 rounded-xl border border-line bg-surface p-1 text-fg shadow-float open:animate-menu-in"
+        className="pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-44 overflow-auto rounded-xl border border-line bg-surface p-1 text-fg shadow-float open:animate-menu-in"
       >
         {children}
       </div>
@@ -62,10 +67,21 @@ export function Menu({
   );
 }
 
-export function MenuItem({ icon, onClick, children }: { icon?: IconName; onClick(): void; children: ReactNode }) {
+export function MenuItem({
+  icon,
+  selected,
+  onClick,
+  children,
+}: {
+  icon?: IconName;
+  selected?: boolean;
+  onClick(): void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={(event) => {
         event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
         onClick();
@@ -77,7 +93,8 @@ export function MenuItem({ icon, onClick, children }: { icon?: IconName; onClick
           <Icon name={icon} size={15} />
         </span>
       )}
-      {children}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {selected && <Icon name="check" size={14} />}
     </button>
   );
 }

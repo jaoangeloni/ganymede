@@ -1,0 +1,103 @@
+import { useId, useState, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Icon } from "../../../components/Icon";
+import { IconButton } from "../../../components/IconButton";
+import type { BoardFolder } from "../../../types";
+import { LayerNameField } from "./LayerNameField";
+
+interface Props {
+  folder: BoardFolder;
+  editing: boolean;
+  selected: boolean | "mixed";
+  count: number;
+  onSelect(event: MouseEvent<HTMLButtonElement>): void;
+  onEdit(): void;
+  onRename(name: string): void;
+  onRemove(): void;
+  onDragStart(event: DragEvent<HTMLButtonElement>): void;
+  onDragEnd(): void;
+  onMove(event: KeyboardEvent<HTMLButtonElement>): void;
+  children: ReactNode;
+}
+
+export function LayerFolder({
+  folder,
+  editing,
+  selected,
+  count,
+  onSelect,
+  onEdit,
+  onRename,
+  onRemove,
+  onDragStart,
+  onDragEnd,
+  onMove,
+  children,
+}: Props) {
+  const [expanded, setExpanded] = useState(true);
+  const contents = useId();
+  const icon = (
+    <span className="brand-icon shrink-0">
+      <Icon name="folder" size={15} variant="duotone" />
+    </span>
+  );
+
+  return (
+    <>
+      <div
+        data-layer-row
+        className={`flex h-8 min-w-0 items-center gap-0.5 rounded-md ${selected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
+      >
+        <IconButton
+          icon="right"
+          label={`${expanded ? "Collapse" : "Expand"} ${folder.name}`}
+          aria-expanded={expanded}
+          aria-controls={contents}
+          onClick={() => setExpanded(!expanded)}
+          size={12}
+          className={`size-6 [&_svg]:transition-transform ${expanded ? "[&_svg]:rotate-90" : ""}`}
+        />
+        {editing ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {icon}
+            <LayerNameField label="Folder name" name={folder.name} onFinish={onRename} />
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-layer-name
+            data-tooltip={folder.name}
+            aria-pressed={selected}
+            aria-keyshortcuts="F2 Delete Alt+ArrowUp Alt+ArrowDown"
+            draggable
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onClick={onSelect}
+            onDoubleClick={onEdit}
+            onKeyDown={(event) => {
+              if (event.key === "Delete") {
+                event.preventDefault();
+                onRemove();
+                return;
+              }
+              if (event.key === "F2") onEdit();
+              onMove(event);
+            }}
+            className="flex min-w-0 flex-1 cursor-grab items-center gap-2 rounded-md py-1 text-left text-sm font-medium active:cursor-grabbing"
+          >
+            {icon}
+            <span className="truncate">{folder.name}</span>
+          </button>
+        )}
+        <span className="shrink-0 px-1 text-xs text-muted tabular-nums">{count}</span>
+      </div>
+      <div className="folder-contents" data-open={expanded || undefined} inert={!expanded}>
+        <ul
+          id={contents}
+          className="ml-3.5 min-h-0 space-y-0.5 overflow-hidden border-l border-line pl-2 [&>li:first-child]:mt-0.5"
+        >
+          {children}
+        </ul>
+      </div>
+    </>
+  );
+}

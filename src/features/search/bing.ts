@@ -1,0 +1,66 @@
+import type { Reference } from "../../types";
+import { fetchBing } from "../../lib/api";
+
+interface BingMeta {
+  murl?: string;
+  purl?: string;
+  turl?: string;
+  t?: string;
+  desc?: string;
+}
+
+const ENTITIES: Record<string, string> = { quot: '"', amp: "&", apos: "'", lt: "<", gt: ">" };
+const RESULT_LINK = /<a\b(?:[^>"]|"[^"]*")*?\bclass="iusc"(?:[^>"]|"[^"]*")*>/g;
+const PAGE_SIZE = 35;
+
+const decodeEntities = (text: string) =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|quot|amp|apos|lt|gt);/gi, (entity, name: string) => {
+    if (name[0] !== "#") return ENTITIES[name.toLowerCase()] ?? entity;
+    return String.fromCodePoint(name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
+  });
+
+const clean = (text?: string) => text?.replace(/[\uE000\uE001]/g, "").trim() || undefined;
+
+function fromBing(meta: BingMeta, width: number, height: number): Reference | null {
+  const { murl, purl, turl } = meta;
+  if (!murl || !purl || !/^https?:\/\//.test(purl) || !turl?.startsWith("https://")) return null;
+
+  const title = clean(meta.t);
+  const description = clean(meta.desc);
+  return {
+    id: `bing:${murl}`,
+    source: "bing",
+    imageUrl: murl.startsWith("https://") ? murl : turl,
+    thumbUrl: turl,
+    sourceUrl: purl,
+    width,
+    height,
+    title,
+    alt: description !== title ? description : undefined,
+  };
+}
+
+function parseBing(html: string): Reference[] {
+  const refs: Reference[] = [];
+  for (const [tag] of html.matchAll(RESULT_LINK)) {
+    const meta = tag.match(/\sm="([^"]*)"/)?.[1];
+    if (!meta) continue;
+    try {
+      const width = Number(tag.match(/[?&;]expw=(\d+)/)?.[1] ?? 0);
+      const height = Number(tag.match(/[?&;]exph=(\d+)/)?.[1] ?? 0);
+      const ref = fromBing(JSON.parse(decodeEntities(meta)), width, height);
+      if (ref) refs.push(ref);
+    } catch {}
+  }
+  return refs;
+}
+
+export async function searchBing(query: string, page: number): Promise<Reference[]> {
+  const params = new URLSearchParams({
+    q: query,
+    first: String(page * PAGE_SIZE),
+    count: String(PAGE_SIZE),
+    mmasync: "1",
+  });
+  return parseBing(await fetchBing(`https://www.bing.com/images/async?${params}`));
+}

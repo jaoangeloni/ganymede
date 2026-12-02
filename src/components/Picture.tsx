@@ -1,43 +1,61 @@
 import { useState } from "react";
+import { mediaUrl } from "../lib/api";
 import { srcOf } from "../lib/images";
 import type { Reference } from "../types";
+import { ImagePlaceholder } from "./ImagePlaceholder";
 
-const previewWidth = (reference: Reference) => (reference.source === "bing" ? 474 : 640);
-
-export const needsSharp = (reference: Reference, pixels: number) => pixels > previewWidth(reference) * 1.2;
+export const needsSharp = (reference: Reference, pixels: number) =>
+  pixels > (reference.source === "bing" ? 474 : 640) * 1.2;
 
 interface Props {
   reference: Reference;
   sharp: boolean;
   alt?: string;
-  onLoad?(): void;
-  onError?(): void;
+  loading?: "lazy" | "eager";
+  fit?: "cover" | "contain";
+  onSize?(width: number, height: number): void;
 }
 
-export function Picture({ reference, sharp, alt = "", onLoad, onError }: Props) {
-  const [upgraded, setUpgraded] = useState(false);
-  const large = srcOf(reference.imageUrl);
+export function Picture({ reference, sharp, alt = "", loading, fit = "cover", onSize }: Props) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState<string[]>([]);
+  const original = srcOf(reference.imageUrl);
+  const cached = reference.source === "local" ? "" : mediaUrl("thumb", reference.id);
+  const source = [srcOf(reference.thumbUrl), original, cached].find((url) => url && !failed.includes(url));
+  const mark = (url: string) => setLoaded((current) => (current.includes(url) ? current : [...current, url]));
+  const fail = (url: string) => setFailed((current) => [...current, url]);
+  const className = fit === "cover" ? "object-cover" : "object-contain";
+  const shown = source !== undefined && loaded.includes(source);
+
   return (
     <>
-      <img
-        src={srcOf(reference.thumbUrl)}
-        alt={alt}
-        draggable={false}
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onLoad={onLoad}
-        onError={onError}
-        className="size-full object-cover"
-      />
-      {sharp && large && reference.imageUrl !== reference.thumbUrl && (
+      {!shown && <ImagePlaceholder unavailable={!source} alt={alt} />}
+      {source && (
         <img
-          src={large}
+          src={source}
+          alt={alt}
+          loading={loading}
+          draggable={false}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={({ currentTarget }) => {
+            mark(source);
+            onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
+          }}
+          onError={() => fail(source)}
+          className={`relative size-full transition-opacity duration-200 ${className} ${shown ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+      {sharp && original && original !== source && !failed.includes(original) && (
+        <img
+          src={original}
           alt=""
           draggable={false}
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={() => setUpgraded(true)}
-          className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300 ${upgraded ? "opacity-100" : "opacity-0"}`}
+          onLoad={() => mark(original)}
+          onError={() => fail(original)}
+          className={`pointer-events-none absolute inset-0 size-full ${className} transition-opacity duration-300 ${loaded.includes(original) ? "opacity-100" : "opacity-0"}`}
         />
       )}
     </>

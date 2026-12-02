@@ -1,57 +1,49 @@
 use std::sync::Arc;
 
-use tauri::{path::BaseDirectory, Manager};
+use tauri::Manager;
 
 mod bing;
+mod download;
 mod error;
-mod graph;
-pub mod store;
-pub mod vision;
+mod store;
+mod visual_search;
 
 mod commands {
     pub mod bing;
-    pub mod graph;
     pub mod store;
-    pub mod vision;
+    pub mod visual_search;
 }
 
-pub fn run() {
+pub fn run() -> tauri::Result<()> {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(bing::Web::new())
+        .manage(commands::store::DroppedImages::default())
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                window.state::<commands::store::DroppedImages>().grant(paths);
+            }
+        })
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let store = Arc::clone(&context.app_handle().state::<Arc<store::Store>>());
             tauri::async_runtime::spawn_blocking(move || responder.respond(store.serve(&request)));
         })
         .setup(|app| {
-            let bundled = app.path().resolve("models", BaseDirectory::Resource)?;
-            let models = if bundled.join("clip-vision.onnx").exists() || !cfg!(debug_assertions) {
-                bundled
-            } else {
-                concat!(env!("CARGO_MANIFEST_DIR"), "/models").into()
-            };
-            let vision = Arc::new(vision::Vision::new(models));
-            let preload = Arc::clone(&vision);
-            tauri::async_runtime::spawn_blocking(move || preload.preload());
-            app.manage(store::Store::open(app.path().app_data_dir()?, Arc::clone(&vision), app.handle().clone())?);
-            app.manage(vision);
+            app.manage(store::Store::open(app.path().app_data_dir()?)?);
+            app.manage(bing::Bing::new()?);
+            app.manage(visual_search::VisualSearch::new()?);
+            app.manage(download::ImageDownloads::new()?);
             Ok(())
-        })
-        .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                window.app_handle().exit(0);
-            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::bing::fetch_bing,
-            commands::bing::warm_web,
-            commands::vision::analyze_images,
-            commands::vision::vision_rate,
             commands::store::store_load,
             commands::store::store_write,
             commands::store::store_original,
-            commands::graph::graph_edges,
+            commands::store::download_image,
+            commands::store::read_image_clipboard,
+            commands::store::read_dropped_image,
+            commands::store::store_preview,
+            commands::visual_search::fetch_visual,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running tauri application");
 }
