@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T10:45:08Z",
+  "title": "Ganymede Design System",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Canvas paper",
+        "tonalRamp": [
+          "oklch(15% 0.002 59.6)",
+          "oklch(26% 0.004 59.6)",
+          "oklch(38% 0.006 59.6)",
+          "oklch(50% 0.006 59.6)",
+          "oklch(62% 0.006 59.6)",
+          "oklch(73% 0.005 59.6)",
+          "oklch(84% 0.003 59.6)",
+          "oklch(95% 0.001 59.6)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Shell paper",
+        "tonalRamp": [
+          "oklch(15% 0.002 75.4)",
+          "oklch(26% 0.004 75.4)",
+          "oklch(38% 0.006 75.4)",
+          "oklch(50% 0.006 75.4)",
+          "oklch(62% 0.006 75.4)",
+          "oklch(73% 0.005 75.4)",
+          "oklch(84% 0.003 75.4)",
+          "oklch(95% 0.001 75.4)"
+        ]
+      },
+      "backdrop": {
+        "role": "neutral",
+        "displayName": "Index paper",
+        "tonalRamp": [
+          "oklch(15% 0.003 73.7)",
+          "oklch(26% 0.005 73.7)",
+          "oklch(38% 0.008 73.7)",
+          "oklch(50% 0.008 73.7)",
+          "oklch(62% 0.008 73.7)",
+          "oklch(73% 0.007 73.7)",
+          "oklch(84% 0.004 73.7)",
+          "oklch(95% 0.001 73.7)"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Archive ink",
+        "tonalRamp": [
+          "oklch(15% 0.008 297.5)",
+          "oklch(26% 0.014 297.5)",
+          "oklch(38% 0.021 297.5)",
+          "oklch(50% 0.021 297.5)",
+          "oklch(62% 0.021 297.5)",
+          "oklch(73% 0.018 297.5)",
+          "oklch(84% 0.010 297.5)",
+          "oklch(95% 0.003 297.5)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted ink",
+        "tonalRamp": [
+          "oklch(15% 0.009 314.6)",
+          "oklch(26% 0.014 314.6)",
+          "oklch(38% 0.021 314.6)",
+          "oklch(50% 0.021 314.6)",
+          "oklch(62% 0.021 314.6)",
+          "oklch(73% 0.018 314.6)",
+          "oklch(84% 0.011 314.6)",
+          "oklch(95% 0.003 314.6)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "tonalRamp": [
+          "oklch(15% 0.004 2.0)",
+          "oklch(26% 0.007 2.0)",
+          "oklch(38% 0.010 2.0)",
+          "oklch(50% 0.010 2.0)",
+          "oklch(62% 0.010 2.0)",
+          "oklch(73% 0.009 2.0)",
+          "oklch(84% 0.005 2.0)",
+          "oklch(95% 0.002 2.0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.092 277.5)",
+          "oklch(26% 0.159 277.5)",
+          "oklch(38% 0.230 277.5)",
+          "oklch(50% 0.230 277.5)",
+          "oklch(62% 0.203 277.5)",
+          "oklch(73% 0.137 277.5)",
+          "oklch(84% 0.079 277.5)",
+          "oklch(95% 0.023 277.5)"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "Light action ink",
+        "tonalRamp": [
+          "oklch(15% 0.004 72.7)",
+          "oklch(26% 0.007 72.7)",
+          "oklch(38% 0.010 72.7)",
+          "oklch(50% 0.010 72.7)",
+          "oklch(62% 0.010 72.7)",
+          "oklch(73% 0.008 72.7)",
+          "oklch(84% 0.005 72.7)",
+          "oklch(95% 0.002 72.7)"
+        ]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Indigo focus",
+        "tonalRamp": [
+          "oklch(15% 0.092 277.5)",
+          "oklch(26% 0.159 277.5)",
+          "oklch(38% 0.230 277.5)",
+          "oklch(50% 0.230 277.5)",
+          "oklch(62% 0.203 277.5)",
+          "oklch(73% 0.137 277.5)",
+          "oklch(84% 0.079 277.5)",
+          "oklch(95% 0.023 277.5)"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Warm accent",
+        "tonalRamp": [
+          "oklch(15% 0.030 91.7)",
+          "oklch(26% 0.052 91.7)",
+          "oklch(38% 0.075 91.7)",
+          "oklch(50% 0.099 91.7)",
+          "oklch(62% 0.123 91.7)",
+          "oklch(73% 0.126 91.7)",
+          "oklch(84% 0.126 91.7)",
+          "oklch(95% 0.066 91.7)"
+        ]
+      },
+      "secondary-ink": {
+        "role": "secondary",
+        "displayName": "Warm accent ink",
+        "tonalRamp": [
+          "oklch(15% 0.033 66.8)",
+          "oklch(26% 0.056 66.8)",
+          "oklch(38% 0.083 66.8)",
+          "oklch(50% 0.083 66.8)",
+          "oklch(62% 0.083 66.8)",
+          "oklch(73% 0.070 66.8)",
+          "oklch(84% 0.041 66.8)",
+          "oklch(95% 0.013 66.8)"
+        ]
+      },
+      "on-secondary": {
+        "role": "secondary",
+        "displayName": "Dark accent ink",
+        "tonalRamp": [
+          "oklch(15% 0.014 60.3)",
+          "oklch(26% 0.024 60.3)",
+          "oklch(38% 0.035 60.3)",
+          "oklch(50% 0.035 60.3)",
+          "oklch(62% 0.035 60.3)",
+          "oklch(73% 0.030 60.3)",
+          "oklch(84% 0.017 60.3)",
+          "oklch(95% 0.006 60.3)"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Destructive action",
+        "tonalRamp": [
+          "oklch(15% 0.056 27.0)",
+          "oklch(26% 0.095 27.0)",
+          "oklch(38% 0.140 27.0)",
+          "oklch(50% 0.140 27.0)",
+          "oklch(62% 0.140 27.0)",
+          "oklch(73% 0.119 27.0)",
+          "oklch(84% 0.070 27.0)",
+          "oklch(95% 0.022 27.0)"
+        ]
+      },
+      "on-danger": {
+        "role": "secondary",
+        "displayName": "Destructive action ink",
+        "tonalRamp": [
+          "oklch(15% 0.004 72.7)",
+          "oklch(26% 0.007 72.7)",
+          "oklch(38% 0.010 72.7)",
+          "oklch(50% 0.010 72.7)",
+          "oklch(62% 0.010 72.7)",
+          "oklch(73% 0.008 72.7)",
+          "oklch(84% 0.005 72.7)",
+          "oklch(95% 0.002 72.7)"
+        ]
+      },
+      "skeleton": {
+        "role": "neutral",
+        "displayName": "Control fill",
+        "tonalRamp": [
+          "oklch(15% 0.003 7.3)",
+          "oklch(26% 0.005 7.3)",
+          "oklch(38% 0.008 7.3)",
+          "oklch(50% 0.008 7.3)",
+          "oklch(62% 0.008 7.3)",
+          "oklch(73% 0.007 7.3)",
+          "oklch(84% 0.004 7.3)",
+          "oklch(95% 0.001 7.3)"
+        ]
+      },
+      "print": {
+        "role": "neutral",
+        "displayName": "Canvas print paper",
+        "tonalRamp": [
+          "oklch(15% 0.002 75.4)",
+          "oklch(26% 0.004 75.4)",
+          "oklch(38% 0.006 75.4)",
+          "oklch(50% 0.006 75.4)",
+          "oklch(62% 0.006 75.4)",
+          "oklch(73% 0.005 75.4)",
+          "oklch(84% 0.003 75.4)",
+          "oklch(95% 0.001 75.4)"
+        ]
+      },
+      "print-mat": {
+        "role": "neutral",
+        "displayName": "Folder print mat",
+        "tonalRamp": [
+          "oklch(15% 0.002 75.4)",
+          "oklch(26% 0.004 75.4)",
+          "oklch(38% 0.006 75.4)",
+          "oklch(50% 0.006 75.4)",
+          "oklch(62% 0.006 75.4)",
+          "oklch(73% 0.005 75.4)",
+          "oklch(84% 0.003 75.4)",
+          "oklch(95% 0.001 75.4)"
+        ]
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Print edge",
+        "tonalRamp": [
+          "oklch(15% 0.004 26.0)",
+          "oklch(26% 0.006 26.0)",
+          "oklch(38% 0.009 26.0)",
+          "oklch(50% 0.009 26.0)",
+          "oklch(62% 0.009 26.0)",
+          "oklch(73% 0.008 26.0)",
+          "oklch(84% 0.004 26.0)",
+          "oklch(95% 0.001 26.0)"
+        ]
+      },
+      "note": {
+        "role": "secondary",
+        "displayName": "Note back",
+        "tonalRamp": [
+          "oklch(15% 0.032 78.4)",
+          "oklch(26% 0.054 78.4)",
+          "oklch(38% 0.079 78.4)",
+          "oklch(50% 0.079 78.4)",
+          "oklch(62% 0.079 78.4)",
+          "oklch(73% 0.067 78.4)",
+          "oklch(84% 0.040 78.4)",
+          "oklch(95% 0.013 78.4)"
+        ]
+      },
+      "note-paper": {
+        "role": "secondary",
+        "displayName": "Note paper",
+        "tonalRamp": [
+          "oklch(15% 0.025 80.6)",
+          "oklch(26% 0.042 80.6)",
+          "oklch(38% 0.062 80.6)",
+          "oklch(50% 0.062 80.6)",
+          "oklch(62% 0.062 80.6)",
+          "oklch(73% 0.052 80.6)",
+          "oklch(84% 0.031 80.6)",
+          "oklch(95% 0.010 80.6)"
+        ]
+      },
+      "note-ink": {
+        "role": "secondary",
+        "displayName": "Note ink",
+        "tonalRamp": [
+          "oklch(15% 0.009 49.8)",
+          "oklch(26% 0.016 49.8)",
+          "oklch(38% 0.023 49.8)",
+          "oklch(50% 0.023 49.8)",
+          "oklch(62% 0.023 49.8)",
+          "oklch(73% 0.019 49.8)",
+          "oklch(84% 0.011 49.8)",
+          "oklch(95% 0.004 49.8)"
+        ]
+      },
+      "folder-indigo": {
+        "role": "tertiary",
+        "displayName": "Indigo folder stock",
+        "tonalRamp": [
+          "oklch(15% 0.088 282.2)",
+          "oklch(26% 0.152 282.2)",
+          "oklch(38% 0.219 282.2)",
+          "oklch(50% 0.219 282.2)",
+          "oklch(62% 0.206 282.2)",
+          "oklch(73% 0.143 282.2)",
+          "oklch(84% 0.080 282.2)",
+          "oklch(95% 0.023 282.2)"
+        ]
+      },
+      "folder-ochre": {
+        "role": "tertiary",
+        "displayName": "Ochre folder stock",
+        "tonalRamp": [
+          "oklch(15% 0.033 66.4)",
+          "oklch(26% 0.057 66.4)",
+          "oklch(38% 0.082 66.4)",
+          "oklch(50% 0.109 66.4)",
+          "oklch(62% 0.123 66.4)",
+          "oklch(73% 0.123 66.4)",
+          "oklch(84% 0.115 66.4)",
+          "oklch(95% 0.034 66.4)"
+        ]
+      },
+      "folder-clay": {
+        "role": "tertiary",
+        "displayName": "Clay folder stock",
+        "tonalRamp": [
+          "oklch(15% 0.049 36.3)",
+          "oklch(26% 0.086 36.3)",
+          "oklch(38% 0.116 36.3)",
+          "oklch(50% 0.116 36.3)",
+          "oklch(62% 0.116 36.3)",
+          "oklch(73% 0.116 36.3)",
+          "oklch(84% 0.088 36.3)",
+          "oklch(95% 0.025 36.3)"
+        ]
+      },
+      "folder-shade": {
+        "role": "tertiary",
+        "displayName": "Rear folder tint",
+        "tonalRamp": [
+          "oklch(15% 0.038 294.6)",
+          "oklch(26% 0.038 294.6)",
+          "oklch(38% 0.038 294.6)",
+          "oklch(50% 0.038 294.6)",
+          "oklch(62% 0.038 294.6)",
+          "oklch(73% 0.038 294.6)",
+          "oklch(84% 0.038 294.6)",
+          "oklch(95% 0.026 294.6)"
+        ]
+      },
+      "control-line": {
+        "role": "neutral",
+        "displayName": "Control edge",
+        "tonalRamp": [
+          "oklch(15% 0.035 309.7)",
+          "oklch(26% 0.035 309.7)",
+          "oklch(38% 0.035 309.7)",
+          "oklch(50% 0.035 309.7)",
+          "oklch(62% 0.035 309.7)",
+          "oklch(73% 0.035 309.7)",
+          "oklch(84% 0.035 309.7)",
+          "oklch(95% 0.030 309.7)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Indigo hover",
+        "tonalRamp": [
+          "oklch(15% 0.090 277.2)",
+          "oklch(26% 0.156 277.2)",
+          "oklch(38% 0.212 277.2)",
+          "oklch(50% 0.212 277.2)",
+          "oklch(62% 0.206 277.2)",
+          "oklch(73% 0.138 277.2)",
+          "oklch(84% 0.077 277.2)",
+          "oklch(95% 0.023 277.2)"
+        ]
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "var(--float, 0 2px 5px rgb(30 22 35 / 0.1))",
+        "purpose": "Resting canvas print and folder pocket."
+      },
+      {
+        "name": "float-hover",
+        "value": "var(--float-hover, 0 4px 9px rgb(30 22 35 / 0.15))",
+        "purpose": "Canvas print under the pointer."
+      },
+      {
+        "name": "float-raised",
+        "value": "var(--float-raised, 0 12px 24px rgb(30 22 35 / 0.22))",
+        "purpose": "Lifted canvas print."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-swift",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Control transitions and canvas placement."
+      },
+      {
+        "name": "folder-preview-lift",
+        "value": "240ms var(--ease-swift)",
+        "purpose": "Raise the previews on hover or keyboard focus."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-project-grid",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "New project",
+      "kind": "button",
+      "description": "The filled creation action.",
+      "html": "<button type=\"button\" class=\"ds-action\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>New project</button>",
+      "css": ".ds-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--radius-md, 8px); background: var(--primary, #4a3bdb); color: var(--on-primary, #fffaf4); font: 600 14px var(--font-sans, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", sans-serif); white-space: nowrap; transition: transform 140ms var(--ease-swift, cubic-bezier(0.16, 1, 0.3, 1)), background-color 140ms; } .ds-action:hover { background: var(--primary-hover, #3f31c2); } .ds-action:active { transform: translateY(1px); } .ds-action:focus-visible { outline: 2px solid var(--primary-ink, #4a3bdb); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-action { transition-duration: 0.01ms; } }",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Icon button",
+      "kind": "button",
+      "description": "Compact control for recurring actions.",
+      "html": "<button type=\"button\" class=\"ds-icon\" aria-label=\"New folder\" title=\"New folder\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\" fill-rule=\"evenodd\" aria-hidden=\"true\"><path d=\"M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z\"/></svg></button>",
+      "css": ".ds-icon { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-md, 8px); color: var(--muted, #645c68); background: transparent; transition: color 150ms, background-color 150ms, scale 150ms; } .ds-icon:hover { background: var(--skeleton, #eae3e4); color: var(--fg, #26232e); } .ds-icon:active { scale: 0.9; } .ds-icon:focus-visible { outline: 2px solid var(--primary-ink, #4a3bdb); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-icon { transition-duration: 0.01ms; } }",
+      "refersTo": "button-icon"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "description": "Shared single-line editing control.",
+      "html": "<input class=\"ds-field\" aria-label=\"Project name\" placeholder=\"Project name\">",
+      "css": ".ds-field { box-sizing: border-box; height: 36px; min-width: 0; padding: 0 12px; border: 0; border-radius: var(--radius-md, 8px); background: var(--skeleton, #eae3e4); color: var(--fg, #26232e); font: 14px var(--font-sans, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", sans-serif); caret-color: var(--primary-ink, #4a3bdb); } .ds-field::placeholder { color: var(--muted, #645c68); } .ds-field:focus-visible { outline: 2px solid var(--primary-ink, #4a3bdb); outline-offset: 2px; }",
+      "refersTo": "field"
+    },
+    {
+      "name": "Back to projects",
+      "kind": "nav",
+      "description": "The workspace sidebar action that opens the project index.",
+      "html": "<button type=\"button\" class=\"ds-back\" aria-label=\"Back to projects\" title=\"Back to projects\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/></svg><span>Projects</span></button>",
+      "css": ".ds-back { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-width: 0; height: 32px; border: 0; border-radius: var(--radius-md, 8px); padding: 0 8px; background: transparent; color: var(--primary-ink, #4a3bdb); transition: color 150ms, background-color 150ms; } .ds-back span { color: var(--fg, #26232e); font: 600 14px/20px var(--font-sans, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", sans-serif); } .ds-back:hover { background: var(--skeleton, #eae3e4); } .ds-back:focus-visible { outline: 2px solid var(--primary-ink, #4a3bdb); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-back { transition-duration: 0.01ms; } }",
+      "refersTo": "projects-back"
+    },
+    {
+      "name": "Project folder",
+      "kind": "card",
+      "description": "A matte pocket with a saved note preview.",
+      "html": "<button type=\"button\" class=\"ds-project-card\"><span aria-hidden=\"true\" class=\"ds-project-cover\"><span class=\"ds-folder-back\"></span><span class=\"ds-file-print ds-file-note\">Study the light between buildings.</span></span><span class=\"ds-project-name\">Field studies</span><span class=\"ds-project-count\">1 item</span></button>",
+      "css": ".ds-project-cover { --folder-stock: var(--folder-indigo, #6b59f2); --folder-back: color-mix(in oklab, var(--folder-stock) 82%, var(--folder-shade, #272237)); position: relative; isolation: isolate; display: block; aspect-ratio: 1.55; pointer-events: none; } .ds-folder-back { position: absolute; z-index: -1; inset: 16px 0 0; border-radius: 0 14px 14px 14px; background: var(--folder-back); } .ds-folder-back::before { position: absolute; top: -16px; left: 0; width: 38%; height: 24px; border-radius: 14px 18px 0 0; background: inherit; content: \"\"; } .ds-project-cover::after { position: absolute; content: \"\"; z-index: 1; inset: 55% 0 0; border-radius: var(--radius-md, 8px) var(--radius-md, 8px) var(--radius-xl, 14px) var(--radius-xl, 14px); border-top: 1px solid color-mix(in oklab, var(--folder-stock) 76%, var(--print-mat, #faf7f3)); background: var(--folder-stock); box-shadow: var(--float, 0 2px 5px rgb(30 22 35 / 0.1)); transition: background-color 180ms var(--ease-swift, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-project-card:is(:hover, :focus-visible) .ds-project-cover::after { background-color: color-mix(in oklab, var(--folder-stock) 93%, var(--print-mat, #faf7f3)); } .ds-file-print { --offset: -50%; --rest: 0px; --lift: -16px; position: absolute; box-sizing: border-box; top: 21%; left: 50%; width: 66%; height: 65%; overflow: hidden; border: 3px solid var(--print-mat, #faf7f3); border-radius: var(--radius-sm, 4px); background: var(--print-mat, #faf7f3); box-shadow: 0 2px 5px rgb(15 12 24 / 0.24); translate: var(--offset) var(--rest); transition: translate 240ms var(--ease-swift, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-project-card:is(:hover, :focus-visible) .ds-file-print { translate: var(--offset) var(--lift); } .ds-file-note { padding: 4px 8px; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; border-color: var(--note-paper, #f1d8ae); background: var(--note-paper, #f1d8ae); color: var(--note-ink, #392c25); white-space: pre-line; rotate: -3deg; } .ds-project-card { display: block; width: min(196px, 100%); text-align: left; border-radius: var(--radius-xl, 14px); border: 0; padding: 0; background: transparent; color: var(--fg, #26232e); font: 14px/1.5 var(--font-sans, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", sans-serif); } .ds-project-name { display: block; margin-top: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-project-count { display: block; margin-top: 2px; color: var(--muted, #645c68); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; } .ds-project-card:focus-visible { outline: 2px solid var(--primary-ink, #4a3bdb); outline-offset: 5px; } @media (prefers-reduced-motion: reduce) { .ds-project-cover::after, .ds-file-print { transition-duration: 0.01ms; } }",
+      "refersTo": "project-folder"
+    },
+    {
+      "name": "Ganymede wordmark",
+      "kind": "custom",
+      "description": "The original mark and name in the window title bar.",
+      "html": "<span class=\"ds-wordmark\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><defs><linearGradient id=\"mark\" x1=\".85\" y1=\".1\" x2=\".15\" y2=\".95\"><stop offset=\"0\" stop-color=\"#8a7dff\"/><stop offset=\"1\" stop-color=\"#4a3bdb\"/></linearGradient></defs><circle cx=\"10.2\" cy=\"13.8\" r=\"8\" fill=\"url(#mark)\"/><circle cx=\"16.6\" cy=\"7.8\" r=\"4.4\" fill=\"#f1d06a\"/></svg>Ganymede</span>",
+      "css": ".ds-wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--fg, #26232e); font: 600 18px/1 var(--font-display, \"Barlow Semi Condensed\", \"Arial Narrow\", sans-serif); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The photographic print archive",
+    "overview": "Ganymede's name and original mark of two overlapping circles guide the visual direction. The project index feels like an archive of photographic prints. Matte folders give saved references a place on the index, and the workspace gives the same prints, notes, and drawings room on the canvas.",
+    "keyCharacteristics": [
+      "The contents of a project identify its folder.",
+      "Mineral paper and ink frame saturated indigo, gold, and folder stocks.",
+      "A single lift makes a folder's previews easier to see."
+    ],
+    "rules": [],
+    "dos": [
+      "Give icon-only controls tooltips and accessible names.",
+      "Fill folder previews with saved project content."
+    ],
+    "donts": []
+  }
+}
