@@ -179,13 +179,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     const renameable = item.kind !== "shape";
     const renaming = renameable && editing === item.id;
     const beginRename = () => setEditing(item.id);
-    const icon = (
-      <span
-        className={`shrink-0 ${item.kind === "pin" ? "brand-icon" : isSelected ? "text-primary-ink" : "text-muted"}`}
-      >
-        <Icon name={ICONS[item.kind]} size={15} variant="duotone" />
-      </span>
-    );
+    const icon = <Icon name={ICONS[item.kind]} size={15} />;
     const labelClass = "flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2";
     return (
       <li

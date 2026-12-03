@@ -35,11 +35,7 @@ export function LayerFolder({
 }: Props) {
   const [expanded, setExpanded] = useState(true);
   const contents = useId();
-  const icon = (
-    <span className="brand-icon shrink-0">
-      <Icon name="folder" size={15} variant="duotone" />
-    </span>
-  );
+  const icon = <Icon name="folder" size={15} />;
 
   return (
     <>

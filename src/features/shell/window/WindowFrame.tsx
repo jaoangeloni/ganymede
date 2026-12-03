@@ -46,7 +46,7 @@ export function WindowFrame({ children, onClose }: { children: ReactNode; onClos
             <IconButton
               icon="close"
               label="Close window"
-              className="size-7 hover:bg-danger/20 hover:text-danger"
+              className="size-7 hover:bg-danger/20"
               onClick={() => run(onClose)}
             />
           </>

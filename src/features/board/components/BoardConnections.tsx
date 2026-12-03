@@ -71,7 +71,7 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
                       type="button"
                       aria-label="Remove connection"
                       onClick={() => onRemove(link.id)}
-                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface text-primary-ink hover:border-danger hover:bg-danger hover:text-on-danger focus-visible:pointer-events-auto focus-visible:bg-primary focus-visible:text-on-primary focus-visible:opacity-100 focus-visible:outline-none ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
+                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-skeleton focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
                       style={{ borderWidth: 1 / scale }}
                     >
                       <Icon name="close" size={14 / scale} />

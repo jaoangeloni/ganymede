@@ -45,7 +45,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
         <div className="relative flex flex-col" style={{ gap: GAP }}>
           <span
             aria-hidden
-            className="absolute top-0 left-0 rounded-md bg-primary transition-[translate,opacity] duration-260 ease-swift"
+            className={`absolute top-0 left-0 rounded-md transition-[translate,opacity,background-color] duration-260 ease-swift ${tool === "note" ? "bg-secondary/25" : "bg-primary"}`}
             style={{
               width: SIZE,
               height: SIZE,
@@ -63,10 +63,10 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
                 onClick={() => onTool(item.id)}
                 data-tooltip={`${item.label} (${item.keys})`}
                 aria-label={item.label}
-                className={`${button} ${on ? "text-on-primary" : "text-muted hover:bg-skeleton hover:text-fg"}`}
+                className={`${button} ${on ? "" : "hover:bg-primary/10"}`}
                 style={{ width: SIZE, height: SIZE }}
               >
-                <Icon name={item.icon} size={16} variant="duotone" />
+                <Icon name={item.icon} size={16} />
               </button>
             );
           })}
@@ -77,10 +77,10 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
           onClick={onImport}
           data-tooltip={`Import image files (${MOD}O)`}
           aria-label="Import image files"
-          className={`${button} brand-icon hover:bg-skeleton`}
+          className={`${button} hover:bg-primary/10`}
           style={{ width: SIZE, height: SIZE }}
         >
-          <Icon name="image" size={16} variant="duotone" />
+          <Icon name="image" size={16} />
         </button>
         <span className="my-1 h-px w-5 bg-line" />
         <button
@@ -88,7 +88,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
           onClick={zoom.onFit}
           data-tooltip={`${zoom.fitLabel} (${MOD}E)`}
           aria-label={zoom.fitLabel}
-          className={`${button} text-muted hover:bg-skeleton hover:text-fg`}
+          className={`${button} hover:bg-primary/10`}
           style={{ width: SIZE, height: SIZE }}
         >
           <Icon name="fit" size={16} />
@@ -97,7 +97,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
           type="button"
           onClick={zoom.onActual}
           data-tooltip={`Actual size (${MOD}0)`}
-          className={`${button} text-xs text-muted tabular-nums hover:bg-skeleton hover:text-fg`}
+          className={`${button} text-xs text-muted tabular-nums hover:bg-primary/10 hover:text-primary-ink`}
           style={{ width: SIZE, height: 26 }}
         >
           {zoomPercent(zoom.scale)}%

@@ -52,7 +52,7 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         icon="enter"
         label="Search images"
         aria-controls="search-results"
-        className="bg-primary text-on-primary! enabled:hover:bg-primary-hover disabled:bg-skeleton disabled:text-muted!"
+        className="bg-primary enabled:hover:bg-primary-hover disabled:bg-skeleton"
         disabled={busy || !query.trim()}
       />
     </form>

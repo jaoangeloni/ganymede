@@ -10,25 +10,20 @@ colors:
   line: "#d8cfd1"
   control-line: "#82768c"
   primary: "#4a3bdb"
-  primary-hover: "#3f31c2"
-  on-primary: "#fffaf4"
+  primary-hover: "#3f32be"
+  on-primary: "#ffffff"
   primary-ink: "#4a3bdb"
   secondary: "#f1d06a"
-  secondary-ink: "#795021"
-  on-secondary: "#382719"
+  on-secondary: "#2b1c00"
   danger: "#9c342e"
   on-danger: "#fffaf4"
   skeleton: "#eae3e4"
   print: "#faf7f3"
   print-mat: "#faf7f3"
   paper-line: "#ddd5d4"
-  note: "#dfbd88"
-  note-paper: "#f1d8ae"
-  note-ink: "#392c25"
-  folder-indigo: "#6b59f2"
-  folder-ochre: "#b77524"
-  folder-clay: "#c16a52"
-  folder-shade: "#272237"
+  note: "#f1d06a"
+  note-paper: "#f7e5af"
+  note-ink: "#2b1c00"
 typography:
   display:
     fontFamily: '"Barlow Semi Condensed", "Arial Narrow", sans-serif'
@@ -72,7 +67,7 @@ components:
     height: "36px"
     padding: "0 16px"
   button-icon:
-    textColor: "{colors.muted}"
+    textColor: "{colors.primary-ink}"
     rounded: "{rounded.md}"
     size: "32px"
   field:
@@ -102,12 +97,12 @@ Ganymede's name and original mark of two overlapping circles guide the visual di
 **Key characteristics**
 
 - The contents of a project identify its folder.
-- Mineral paper and ink frame saturated indigo, gold, and folder stocks.
-- A single lift makes a folder's previews easier to see.
+- Mineral paper and ink frame indigo controls, yellow folders, and yellow notes.
+- Previews lift out of each folder in sequence.
 
 ## Colors
 
-The mark supplies the light theme's primary indigo and the gold fill for placement feedback. A brighter indigo serves as the dark primary fill, with separate, lighter ink for focus and text. The indigo, ochre, and clay folder stocks use higher OKLCH chroma and the same pigments in both themes. Mineral-paper and ink backgrounds keep the canvas quiet. Pair filled destructive controls with `on-danger`.
+Derive indigo controls from the mark's indigo and lilac. Fill yellow icons and folders with the mark's yellow. Derive note paper and the details of smaller yellow icons from that same color. Pair filled destructive controls with `on-danger`.
 
 Maintain at least 4.5:1 for regular text and 3:1 for the lines and focus indicators needed to identify controls. Use `control-line` to define search fields and outlined actions. Use `line` for the quiet separators at the window chrome and canvas boundaries. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
@@ -119,13 +114,13 @@ Use locally bundled Barlow Semi Condensed Semibold for display titles and the Ga
 
 ## Layout
 
-The project index shares the canvas backdrop and workspace panel styles. Its header groups the Ganymede mark, project count, search field, and creation button above a wrapping folder grid. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
+The project index places its title and controls directly on a plain backdrop, above a wrapping folder grid. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
 
 The workspace keeps a collapsible Layers sidebar and a compact canvas toolbar. Reference search opens results on the right of the workspace. The Projects button in the sidebar returns to the index.
 
 ## Elevation & Depth
 
-A darker or lighter rear folder panel and a matte front pocket sandwich the previews. Overlapping prints rise together on hover and keyboard focus in one 240ms transition. The pocket stays in place. Reduced motion applies the same interaction state without a visible transition.
+Previews sit behind the solid folder icon. Stagger the prints by 45ms on hover and keyboard focus. Reduced motion shortens the lift and applies it immediately.
 
 Canvas prints use resting, hovered, and lifted shadows. Solid selection and dashed connection outlines compensate for canvas zoom.
 
@@ -135,7 +130,7 @@ The original overlapping circles appear in the title bar and beside the Projects
 
 ## Components
 
-- **Project folder.** Layer up to three distinct project images. A saved note or shape can stand in when a project has no images. An empty folder has a plain front pocket. Keep the name and item count below the cover.
+- **Project folder.** Use the solid yellow Font Awesome Folder icon. Layer up to three distinct project images behind it. A saved note or shape can stand in when a project has no images. Keep the name and item count below the cover. Underline the name on keyboard focus.
 - **Buttons and fields.** Use a filled indigo button for New project and compact icon buttons for recurring actions. Fields have a quiet fill. Focus uses a 2px outline in the active theme.
 - **Workspace navigation.** Use a back chevron and Projects label in the expanded sidebar. Keep the chevron and accessible name when the sidebar collapses.
 

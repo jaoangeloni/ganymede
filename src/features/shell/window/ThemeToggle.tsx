@@ -1,5 +1,6 @@
 import { type MouseEvent, useState } from "react";
 import { flushSync } from "react-dom";
+import { Icon } from "../../../components/Icon";
 import { reduceMotion } from "../../../lib/platform";
 
 const REVEAL_MS = 560;
@@ -42,17 +43,14 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
       data-tooltip={theme === "dark" ? "Light theme" : "Dark theme"}
-      className="grid size-7 place-items-center rounded-md text-muted transition-[color,background-color,scale] duration-150 hover:bg-skeleton hover:text-fg active:scale-90"
+      className="grid size-7 place-items-center rounded-md transition-[background-color,scale] duration-150 hover:bg-primary/10 active:scale-90"
     >
-      <svg viewBox="0 0 24 24" width={15} height={15} aria-hidden>
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M12 4a8 8 0 010 16z"
-          fill="currentColor"
-          className="origin-center transition-[rotate] duration-300 ease-swift"
-          style={{ rotate: theme === "dark" ? "180deg" : "0deg" }}
-        />
-      </svg>
+      <span
+        className="transition-[rotate] duration-300 ease-swift"
+        style={{ rotate: theme === "dark" ? "180deg" : "0deg" }}
+      >
+        <Icon name="theme" size={15} />
+      </span>
     </button>
   );
 }

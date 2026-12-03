@@ -72,7 +72,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
       onClick={(event) => {
         if (!closest(event.target, "button, [data-image]")) dialog.current?.close();
       }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none animate-fade-in flex-col bg-black/90 p-0 text-white backdrop:bg-black/70 open:flex"
+      className="reference-preview fixed inset-0 m-0 h-full max-h-none w-full max-w-none animate-fade-in flex-col bg-black/90 p-0 text-white backdrop:bg-black/70 open:flex"
     >
       <div className="flex min-h-0 flex-1 items-center gap-4 px-4 pt-12">
         {count > 1 ? arrow("left") : <span className="size-10" />}

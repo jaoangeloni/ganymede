@@ -1,4 +1,4 @@
-import { SearchIcon } from "../../../components/Icon";
+import { Icon } from "../../../components/Icon";
 import { MOD } from "../../../lib/platform";
 
 export function EmptyBoard({ onSearch, onImport }: { onSearch(): void; onImport(): void }) {
@@ -12,15 +12,14 @@ export function EmptyBoard({ onSearch, onImport }: { onSearch(): void; onImport(
         <p className="mt-2 text-sm text-balance text-muted">Drop images here or paste an image or link with {MOD}V.</p>
         <div className="pointer-events-auto mt-6 inline-flex flex-wrap justify-center gap-2">
           <button type="button" onClick={onSearch} className="action-button">
-            <SearchIcon className="bg-on-primary/15 text-on-primary" />
-            Find images
+            <Icon name="search" /> Find images
           </button>
           <button
             type="button"
             onClick={onImport}
-            className="h-9 rounded-md border border-control-line bg-surface px-3 text-sm font-medium hover:bg-skeleton"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-control-line bg-surface px-3 text-sm font-medium hover:bg-primary/10"
           >
-            Import files
+            <Icon name="image" /> Import files
           </button>
         </div>
       </div>

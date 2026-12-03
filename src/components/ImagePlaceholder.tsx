@@ -10,7 +10,7 @@ export function ImagePlaceholder({ unavailable = false, alt }: { unavailable?: b
       aria-hidden={unavailable ? undefined : true}
     >
       <span aria-hidden>
-        <Icon name="image" size={18} variant="duotone" />
+        <Icon name="image" size={18} />
       </span>
     </span>
   );

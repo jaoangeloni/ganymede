@@ -34,3 +34,5 @@ Open a pull request that explains the behavior you changed and how you verified 
 [MIT](LICENSE) © João Pedro Angeloni Alvarenga
 
 Barlow Semi Condensed is distributed under the [SIL Open Font License](public/licenses/barlow.txt).
+
+[Font Awesome Free](https://fontawesome.com/) icons by Fonticons, Inc. are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ganymede adds theme colors to the icons.

@@ -1,17 +1,7 @@
 import { type ReactNode, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 
-export function Menu({
-  label,
-  value,
-  children,
-  variant,
-}: {
-  label: string;
-  value?: string;
-  children: ReactNode;
-  variant?: "duotone";
-}) {
+export function Menu({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState<{ top?: number; bottom?: number; left?: number; right?: number }>({
@@ -26,7 +16,7 @@ export function Menu({
         popoverTarget={id}
         aria-label={label}
         data-tooltip={label}
-        className={`rounded-md transition-[color,background-color,scale] duration-150 hover:bg-skeleton hover:text-fg active:scale-95 ${value ? "flex h-7 min-w-0 items-center gap-1 px-1.5 text-left text-xs font-medium text-fg" : "grid size-8 shrink-0 place-items-center text-muted"}`}
+        className={`rounded-md transition-[background-color,scale] duration-150 hover:bg-primary/10 active:scale-95 ${value ? "flex h-7 min-w-0 items-center gap-1 px-1.5 text-left text-xs font-medium text-fg" : "grid size-8 shrink-0 place-items-center"}`}
       >
         {value ? (
           <>
@@ -34,7 +24,7 @@ export function Menu({
             <Icon name="down" size={13} />
           </>
         ) : (
-          <Icon name="more" size={14} variant={variant} />
+          <Icon name="more" size={14} />
         )}
       </button>
       <div
@@ -86,13 +76,9 @@ export function MenuItem({
         event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
         onClick();
       }}
-      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left whitespace-nowrap transition-colors duration-100 hover:bg-skeleton"
+      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left whitespace-nowrap transition-colors duration-100 hover:bg-primary/10"
     >
-      {icon && (
-        <span className="text-muted">
-          <Icon name={icon} size={15} />
-        </span>
-      )}
+      {icon && <Icon name={icon} size={15} />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {selected && <Icon name="check" size={14} />}
     </button>

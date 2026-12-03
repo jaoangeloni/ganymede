@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
+import { Icon } from "../../components/Icon";
 import { TextField } from "../../components/TextField";
 import { Board, type BoardActions } from "../board/Board";
 import { boardItems } from "../board/geometry";
@@ -94,7 +95,8 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
       </Sidebar>
 
       <header className="absolute top-2 left-(--left) z-30 transition-[left] duration-230 ease-swift">
-        <div className="workspace-title pointer-events-auto flex min-w-0 items-center gap-1 rounded-lg bg-surface p-1">
+        <div className="workspace-title pointer-events-auto flex min-w-0 items-center gap-1 rounded-lg bg-surface p-1 pl-2.5">
+          <Icon name="project" />
           {renaming ? (
             <TextField
               key={spaceId}
