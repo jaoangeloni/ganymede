@@ -7,11 +7,13 @@ import {
   type MouseEvent,
   type SetStateAction,
 } from "react";
+import { ContextMenu } from "../../../components/ContextMenu";
 import { Icon } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
 import { newId } from "../../../lib/library";
+import { closest, isEditable } from "../../../lib/platform";
 import type { Action } from "../../../state";
-import type { BoardFolder, Reference } from "../../../types";
+import type { BoardFolder, Point, Reference } from "../../../types";
 import { itemLabel, type Item } from "../../board/geometry";
 import { LayerFolder } from "./LayerFolder";
 import { LayerNameField } from "./LayerNameField";
@@ -29,11 +31,15 @@ interface Props {
   selection: string[];
   setSelection: Dispatch<SetStateAction<string[]>>;
   dispatch: Dispatch<Action>;
+  onRemoveItem(id: string): void;
 }
 
-export function Layers({ items, folders, refs, selection, setSelection, dispatch }: Props) {
+export function Layers({ items, folders, refs, selection, setSelection, dispatch, onRemoveItem }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const [menu, setMenu] = useState<(Point & { id: string; folder: boolean; trigger: HTMLButtonElement | null }) | null>(
+    null,
+  );
   const dragging = useRef<Dragged | null>(null);
   const newFolder = useRef<HTMLButtonElement>(null);
   const picked = new Set(selection);
@@ -47,6 +53,26 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     else grouped.set(parent, [item]);
   }
   const selected = selection.filter((id) => known.has(id));
+
+  function openMenu(target: EventTarget, at?: Point) {
+    const row = closest(target, "[data-layer-row]");
+    const id = row?.dataset.layerRow;
+    if (!row || !id || isEditable(target)) return false;
+    const { left, bottom } = row.getBoundingClientRect();
+    setMenu({
+      ...(at ?? { x: left + 8, y: bottom }),
+      id,
+      folder: folders.some((folder) => folder.id === id),
+      trigger:
+        closest<HTMLButtonElement>(target, "button") ?? row.querySelector<HTMLButtonElement>("[data-layer-name]"),
+    });
+    return true;
+  }
+
+  function removeFolder(id: string) {
+    newFolder.current?.focus();
+    dispatch({ type: "folder-removed", id });
+  }
 
   function select(ids: string[], event: MouseEvent<HTMLButtonElement>) {
     if (event.shiftKey || event.ctrlKey || event.metaKey) {
@@ -164,7 +190,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     return (
       <li
         key={item.id}
-        data-layer-row
+        data-layer-row={item.id}
         {...dropOn(folderId, item.id)}
         className={`group relative flex h-8 min-w-0 items-center rounded-md transition-colors ${isSelected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
       >
@@ -232,6 +258,13 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     <section
       aria-label="Layers"
       {...dropOn(null)}
+      onContextMenu={(event) => {
+        if (openMenu(event.target, { x: event.clientX, y: event.clientY })) event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        if ((event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) && openMenu(event.target))
+          event.preventDefault();
+      }}
       className={`flex min-h-0 flex-1 flex-col pt-1 transition-colors ${dropTarget?.id === TOP_LEVEL ? "bg-primary/10" : ""}`}
     >
       <div className="flex min-h-10 shrink-0 items-center justify-between gap-1 px-3">
@@ -272,10 +305,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
                     if (name.trim() !== folder.name) dispatch({ type: "folder-renamed", id: folder.id, name });
                     setEditing(null);
                   }}
-                  onRemove={() => {
-                    newFolder.current?.focus();
-                    dispatch({ type: "folder-removed", id: folder.id });
-                  }}
+                  onRemove={() => removeFolder(folder.id)}
                   onDragStart={(event) => startDrag(event, folder.id, { kind: "folder", id: folder.id })}
                   onDragEnd={stopDrag}
                   onMove={(event) =>
@@ -298,6 +328,29 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
         </ul>
         {!items.length && !folders.length && <p className="px-2 py-2 text-xs text-muted">No layers yet.</p>}
       </div>
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => {
+            menu.trigger?.focus({ preventScroll: true });
+            setMenu(null);
+          }}
+          entries={[
+            {
+              label: menu.folder ? "Remove folder" : "Remove item",
+              icon: "trash",
+              onSelect: () => {
+                if (menu.folder) removeFolder(menu.id);
+                else {
+                  newFolder.current?.focus();
+                  onRemoveItem(menu.id);
+                }
+              },
+            },
+          ]}
+        />
+      )}
     </section>
   );
 }

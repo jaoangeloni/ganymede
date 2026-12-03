@@ -44,6 +44,7 @@ export interface BoardActions {
   placeReference(ref: Reference, from: Point): void;
   focusSearch(): void;
   focusCanvas(): void;
+  removeItems(ids: string[]): void;
 }
 
 interface Props {
@@ -255,6 +256,7 @@ export function Board({
   useImperativeHandle(ref, () => ({
     focusSearch,
     focusCanvas,
+    removeItems: remove,
     placeReference: (reference, from) => {
       const canvas = surface.current;
       if (!canvas) return;

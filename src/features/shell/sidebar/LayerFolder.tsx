@@ -44,7 +44,7 @@ export function LayerFolder({
   return (
     <>
       <div
-        data-layer-row
+        data-layer-row={folder.id}
         className={`flex h-8 min-w-0 items-center gap-0.5 rounded-md ${selected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
       >
         <IconButton

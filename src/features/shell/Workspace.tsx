@@ -89,6 +89,7 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
           selection={selection}
           setSelection={setSelection}
           dispatch={dispatch}
+          onRemoveItem={(id) => board.current?.removeItems([id])}
         />
       </Sidebar>
 
