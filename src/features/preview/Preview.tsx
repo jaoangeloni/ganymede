@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Icon } from "../../components/Icon";
 import { Picture } from "../../components/Picture";
 import { openExternal } from "../../lib/api";
@@ -20,7 +20,7 @@ function Large({ reference, direction }: { reference: Reference; direction: numb
   return (
     <div
       data-image
-      className={`relative ${direction ? "animate-swap" : "animate-appear"}`}
+      className={`relative ${direction ? "animate-swap" : ""}`}
       style={{
         width: `min(100cqw, calc(100cqh * ${ratio}))`,
         aspectRatio: `${reference.width || 1} / ${reference.height || 1}`,
@@ -42,7 +42,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
     seen.current = { index, direction: Math.abs(step) > 1 ? -Math.sign(step) : Math.sign(step) };
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
@@ -53,6 +53,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
     <button
       type="button"
       aria-label={direction === "left" ? "Previous" : "Next"}
+      data-tooltip={direction === "left" ? "Previous" : "Next"}
       onClick={() => onIndex(direction === "left" ? (index - 1 + count) % count : (index + 1) % count)}
       className="grid size-10 shrink-0 place-items-center rounded-md text-white/70 transition-[color,background-color,scale] duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-white active:scale-90"
     >
@@ -65,12 +66,16 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
       ref={dialog}
       aria-label="Reference"
       onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") onIndex((index - 1 + count) % count);
         if (event.key === "ArrowRight") onIndex((index + 1) % count);
       }}
       onClick={(event) => {
-        if (!closest(event.target, "button, [data-image]")) dialog.current?.close();
+        if (!closest(event.target, "button, [data-image]")) onClose();
       }}
       className="reference-preview fixed inset-0 m-0 h-full max-h-none w-full max-w-none animate-fade-in flex-col bg-black/90 p-0 text-white backdrop:bg-black/70 open:flex"
     >
@@ -84,7 +89,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
 
       <footer className="flex items-center gap-4 px-8 py-5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate font-display text-xl font-semibold">
+          <span className="truncate font-display text-xl leading-none font-semibold tracking-tight">
             {reference.title ?? reference.alt ?? "Untitled"}
           </span>
           <span className="truncate text-xs text-white/60">
@@ -102,7 +107,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
           <button
             type="button"
             onClick={() => openExternal(reference.sourceUrl)}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-white/10 focus-visible:outline-white"
+            className="press flex h-9 items-center gap-1.5 rounded-md px-3 hover:bg-white/10 focus-visible:outline-white"
           >
             <Icon name="external" size={14} /> Open original page
           </button>
@@ -111,11 +116,12 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
       <button
         type="button"
         autoFocus
-        onClick={() => dialog.current?.close()}
+        onClick={onClose}
         aria-label="Close"
-        className="absolute top-3 right-3 grid size-9 place-items-center rounded-md text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-white"
+        data-tooltip="Close"
+        className="absolute top-3 right-3 grid size-10 place-items-center rounded-md text-white/70 transition-[color,background-color,scale] duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-white active:scale-90"
       >
-        <Icon name="close" size={18} />
+        <Icon name="close" size={20} />
       </button>
     </dialog>
   );

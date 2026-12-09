@@ -1,6 +1,6 @@
 import type { Box, Point, Viewport } from "../../types";
 
-const MIN_SCALE = 0.3;
+const MIN_SCALE = 0.2;
 export const MAX_SCALE = 2;
 
 const FIT_PADDING = { side: 72, bottom: 136 };
@@ -14,8 +14,7 @@ interface Size {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export const zoomPercent = (scale: number) =>
-  Math.round((100 * (clamp(scale, MIN_SCALE, MAX_SCALE) - MIN_SCALE)) / (MAX_SCALE - MIN_SCALE));
+export const zoomPercent = (scale: number) => Math.round(100 * clamp(scale, MIN_SCALE, MAX_SCALE));
 
 export const pixelDensity = (scale: number) => 2 ** (Math.ceil(Math.log2(scale * window.devicePixelRatio) * 2) / 2);
 

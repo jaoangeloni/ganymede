@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { reduceMotion } from "../../../lib/platform";
 import type { Reference } from "../../../types";
-import type { TrashState } from "../components/BoardFeedback";
 import { resizeItem, type Corner, type Item } from "../geometry";
 import { landing } from "../pins";
 
-const TRASH_REACH = 12;
 const MAX_SWAY = 9;
 const LEAN = 0.012;
 const STIFFNESS = 140;
@@ -23,33 +21,19 @@ interface Options {
   refs: Record<string, Reference>;
   linked: Set<string>;
   onMove(items: Item[]): void;
-  onRemove(ids: string[]): void;
 }
 
-export function useItemDrag({ surface, scale, refs, linked, onMove, onRemove }: Options) {
+export function useItemDrag({ surface, scale, refs, linked, onMove }: Options) {
   const [sway] = useState(createSway);
   const [live, setLive] = useState<Map<string, Item> | null>(null);
   const latest = useRef(live);
   const [grip, setGrip] = useState<ItemDrag["kind"] | null>(null);
-  const [trashing, setTrashing] = useState<TrashState>("off");
-  const trash = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => sway.stop(), [sway]);
 
   const show = (items: Map<string, Item> | null) => {
     latest.current = items;
     setLive(items);
-  };
-
-  const overTrash = ({ clientX, clientY }: ClientPoint) => {
-    const box = trash.current?.getBoundingClientRect();
-    return (
-      !!box &&
-      clientX >= box.left - TRASH_REACH &&
-      clientX <= box.right + TRASH_REACH &&
-      clientY >= box.top - TRASH_REACH &&
-      clientY <= box.bottom + TRASH_REACH
-    );
   };
 
   const overResults = ({ clientX, clientY }: ClientPoint) =>
@@ -83,10 +67,8 @@ export function useItemDrag({ surface, scale, refs, linked, onMove, onRemove }: 
 
     if (started) lift(drag.origins, drag.pick, event);
     sway.follow(event.clientX);
-    const overTarget = overTrash(event);
-    setTrashing(overTarget ? "over" : "armed");
     show(
-      !overTarget && overResults(event)
+      overResults(event)
         ? null
         : new Map(
             drag.origins.map((item) => [
@@ -107,14 +89,12 @@ export function useItemDrag({ surface, scale, refs, linked, onMove, onRemove }: 
     sway.release();
     show(null);
     setGrip(null);
-    setTrashing("off");
 
     if (event.type !== "pointerup") return;
     if (drag.kind === "resize") {
       onMove([resizeItem(drag.origin, drag.corner, { x: dx / scale, y: dy / scale }, event, refs[drag.origin.id])]);
       return;
     }
-    if (overTrash(event)) return onRemove(drag.origins.map((item) => item.id));
     if (overResults(event)) return;
     if (changed)
       onMove(
@@ -126,7 +106,7 @@ export function useItemDrag({ surface, scale, refs, linked, onMove, onRemove }: 
       );
   };
 
-  return { live, grip, trashing, trash, update, finish };
+  return { live, grip, update, finish };
 }
 
 function createSway() {

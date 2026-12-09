@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch } from "react";
 import { newId } from "../../../lib/library";
 import type { Action } from "../../../state";
-import type { Box, Point, Reference, Side, Space } from "../../../types";
+import type { BoardShape, Box, Point, Reference, Side, Space } from "../../../types";
 import type { Item } from "../geometry";
 import { NOTE, tiltFromId } from "../pins";
 
@@ -19,9 +19,7 @@ export function useBoardItems(board: Board, refs: Record<string, Reference>, dis
     (id: string, text: string) => {
       edit(null);
       const note = current.current.notes?.find((item) => item.id === id);
-      const shape = current.current.shapes?.find((item) => item.id === id);
       if (note && note.text !== text) dispatch({ type: "notes-changed", notes: [{ ...note, text }] });
-      if (shape && (shape.text ?? "") !== text) dispatch({ type: "shapes-changed", shapes: [{ ...shape, text }] });
     },
     [dispatch],
   );
@@ -51,6 +49,11 @@ export function useBoardItems(board: Board, refs: Record<string, Reference>, dis
 
   const addLink = (from: string, to: string, fromSide?: Side, toSide?: Side) =>
     dispatch({ type: "board-linked", link: { id: `link:${newId()}`, from, to, fromSide, toSide } });
+
+  const changeShape = (id: string, style: Partial<BoardShape>) => {
+    const shape = current.current.shapes?.find((item) => item.id === id);
+    if (shape) dispatch({ type: "shapes-changed", shapes: [{ ...shape, ...style }] });
+  };
 
   const changeFontSize = (id: string, fontSize: number) => {
     const note = current.current.notes?.find((item) => item.id === id);
@@ -91,10 +94,12 @@ export function useBoardItems(board: Board, refs: Record<string, Reference>, dis
     addShape,
     addLink,
     changeFontSize,
+    changeShape,
     commit,
     remove,
     undo,
     removedCount: removed?.ids.length ?? 0,
+    removedKey: removed?.ids.join(),
     dismissRemoval: () => setRemoved(null),
   };
 }

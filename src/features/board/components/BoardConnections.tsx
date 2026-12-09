@@ -44,7 +44,7 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
               <g
                 key={link.id}
                 data-link={link.id}
-                className={`board-link group/link cursor-pointer transition-colors duration-150 ${picked ? "text-primary-ink" : "text-(--connection-ink) focus-within:text-primary-ink hover:text-primary-ink"}`}
+                className={`board-link group/link animate-fade-in cursor-pointer transition-colors duration-150 ${picked ? "text-primary-ink" : "text-(--connection-ink) focus-within:text-primary-ink hover:text-primary-ink"}`}
               >
                 <path
                   d={shaft}
@@ -71,10 +71,10 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
                       type="button"
                       aria-label="Remove connection"
                       onClick={() => onRemove(link.id)}
-                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-skeleton focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
+                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-danger/10 focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
                       style={{ borderWidth: 1 / scale }}
                     >
-                      <Icon name="close" size={14 / scale} />
+                      <Icon name="trash" size={13 / scale} />
                     </button>
                   </foreignObject>
                 )}

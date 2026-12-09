@@ -47,7 +47,6 @@ interface Options {
   onShape(box: Box): void;
   onLink(from: string, to: string, side: Side, toSide: Side): void;
   onMove(items: Item[]): void;
-  onRemove(ids: string[]): void;
 }
 
 export function useBoardGestures({
@@ -66,7 +65,6 @@ export function useBoardGestures({
   onShape,
   onLink,
   onMove,
-  onRemove,
 }: Options) {
   const view = camera.view;
   const gesture = useRef<Gesture | null>(null);
@@ -82,10 +80,6 @@ export function useBoardGestures({
     refs,
     linked,
     onMove,
-    onRemove: (ids) => {
-      setSelection([]);
-      onRemove(ids);
-    },
   });
   const [marquee, setMarquee] = useState<Box | null>(null);
   const [linking, setLinking] = useState<Linking | null>(null);

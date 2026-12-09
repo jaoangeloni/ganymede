@@ -25,7 +25,7 @@ export function useBoardKeys({ inactive, onTool, onShortcut, onSearch, onAction,
       onSearch();
       return;
     }
-    if (isEditable(event.target) || closest(event.target, "[data-search], [data-note-tools], nav, aside, header"))
+    if (isEditable(event.target) || closest(event.target, "[data-search], [data-item-tools], nav, aside, header"))
       return;
     if (key === " " && !(event.target instanceof HTMLButtonElement)) setSpaceHeld(true);
     if (modified) {

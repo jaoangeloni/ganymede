@@ -35,7 +35,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
   const button =
     "relative grid shrink-0 place-items-center rounded-md transition-[color,background-color,scale] duration-150 active:scale-90";
   return (
-    <div className="pointer-events-none absolute top-11 bottom-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-230 ease-swift">
+    <div className="pointer-events-none absolute inset-y-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-230 ease-swift">
       <div
         role="toolbar"
         aria-label="Tools"
@@ -45,7 +45,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
         <div className="relative flex flex-col" style={{ gap: GAP }}>
           <span
             aria-hidden
-            className={`absolute top-0 left-0 rounded-md transition-[translate,opacity,background-color] duration-260 ease-swift ${tool === "note" ? "bg-secondary/25" : "bg-primary"}`}
+            className={`absolute top-0 left-0 rounded-md transition-[translate,opacity,background-color] duration-260 ease-swift ${tool === "note" ? "bg-secondary" : "bg-primary"}`}
             style={{
               width: SIZE,
               height: SIZE,
@@ -97,6 +97,7 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
           type="button"
           onClick={zoom.onActual}
           data-tooltip={`Actual size (${MOD}0)`}
+          aria-label={`Zoom ${zoomPercent(zoom.scale)}%, reset to actual size`}
           className={`${button} text-xs text-muted tabular-nums hover:bg-primary/10 hover:text-primary-ink`}
           style={{ width: SIZE, height: 26 }}
         >

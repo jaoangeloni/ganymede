@@ -9,7 +9,8 @@ export type Item = { id: string; x: number; y: number; w: number; h: number; ang
 export function itemLabel(item: Item, reference?: Reference) {
   if (item.kind === "pin") return reference?.title || reference?.alt || "Reference";
   if (item.kind === "note" && item.source.title) return item.source.title;
-  return item.source.text?.trim() || (item.kind === "note" ? "Note" : "Rectangle");
+  if (item.kind === "note") return item.source.text.trim() || "Note";
+  return "Rectangle";
 }
 
 export const radians = (angle: number) => (angle * Math.PI) / 180;

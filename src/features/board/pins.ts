@@ -1,9 +1,18 @@
 import { hasImageSize } from "../../lib/library";
-import type { Pin, Point, Reference } from "../../types";
+import type { BoardShape, Pin, Point, Reference } from "../../types";
 
 export const PIN = { w: 220, min: 40, gap: 16, frame: 15 };
 export const NOTE = { w: 200, min: 150, fold: 0.11, fontSize: 14 };
 export const SHAPE = { w: 240, h: 160, min: 24 };
+export const SHAPE_COLORS = {
+  indigo: "var(--primary-ink)",
+  yellow: "var(--secondary)",
+  green: "#3f9b6e",
+  red: "var(--danger)",
+  gray: "var(--muted)",
+};
+export type ShapeColor = keyof typeof SHAPE_COLORS;
+export const shapeColor = (shape: BoardShape) => SHAPE_COLORS[shape.color ?? "indigo"];
 
 const TILT = { min: 0.3, max: 1.2 };
 

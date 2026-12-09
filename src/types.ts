@@ -33,7 +33,8 @@ export interface BoardNote {
 }
 
 export interface BoardShape {
-  text?: string;
+  color?: "yellow" | "green" | "red" | "gray";
+  outline?: boolean;
   id: string;
   x: number;
   y: number;

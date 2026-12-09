@@ -156,5 +156,11 @@ export function usePanZoom(
     inertia.current = requestAnimationFrame(step);
   };
 
-  return { view, settle, grab, drag, release };
+  const flyTo = (to: Viewport) => {
+    if (to === current.current) return;
+    halt();
+    fly(to, WHEEL.ms, easeInOut);
+  };
+
+  return { view, settle, grab, drag, release, flyTo };
 }

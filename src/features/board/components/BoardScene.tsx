@@ -4,10 +4,10 @@ import { hasImageSize } from "../../../lib/library";
 import type { BoardLink, Box, Point, Reference, Viewport } from "../../../types";
 import { CORNERS, itemLabel, type Item } from "../geometry";
 import { pixelDensity } from "../camera";
-import { NOTE, PIN } from "../pins";
+import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
-import { ShapeLabel, ShapeOutline, ShapeSize } from "./BoardShape";
+import { ShapeOutline, ShapeSize } from "./BoardShape";
 
 export interface ReferenceArrival {
   id: string;
@@ -26,7 +26,6 @@ interface SceneProps {
   moving: boolean;
   resizing: boolean;
   editing: string | null;
-  trashing: boolean;
   linking: Linking | null;
   draft: Box | null;
   noteAim: Point | null;
@@ -50,7 +49,6 @@ export function BoardScene({
   moving,
   resizing,
   editing,
-  trashing,
   linking,
   draft,
   noteAim,
@@ -98,7 +96,6 @@ export function BoardScene({
               selected={picked.has(original.id)}
               lifted={held && moving}
               linked={linked.has(original.id)}
-              doomed={held && moving && trashing}
               instant={resizing}
               editing={editing === original.id}
               target={linking?.to?.id === original.id}
@@ -163,7 +160,6 @@ interface NodeProps {
   selected: boolean;
   lifted: boolean;
   linked: boolean;
-  doomed: boolean;
   instant: boolean;
   editing: boolean;
   target: boolean;
@@ -185,7 +181,6 @@ const ItemNode = memo(function ItemNode({
   selected,
   lifted,
   linked,
-  doomed,
   instant,
   editing,
   target,
@@ -211,7 +206,7 @@ const ItemNode = memo(function ItemNode({
       tabIndex={editing ? -1 : 0}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
-        if (event.key === "Enter" && selected && (shape || note)) return;
+        if (event.key === "Enter" && selected && note) return;
         event.preventDefault();
         onSelect(item.id, event.shiftKey);
       }}
@@ -232,13 +227,15 @@ const ItemNode = memo(function ItemNode({
     >
       <div
         data-lifted={lifted ? "" : undefined}
+        data-outline={shape?.outline || undefined}
         className={`absolute inset-0 rounded-[inherit] ${note ? "note-paper" : shape ? "board-shape" : "pin-paper"} ${target ? "link-target" : selected ? "selected" : ""} ${
           instant ? "" : "transition-[translate,scale,rotate,opacity,box-shadow,filter] duration-260 ease-swift"
-        } ${doomed ? "scale-90 opacity-60" : lifted && !linked ? "-translate-y-1.5 scale-[1.04]" : ""}`}
+        } ${lifted && !linked ? "-translate-y-1.5 scale-[1.04]" : ""}`}
         style={{
           rotate: `${item.angle}deg`,
           padding: note || shape ? undefined : PIN.frame,
           "--fold": `${Math.round(item.w * NOTE.fold)}px`,
+          "--shape": shape?.color && shapeColor(shape),
         }}
       >
         {note ? (
@@ -265,9 +262,7 @@ const ItemNode = memo(function ItemNode({
               )}
             </div>
           </NotePaper>
-        ) : shape ? (
-          <ShapeLabel id={item.id} text={shape.text ?? ""} editing={editing} onText={onText} />
-        ) : (
+        ) : shape ? null : (
           reference && (
             <div className="relative size-full overflow-hidden rounded-sm bg-skeleton">
               <Picture
@@ -290,7 +285,7 @@ const ItemNode = memo(function ItemNode({
               aria-hidden
               data-corner={corner}
               data-tooltip="Resize"
-              className={`board-grip absolute grid place-items-center ${RESIZE_CORNERS[corner]}`}
+              className={`board-grip absolute grid animate-appear place-items-center ${RESIZE_CORNERS[corner]}`}
             >
               <span className="board-grip-mark rounded-[calc(2px/var(--zoom))] bg-surface" />
             </span>
@@ -303,7 +298,7 @@ const ItemNode = memo(function ItemNode({
               aria-hidden
               data-handle={side}
               data-tooltip="Drag to an edge to connect"
-              className={`board-grip group/port absolute grid cursor-crosshair place-items-center ${PORTS[side]}`}
+              className={`board-grip group/port absolute grid animate-appear cursor-crosshair place-items-center ${PORTS[side]}`}
             >
               <span className="board-grip-mark rounded-full bg-primary transition-transform duration-150 group-hover/port:scale-125" />
             </span>

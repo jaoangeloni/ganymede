@@ -17,9 +17,9 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
   return (
     <form
       role="search"
-      aria-label="Find references"
+      aria-label="Find images"
       data-search
-      className="reference-search absolute bottom-4 z-30 flex items-center gap-1.5 rounded-xl bg-surface p-1.5"
+      className="reference-search absolute bottom-2 z-30 flex items-center gap-1.5 rounded-xl bg-surface p-1.5"
       onSubmit={(event) => {
         event.preventDefault();
         if (query.trim() && !busy) onSearch(query);
@@ -36,11 +36,12 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         type="text"
         enterKeyHint="search"
         aria-label="Search Bing Images"
-        placeholder="Find references…"
+        placeholder="Find images…"
         maxLength={300}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="flex-1 bg-transparent px-0! text-sm focus-visible:outline-none"
+        variant="bare"
+        className="flex-1"
       />
       {!query && (
         <kbd className="mr-0.5 hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-sans text-xs text-muted sm:block">
@@ -50,8 +51,9 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
       <IconButton
         type="submit"
         icon="enter"
-        label="Search images"
+        label="Find images"
         aria-controls="search-results"
+        busy={busy}
         className="bg-primary enabled:hover:bg-primary-hover disabled:bg-skeleton"
         disabled={busy || !query.trim()}
       />

@@ -17,7 +17,7 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
 
   return (
     <div
-      className="search-scroll min-h-0 flex-1 overflow-auto"
+      className="min-h-0 flex-1 overflow-auto"
       tabIndex={0}
       role="region"
       aria-label="Image search results"
@@ -98,7 +98,7 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
                   {added && (
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[inherit] border-3 border-dotted border-secondary"
+                      className="pointer-events-none absolute inset-0 animate-appear rounded-[inherit] border-3 border-dotted border-secondary"
                     />
                   )}
                 </button>

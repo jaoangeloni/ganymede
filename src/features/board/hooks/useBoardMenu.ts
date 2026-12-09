@@ -1,14 +1,12 @@
 import { useState, type MouseEvent } from "react";
 import type { MenuEntry } from "../../../components/ContextMenu";
-import { openExternal } from "../../../lib/api";
 import { closest, MOD } from "../../../lib/platform";
-import type { Box, Point, Reference } from "../../../types";
+import type { Box, Point } from "../../../types";
 import { shapeAt, type Item } from "../geometry";
 import type { Restack } from "../pins";
 
 interface ItemActions {
   item: Item;
-  reference?: Reference;
   count: number;
   edit(): void;
   preview(): void;
@@ -16,16 +14,13 @@ interface ItemActions {
   remove(): void;
 }
 
-function itemMenu({ item, reference, count, edit, preview, layer, remove }: ItemActions): MenuEntry[] {
+function itemMenu({ item, count, edit, preview, layer, remove }: ItemActions): MenuEntry[] {
   const entries: MenuEntry[] = [];
-  if (item.kind === "note" || item.kind === "shape") {
+  if (item.kind === "note") {
     entries.push({ label: "Edit", icon: "pencil", hint: "Double-click", onSelect: edit }, "separator");
   }
   if (item.kind === "pin") {
-    entries.push({ label: "Enlarge", icon: "eye", hint: "Double-click", onSelect: preview });
-    const url = reference?.sourceUrl;
-    if (url) entries.push({ label: "Open original page", icon: "external", onSelect: () => openExternal(url) });
-    entries.push("separator");
+    entries.push({ label: "Enlarge", icon: "eye", hint: "Double-click", onSelect: preview }, "separator");
   }
   return entries.concat(
     { label: "Bring to front", icon: "top", hint: `${MOD}}`, onSelect: layer("front") },
@@ -43,13 +38,13 @@ function itemMenu({ item, reference, count, edit, preview, layer, remove }: Item
 }
 
 interface Options {
-  refs: Record<string, Reference>;
   itemOf(id: string): Item | undefined;
   selection: string[];
   setSelection(ids: string[]): void;
   worldOf(event: MouseEvent): Point;
   onSearch(): void;
   onConnect(ids: string[]): boolean;
+  onGroup(ids: string[]): void;
   onNote(at: Point): void;
   onShape(box: Box): void;
   onEdit(id: string): void;
@@ -59,13 +54,13 @@ interface Options {
 }
 
 export function useBoardMenu({
-  refs,
   itemOf,
   selection,
   setSelection,
   worldOf,
   onSearch,
   onConnect,
+  onGroup,
   onNote,
   onShape,
   onEdit,
@@ -78,12 +73,12 @@ export function useBoardMenu({
     if (closest(event.target, "textarea, button, [role=toolbar], [data-link], [data-handle], [data-corner]")) return;
     const id = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-pin]")?.dataset.pin;
     const item = id ? itemOf(id) : undefined;
-    if (item?.kind === "note" || item?.kind === "shape") onEdit(item.id);
+    if (item?.kind === "note") onEdit(item.id);
     if (item?.kind === "pin") onPreview(item.id);
   };
 
   const onContextMenu = (event: MouseEvent) => {
-    if (closest(event.target, "input, textarea, [data-search], [data-note-tools], [role=toolbar]")) return;
+    if (closest(event.target, "input, textarea, [data-search], [data-item-tools], [role=toolbar]")) return;
     event.preventDefault();
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const link = hit?.closest<SVGElement>("[data-link]")?.dataset.link;
@@ -102,7 +97,7 @@ export function useBoardMenu({
       return setMenu({
         ...at,
         entries: [
-          { label: "Find references", icon: "search", hint: `${MOD}K`, onSelect: onSearch },
+          { label: "Find images", icon: "search", hint: `${MOD}K`, onSelect: onSearch },
           { label: "New note here", icon: "note", hint: `${MOD}N`, onSelect: () => onNote(point) },
           { label: "New rectangle here", icon: "rectangle", onSelect: () => onShape(shapeAt(point)) },
         ],
@@ -110,15 +105,18 @@ export function useBoardMenu({
     }
     const picked = selection.includes(item.id) ? selection : [item.id];
     if (picked !== selection) setSelection(picked);
+    const items = picked.filter((id) => itemOf(id));
     setMenu({
       ...at,
       entries: [
         ...(picked.length === 2 && picked.every((id) => itemOf(id))
           ? [{ label: "Connect selection", icon: "connect" as const, hint: "L", onSelect: () => onConnect(picked) }]
           : []),
+        ...(items.length > 1
+          ? [{ label: "Group selection", icon: "folder" as const, onSelect: () => onGroup(items) }]
+          : []),
         ...itemMenu({
           item,
-          reference: refs[item.id],
           count: picked.length,
           edit: () => onEdit(item.id),
           preview: () => onPreview(item.id),

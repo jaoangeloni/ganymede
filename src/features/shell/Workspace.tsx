@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
-import { Icon } from "../../components/Icon";
-import { TextField } from "../../components/TextField";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { Board, type BoardActions } from "../board/Board";
 import { boardItems } from "../board/geometry";
 import { SearchResults } from "../search/SearchResults";
@@ -8,7 +6,10 @@ import { Preview } from "../preview/Preview";
 import { useReferenceSearch } from "../search/useReferenceSearch";
 import { Layers } from "./sidebar/Layers";
 import { Sidebar } from "./sidebar/Sidebar";
+import { IconButton } from "../../components/IconButton";
+import { Notice } from "../../components/Notice";
 import { transferredImages } from "../../lib/images";
+import { morph } from "../../lib/platform";
 import type { Action } from "../../state";
 import type { Library, Reference, Space } from "../../types";
 
@@ -16,16 +17,15 @@ interface Props {
   library: Library;
   space: Space;
   dispatch: Dispatch<Action>;
-  renameInitially: boolean;
+  notice: ReactNode;
   onProjects(): void;
 }
 
-export function Workspace({ library, space, dispatch, renameInitially, onProjects }: Props) {
+export function Workspace({ library, space, dispatch, notice, onProjects }: Props) {
   const [sidebar, setSidebar] = useState(() => localStorage.getItem("ganymede:sidebar") !== "closed");
   const { search, measure, run, runSimilar, loadMore, clear } = useReferenceSearch();
   const board = useRef<BoardActions>(null);
   const [selection, setSelection] = useState<string[]>([]);
-  const [renaming, setRenaming] = useState(renameInitially);
   const [preview, setPreview] = useState<{ refs: Reference[]; index: number } | null>(null);
   const [importFailed, setImportFailed] = useState(0);
   const spaceId = space.id;
@@ -36,21 +36,30 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
   );
   const searchRefs = search?.pages.flat() ?? [];
 
-  useEffect(() => {
-    if (!renameInitially) board.current?.focusCanvas();
-  }, [renameInitially]);
+  useEffect(() => board.current?.focusCanvas(), []);
 
+  const paperOf = (id: string) => document.querySelector(`[data-pin="${CSS.escape(id)}"] > div`);
+  const previewImage = () => document.querySelector(".reference-preview [data-image]");
   const openPreview = (refs: Reference[], id: string) => {
     const index = refs.findIndex((ref) => ref.id === id);
-    if (index >= 0) setPreview({ refs, index });
+    if (index >= 0) morph(() => setPreview({ refs, index }), paperOf(id), previewImage);
+  };
+  const closePreview = () => {
+    const shown = preview?.refs[preview.index];
+    morph(
+      () => setPreview(null),
+      previewImage(),
+      () => shown && paperOf(shown.id),
+    );
   };
   const readImages = (data: DataTransfer) =>
     transferredImages(data, (id) => searchRefs.find((ref) => ref.id === id) ?? library.refs[id]);
 
   return (
     <main
+      data-page
       className="relative min-h-0 flex-1 overflow-hidden bg-bg"
-      style={{ "--left": sidebar ? "264px" : "72px", "--right": search ? "calc(var(--results-width) + 1rem)" : "0px" }}
+      style={{ "--left": sidebar ? "264px" : "74px", "--right": search ? "calc(var(--results-width) + 1rem)" : "0px" }}
     >
       <Board
         ref={board}
@@ -68,14 +77,30 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
           )
         }
         searchBusy={!search?.image && search?.status === "loading" && !search.pages.length}
+        similarBusy={search?.status === "loading" ? search.image?.id : undefined}
         onSearch={(query) => void run(query)}
         onSearchSimilar={(image) => void runSimilar(image)}
         readImages={readImages}
         onImportError={setImportFailed}
+        notices={
+          <>
+            {notice}
+            {importFailed > 0 && (
+              <Notice onTimeout={() => setImportFailed(0)}>
+                <span role="alert">
+                  {importFailed === 1 ? "Couldn’t import one image" : `Couldn’t import ${importFailed} images`}
+                </span>
+                <IconButton icon="close" label="Dismiss" onClick={() => setImportFailed(0)} />
+              </Notice>
+            )}
+          </>
+        }
       />
 
       <Sidebar
+        name={space.name}
         collapsed={!sidebar}
+        onRename={(name) => dispatch({ type: "space-renamed", id: spaceId, name })}
         onProjects={onProjects}
         onCollapse={() => {
           localStorage.setItem("ganymede:sidebar", sidebar ? "closed" : "open");
@@ -90,45 +115,9 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
           selection={selection}
           setSelection={setSelection}
           dispatch={dispatch}
-          onRemoveItem={(id) => board.current?.removeItems([id])}
+          onRemoveItems={(ids) => board.current?.removeItems(ids)}
         />
       </Sidebar>
-
-      <header className="absolute top-2 left-(--left) z-30 transition-[left] duration-230 ease-swift">
-        <div className="workspace-title pointer-events-auto flex min-w-0 items-center gap-1 rounded-lg bg-surface p-1 pl-2.5">
-          <Icon name="project" />
-          {renaming ? (
-            <TextField
-              key={spaceId}
-              autoFocus
-              aria-label="Project name"
-              defaultValue={space.name}
-              maxLength={100}
-              onFocus={(event) => event.currentTarget.select()}
-              onBlur={(event) => {
-                dispatch({ type: "space-renamed", id: spaceId, name: event.currentTarget.value });
-                setRenaming(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur();
-                if (event.key === "Escape") setRenaming(false);
-              }}
-              className="h-8 w-48 px-2"
-            />
-          ) : (
-            <h1 className="min-w-0">
-              <button
-                type="button"
-                data-tooltip="Rename project"
-                onClick={() => setRenaming(true)}
-                className="block max-w-70 truncate rounded-md px-2 py-1 font-medium hover:bg-skeleton"
-              >
-                {space.name}
-              </button>
-            </h1>
-          )}
-        </div>
-      </header>
 
       {search && (
         <SearchResults
@@ -146,23 +135,8 @@ export function Workspace({ library, space, dispatch, renameInitially, onProject
         />
       )}
 
-      {importFailed > 0 && (
-        <div
-          role="alert"
-          className="absolute right-3 bottom-3 z-40 flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 shadow-float"
-        >
-          {importFailed === 1 ? "Couldn’t import one image." : `Couldn’t import ${importFailed} images.`}
-          <button
-            type="button"
-            className="rounded-md px-2 py-1 text-primary-ink hover:bg-skeleton"
-            onClick={() => setImportFailed(0)}
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
       {preview && (
-        <Preview {...preview} onIndex={(index) => setPreview({ ...preview, index })} onClose={() => setPreview(null)} />
+        <Preview {...preview} onIndex={(index) => setPreview({ ...preview, index })} onClose={closePreview} />
       )}
     </main>
   );
