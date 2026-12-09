@@ -47,12 +47,15 @@ export async function fetchVisual(
   operation: VisualOperation,
   input: Blob | string,
   signal: AbortSignal,
+  count = 0,
 ): Promise<string> {
   if (isTauri()) {
     const bytes =
       typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(await input.arrayBuffer());
     signal.throwIfAborted();
-    const result = await invoke<string>("fetch_visual", bytes, { headers: { "x-operation": operation } });
+    const result = await invoke<string>("fetch_visual", bytes, {
+      headers: { "x-operation": operation, "x-count": String(count) },
+    });
     signal.throwIfAborted();
     return result;
   }
@@ -60,7 +63,7 @@ export async function fetchVisual(
   signal = AbortSignal.any([signal, AbortSignal.timeout(10_000)]);
   let response: Response;
   if (typeof input === "string") {
-    response = await fetch(`/visual/same/search?${new URLSearchParams({ i: input, n: "20" })}`, { signal });
+    response = await fetch(`/visual/same/search?${new URLSearchParams({ i: input, n: String(count) })}`, { signal });
   } else {
     response = await fetch(`/visual/same/upload?length=${input.size}`, { method: "PUT", body: input, signal });
   }

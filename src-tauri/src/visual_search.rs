@@ -24,8 +24,8 @@ impl VisualSearch {
         self.read(self.0.put(format!("{SAME_ENERGY}/upload")).query(&[("length", length)]).body(image)).await
     }
 
-    pub async fn same_energy(&self, id: &str) -> Result<String> {
-        self.read(self.0.get(format!("{SAME_ENERGY}/search")).query(&[("i", id), ("n", "20")])).await
+    pub async fn same_energy(&self, id: &str, count: u16) -> Result<String> {
+        self.read(self.0.get(format!("{SAME_ENERGY}/search")).query(&[("i", id), ("n", &count.to_string())])).await
     }
 
     async fn read(&self, request: reqwest::RequestBuilder) -> Result<String> {
@@ -35,7 +35,7 @@ impl VisualSearch {
         }
         let mut body = Vec::new();
         while let Some(chunk) = response.chunk().await? {
-            if chunk.len() > 1024 * 1024 - body.len() {
+            if chunk.len() > 4 * 1024 * 1024 - body.len() {
                 return Err(Error::Input("visual search response is too large"));
             }
             body.extend_from_slice(&chunk);

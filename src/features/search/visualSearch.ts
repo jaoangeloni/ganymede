@@ -12,6 +12,8 @@ type SameImage = {
 };
 
 const sameApi = "https://imageapi.same.energy";
+export const sameEnergyCounts = [100, 300, 900];
+
 const https = (url: string | undefined) => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
 function samePayload<T>(body: string): T {
@@ -22,10 +24,15 @@ function samePayload<T>(body: string): T {
   throw new Error("Same Energy did not finish the search");
 }
 
-export async function sameEnergy(photo: Blob, signal: AbortSignal): Promise<Reference[]> {
+export async function uploadToSameEnergy(photo: Blob, signal: AbortSignal): Promise<string> {
   const { id } = samePayload<{ id: string }>(await fetchVisual("same-upload", photo, signal));
   if (!/^[a-z0-9]{1,64}$/i.test(id)) throw new Error("Invalid Same Energy image ID");
-  const { images } = samePayload<{ images: SameImage[] }>(await fetchVisual("same-search", id, signal));
+  return id;
+}
+
+export async function searchSameEnergy(id: string, page: number, signal: AbortSignal): Promise<Reference[]> {
+  const count = sameEnergyCounts[page];
+  const { images } = samePayload<{ images: SameImage[] }>(await fetchVisual("same-search", id, signal, count));
   return images.flatMap((item): Reference[] => {
     const { metadata, sha1, prefix, width, height } = item;
     if (item.id === id || !/^[a-z0-9]{1,64}$/i.test(item.id) || metadata?.nsfw) return [];

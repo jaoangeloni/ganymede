@@ -19,7 +19,13 @@ pub async fn fetch_visual(search: State<'_, VisualSearch>, request: Request<'_>)
             return Err(Error::Input("invalid Same Energy image id"));
         }
         let id = std::str::from_utf8(body).map_err(|_| Error::Input("invalid Same Energy image id"))?;
-        return search.same_energy(id).await;
+        let count = request
+            .headers()
+            .get("x-count")
+            .and_then(|value| value.to_str().ok()?.parse::<u16>().ok())
+            .filter(|count| (1..=900).contains(count))
+            .ok_or(Error::Input("invalid Same Energy result count"))?;
+        return search.same_energy(id, count).await;
     }
     if body.len() > 1024 * 1024 || !body.starts_with(&[0xff, 0xd8, 0xff]) {
         return Err(Error::Input("expected a JPEG under 1 MiB"));

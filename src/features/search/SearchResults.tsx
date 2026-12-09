@@ -36,13 +36,14 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
       : search.image
         ? "No similar images found"
         : "No images found";
-  const error = search.image
-    ? search.imageUnavailable
-      ? "Couldn’t read the selected image"
-      : "Similar-image search is unavailable"
-    : hasResults
-      ? "Couldn’t load more images"
-      : "Couldn’t load images from Bing";
+  const error =
+    search.image && !hasResults
+      ? search.imageUnavailable
+        ? "Couldn’t read the selected image"
+        : "Similar-image search is unavailable"
+      : hasResults
+        ? "Couldn’t load more images"
+        : "Couldn’t load images from Bing";
 
   return (
     <aside
@@ -74,7 +75,7 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
       </header>
       {hasResults && (
         <SearchGrid
-          pages={search.image ? [search.pages.flat()] : search.pages}
+          pages={search.pages}
           placed={placed}
           onPlace={onPlace}
           onMeasure={onMeasure}
