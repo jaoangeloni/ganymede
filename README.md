@@ -2,7 +2,7 @@
 
 Ganymede is a local-first desktop app for organizing visual references and ideas on a canvas. Create a project, import images or search for references, and connect them with notes and shapes.
 
-The desktop app saves projects and imported images on your computer. Text searches send your query to Bing Images. **Find similar** sends a JPEG preview to Same Energy and Semantic Art Search when selected.
+The desktop app saves projects and imported images on your computer. Text searches send your query to Bing Images. **Find similar** sends a JPEG preview to Same Energy when selected.
 
 ## Run locally
 

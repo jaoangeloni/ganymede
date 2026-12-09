@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { hasImageSize } from "../../lib/library";
 import type { Reference } from "../../types";
 import { searchBing } from "./bing";
-import { visualPages, visualProviders, visualQuery } from "./visualSearch";
+import { sameEnergy, visualQuery } from "./visualSearch";
 
 export interface Search {
   query: string;
@@ -11,7 +11,6 @@ export interface Search {
   status: "loading" | "ready" | "error";
   image?: Reference;
   imageUnavailable?: boolean;
-  partial?: boolean;
 }
 
 export function useReferenceSearch() {
@@ -69,34 +68,15 @@ export function useReferenceSearch() {
     }
     if (signal.aborted) return;
 
-    const batches: Reference[][] = [];
-    const seen = new Set([image.id, image.thumbUrl, image.imageUrl]);
-    let remaining = visualProviders.length;
-    let failures = 0;
-    await Promise.all(
-      visualProviders.map(async (provider) => {
-        try {
-          const results = await provider(photo, signal);
-          const unique = results.filter((result) => {
-            const keys = [result.id, result.thumbUrl, result.imageUrl];
-            if (keys.some((key) => seen.has(key))) return false;
-            keys.forEach((key) => seen.add(key));
-            return true;
-          });
-          if (unique.length) batches.push(unique);
-        } catch {
-          failures++;
-        }
-        remaining--;
-        if (!signal.aborted)
-          show({
-            ...pending,
-            pages: visualPages(batches, remaining > 0),
-            status: remaining ? "loading" : failures === visualProviders.length ? "error" : "ready",
-            partial: failures > 0 && failures < visualProviders.length,
-          });
-      }),
-    );
+    try {
+      const seen = new Set([image.id, image.thumbUrl, image.imageUrl]);
+      const refs = (await sameEnergy(photo, signal)).filter(
+        (ref) => !seen.has(ref.id) && !seen.has(ref.thumbUrl) && !seen.has(ref.imageUrl),
+      );
+      if (!signal.aborted) show({ ...pending, status: "ready", pages: refs.length ? [refs] : [] });
+    } catch {
+      if (!signal.aborted) show({ ...pending, status: "error" });
+    }
   }
 
   function loadMore() {

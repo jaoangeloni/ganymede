@@ -109,11 +109,6 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
           )}
         </p>
       )}
-      {search.partial && !busy && (
-        <p role="status" className="shrink-0 px-3 py-2 text-center text-xs text-muted">
-          One image source is unavailable
-        </p>
-      )}
     </aside>
   );
 }

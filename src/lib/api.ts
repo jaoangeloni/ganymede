@@ -41,7 +41,7 @@ export async function fetchBing(url: string): Promise<string> {
   return response.text();
 }
 
-type VisualOperation = "same-upload" | "same-search" | "semantic-art";
+type VisualOperation = "same-upload" | "same-search";
 
 export async function fetchVisual(
   operation: VisualOperation,
@@ -61,12 +61,8 @@ export async function fetchVisual(
   let response: Response;
   if (typeof input === "string") {
     response = await fetch(`/visual/same/search?${new URLSearchParams({ i: input, n: "20" })}`, { signal });
-  } else if (operation === "same-upload") {
-    response = await fetch(`/visual/same/upload?length=${input.size}`, { method: "PUT", body: input, signal });
   } else {
-    const form = new FormData();
-    form.set("image", input, "reference.jpg");
-    response = await fetch("/visual/art/api/search/image/?limit=20", { method: "POST", body: form, signal });
+    response = await fetch(`/visual/same/upload?length=${input.size}`, { method: "PUT", body: input, signal });
   }
   if (!response.ok) throw new Error(`Visual search answered ${response.status}`);
   return response.text();

@@ -26,7 +26,6 @@ pub async fn fetch_visual(search: State<'_, VisualSearch>, request: Request<'_>)
     }
     match operation {
         Some("same-upload") => search.upload(body.clone()).await,
-        Some("semantic-art") => search.semantic_art(body.clone()).await,
         _ => Err(Error::Input("unknown visual search operation")),
     }
 }

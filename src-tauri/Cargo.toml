@@ -13,7 +13,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 rusqlite = { version = "0.40", features = ["bundled"] }
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "multipart"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli"] }
 arboard = "3.7"
 tauri-plugin-opener = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }

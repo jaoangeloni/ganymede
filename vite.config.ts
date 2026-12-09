@@ -15,11 +15,6 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/visual\/same/, ""),
       },
-      "^/visual/art/api/search/image/\\?": {
-        target: "https://semantic-art-search.com",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/visual\/art/, ""),
-      },
       "/bing/images/async": {
         target: "https://www.bing.com",
         changeOrigin: true,

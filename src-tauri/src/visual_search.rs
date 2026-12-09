@@ -1,11 +1,10 @@
 use std::time::Duration;
 
-use reqwest::{multipart, redirect::Policy};
+use reqwest::redirect::Policy;
 
 use crate::error::{Error, Result};
 
 const SAME_ENERGY: &str = "https://imageapi.same.energy";
-const SEMANTIC_ART: &str = "https://semantic-art-search.com/api/search/image/?limit=20";
 
 pub struct VisualSearch(reqwest::Client);
 
@@ -27,11 +26,6 @@ impl VisualSearch {
 
     pub async fn same_energy(&self, id: &str) -> Result<String> {
         self.read(self.0.get(format!("{SAME_ENERGY}/search")).query(&[("i", id), ("n", "20")])).await
-    }
-
-    pub async fn semantic_art(&self, image: Vec<u8>) -> Result<String> {
-        let part = multipart::Part::bytes(image).file_name("reference.jpg").mime_str("image/jpeg")?;
-        self.read(self.0.post(SEMANTIC_ART).multipart(multipart::Form::new().part("image", part))).await
     }
 
     async fn read(&self, request: reqwest::RequestBuilder) -> Result<String> {
