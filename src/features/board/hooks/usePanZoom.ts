@@ -9,10 +9,9 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const FLING = { min: 0.35, max: 2.4, stop: 0.02, ms: 240 };
 const FLING_WINDOW_MS = 80;
 
-const scrollsInside = ({ target, deltaY }: WheelEvent) => {
+const scrollsInside = ({ target, ctrlKey }: WheelEvent) => {
   const box = target instanceof Element ? target.closest<HTMLElement>("[data-scroll]") : null;
-  if (!box || box.scrollHeight <= box.clientHeight + 1) return false;
-  return deltaY < 0 ? box.scrollTop > 0 : box.scrollTop + box.clientHeight < box.scrollHeight - 1;
+  return !ctrlKey && !!box && box.scrollHeight > box.clientHeight + 1;
 };
 
 export function usePanZoom(
