@@ -71,10 +71,10 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
                       type="button"
                       aria-label="Remove connection"
                       onClick={() => onRemove(link.id)}
-                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-danger/10 focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
+                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-[color-mix(in_oklab,var(--danger)_10%,var(--surface))] focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
                       style={{ borderWidth: 1 / scale }}
                     >
-                      <Icon name="trash" size={13 / scale} />
+                      <Icon name="close" size={13 / scale} />
                     </button>
                   </foreignObject>
                 )}
