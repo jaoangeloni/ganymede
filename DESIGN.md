@@ -1,6 +1,6 @@
 ---
 name: Ganymede
-description: A desktop project archive and canvas for visual references.
+description: A desktop project archive and canvas for ideas.
 colors:
   bg: "#ebe7e4"
   surface: "#faf7f3"
