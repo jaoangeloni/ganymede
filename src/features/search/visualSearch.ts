@@ -1,4 +1,4 @@
-import { fetchVisual, isTauri, loadPreview } from "../../lib/api";
+import { fetchSameEnergy, isTauri, loadPreview } from "../../lib/api";
 import { srcOf } from "../../lib/images";
 import type { Reference } from "../../types";
 
@@ -11,7 +11,8 @@ type SameImage = {
   metadata?: { title?: string; caption?: string; post_url?: string; original_url?: string; nsfw?: boolean };
 };
 
-const sameApi = "https://imageapi.same.energy";
+const SAME_API = "https://imageapi.same.energy";
+const IMAGE_ID = /^[a-z0-9]{1,64}$/i;
 export const sameEnergyCounts = [100, 300, 900];
 
 const https = (url: string | undefined) => (typeof url === "string" && url.startsWith("https://") ? url : "");
@@ -25,32 +26,36 @@ function samePayload<T>(body: string): T {
 }
 
 export async function uploadToSameEnergy(photo: Blob, signal: AbortSignal): Promise<string> {
-  const { id } = samePayload<{ id: string }>(await fetchVisual("same-upload", photo, signal));
-  if (!/^[a-z0-9]{1,64}$/i.test(id)) throw new Error("Invalid Same Energy image ID");
+  const { id } = samePayload<{ id: string }>(await fetchSameEnergy(photo, signal));
+  if (!IMAGE_ID.test(id)) throw new Error("Invalid Same Energy image ID");
   return id;
 }
 
 export async function searchSameEnergy(id: string, page: number, signal: AbortSignal): Promise<Reference[]> {
   const count = sameEnergyCounts[page];
-  const { images } = samePayload<{ images: SameImage[] }>(await fetchVisual("same-search", id, signal, count));
+  const { images } = samePayload<{ images: SameImage[] }>(await fetchSameEnergy({ id, count }, signal));
+
   return images.flatMap((item): Reference[] => {
     const { metadata, sha1, prefix, width, height } = item;
-    if (item.id === id || !/^[a-z0-9]{1,64}$/i.test(item.id) || metadata?.nsfw) return [];
+    if (item.id === id || !IMAGE_ID.test(item.id) || metadata?.nsfw) return [];
+
     const thumbPath = prefix === "s6" ? prefix : `thumbnails/blobs/${prefix}`;
     const thumbUrl =
       prefix && /^[a-z0-9]{1,12}$/i.test(prefix) && /^[a-f0-9]{40}$/i.test(sha1)
         ? `https://blobcdn.same.energy/${thumbPath}/${sha1.slice(0, 2)}/${sha1.slice(2, 4)}/${sha1}`
-        : `${sameApi}/thumbnail?id=${item.id}`;
+        : `${SAME_API}/thumbnail?id=${item.id}`;
+    const hasSize = width > 0 && height > 0;
+
     return [
       {
         id: `same-energy:${item.id}`,
         source: "url",
-        imageUrl: `${sameApi}/image?id=${item.id}`,
+        imageUrl: `${SAME_API}/image?id=${item.id}`,
         thumbUrl,
         sourceUrl: https(metadata?.post_url) || https(metadata?.original_url),
         title: metadata?.title?.trim() || metadata?.caption?.trim() || undefined,
-        width: width > 0 && height > 0 ? width : 0,
-        height: width > 0 && height > 0 ? height : 0,
+        width: hasSize ? width : 0,
+        height: hasSize ? height : 0,
       },
     ];
   });
@@ -72,6 +77,7 @@ export async function visualQuery(ref: Reference, signal: AbortSignal): Promise<
         credentials: "omit",
       });
       if (!response.ok) continue;
+
       const bitmap = await createImageBitmap(await response.blob());
       try {
         const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
@@ -80,6 +86,7 @@ export async function visualQuery(ref: Reference, signal: AbortSignal): Promise<
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) throw new Error("Couldn’t prepare image");
+
         context.fillStyle = "#fff";
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);

@@ -13,13 +13,11 @@ export const resizeWindow = (direction: ResizeDirection) => getCurrentWindow().s
 
 export type Row = [kind: string, scope: string, id: string, data: string];
 export type Key = [kind: string, scope: string, id: string];
+
 export const loadRows = () => invoke<Row[]>("store_load");
-
 export const writeRows = (upsert: Row[], remove: Key[]) => invoke<void>("store_write", { upsert, remove });
-
 export const saveOriginal = (id: string, bytes: ArrayBuffer) =>
   invoke<void>("store_original", new Uint8Array(bytes), { headers: { "x-id": id } });
-
 export const loadPreview = (id: string) => invoke<ArrayBuffer>("store_preview", { id });
 
 export const downloadImage = (url: string) => invoke<ArrayBuffer>("download_image", { url });
@@ -41,32 +39,24 @@ export async function fetchBing(url: string): Promise<string> {
   return response.text();
 }
 
-type VisualOperation = "same-upload" | "same-search";
-
-export async function fetchVisual(
-  operation: VisualOperation,
-  input: Blob | string,
-  signal: AbortSignal,
-  count = 0,
-): Promise<string> {
+export async function fetchSameEnergy(input: Blob | { id: string; count: number }, signal: AbortSignal) {
+  const upload = input instanceof Blob;
   if (isTauri()) {
-    const bytes =
-      typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(await input.arrayBuffer());
+    const payload = upload ? new Uint8Array(await input.arrayBuffer()) : input;
     signal.throwIfAborted();
-    const result = await invoke<string>("fetch_visual", bytes, {
-      headers: { "x-operation": operation, "x-count": String(count) },
-    });
+    const result = await invoke<string>(upload ? "upload_visual" : "search_visual", payload);
     signal.throwIfAborted();
     return result;
   }
 
-  signal = AbortSignal.any([signal, AbortSignal.timeout(10_000)]);
-  let response: Response;
-  if (typeof input === "string") {
-    response = await fetch(`/visual/same/search?${new URLSearchParams({ i: input, n: String(count) })}`, { signal });
-  } else {
-    response = await fetch(`/visual/same/upload?length=${input.size}`, { method: "PUT", body: input, signal });
-  }
+  const path = upload
+    ? `upload?length=${input.size}`
+    : `search?${new URLSearchParams({ i: input.id, n: String(input.count) })}`;
+  const request = upload ? { method: "PUT", body: input } : undefined;
+  const response = await fetch(`/visual/same/${path}`, {
+    ...request,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+  });
   if (!response.ok) throw new Error(`Visual search answered ${response.status}`);
   return response.text();
 }

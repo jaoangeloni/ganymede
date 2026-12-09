@@ -37,6 +37,7 @@ pub async fn read_dropped_image(dropped: State<'_, DroppedImages>, path: PathBuf
 
     tauri::async_runtime::spawn_blocking(move || {
         const LIMIT: u64 = 64 * 1024 * 1024;
+
         let file = File::open(path)?;
         let metadata = file.metadata()?;
         if !metadata.is_file() || metadata.len() > LIMIT {
@@ -55,11 +56,12 @@ pub async fn read_dropped_image(dropped: State<'_, DroppedImages>, path: PathBuf
 
 #[tauri::command]
 pub async fn download_image(downloads: State<'_, ImageDownloads>, url: String) -> Result<Response> {
-    let url = (url.len() <= 16_384)
-        .then(|| reqwest::Url::parse(&url).ok())
-        .flatten()
-        .filter(allows_url)
-        .ok_or(Error::Input("expected a public HTTPS image link"))?;
+    if url.len() > 16_384 {
+        return Err(Error::Input("expected a public HTTPS image link"));
+    }
+    let url =
+        reqwest::Url::parse(&url).ok().filter(allows_url).ok_or(Error::Input("expected a public HTTPS image link"))?;
+
     Ok(Response::new(downloads.get(url).await?))
 }
 

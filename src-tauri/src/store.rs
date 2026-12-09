@@ -76,9 +76,11 @@ impl Store {
         fs::create_dir_all(&originals)?;
         let db = Connection::open(dir.join("ganymede.db"))?;
         db.execute_batch(SCHEMA)?;
+
         let client = reqwest::Client::builder().timeout(Duration::from_secs(8)).https_only(true).build()?;
         let (jobs, queue) = mpsc::channel();
         let store = Arc::new(Self { db: Mutex::new(db), originals, jobs });
+
         for id in store.sweep()? {
             let _ = store.jobs.send(id);
         }
@@ -109,12 +111,14 @@ impl Store {
                 for (kind, scope, id, data) in upsert {
                     put.execute(params![kind, scope, id, data])?;
                 }
+
                 let mut delete = tx.prepare_cached("DELETE FROM items WHERE kind = ?1 AND scope = ?2 AND id = ?3")?;
                 for (kind, scope, id) in remove {
                     delete.execute(params![kind, scope, id])?;
                 }
             }
             tx.commit()?;
+
             let mut known = db.prepare_cached("SELECT EXISTS (SELECT 1 FROM media WHERE id = ?1)")?;
             upsert
                 .iter()
@@ -123,7 +127,9 @@ impl Store {
                 .map(|(_, _, id, _)| id.clone())
                 .collect()
         };
-        fresh.into_iter().for_each(|id| drop(self.jobs.send(id)));
+        for id in fresh {
+            let _ = self.jobs.send(id);
+        }
         Ok(())
     }
 
@@ -145,7 +151,7 @@ impl Store {
         let refs: HashSet<String> = db
             .prepare("SELECT id FROM items WHERE kind = 'ref'")?
             .query_map([], |row| row.get(0))?
-            .collect::<Result<_, _>>()?;
+            .collect::<rusqlite::Result<_>>()?;
         db.execute("DELETE FROM media WHERE id NOT IN (SELECT id FROM items WHERE kind = 'ref')", [])?;
         let files: HashSet<String> =
             refs.iter().filter(|id| id.starts_with("local:")).map(|id| file_name(id)).collect();
