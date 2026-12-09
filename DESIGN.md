@@ -114,13 +114,13 @@ Use locally bundled Barlow Semi Condensed Semibold for display titles and the Ga
 
 ## Layout
 
-The project index places its title and controls directly on a plain backdrop, above a wrapping folder grid. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
+A masonry reel of small shuffled prints from every project drifts left above the index title, cropped at its edges. It is hidden until a project has images. The title and controls sit directly on a plain backdrop, above a wrapping folder grid. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
 
-The workspace keeps a collapsible Layers sidebar and a compact canvas toolbar. Reference search opens results on the right of the workspace. The Projects button in the sidebar returns to the index.
+The workspace keeps a collapsible Elements sidebar and a compact canvas toolbar. Reference search opens results on the right of the workspace. The Projects button in the sidebar returns to the index. The index and workspace sit side by side: opening a project slides the workspace in from the right, and returning slides the index back in from the left.
 
 ## Elevation & Depth
 
-Previews sit behind the solid folder icon. Stagger the prints by 45ms on hover and keyboard focus. Reduced motion shortens the lift and applies it immediately.
+Previews sit behind the solid folder icon. Stagger the prints by 45ms on hover and keyboard focus, while the folder darkens on a lighter surface. Reduced motion shortens the lift and applies it immediately.
 
 Canvas prints use resting, hovered, and lifted shadows. Solid selection and dashed connection outlines compensate for canvas zoom.
 
@@ -130,9 +130,10 @@ The original overlapping circles appear in the title bar and beside the Projects
 
 ## Components
 
-- **Project folder.** Use the solid yellow Font Awesome Folder icon. Layer up to three distinct project images behind it. A saved note or shape can stand in when a project has no images. Keep the name and item count below the cover. Underline the name on keyboard focus.
-- **Buttons and fields.** Use a filled indigo button for New project and compact icon buttons for recurring actions. Fields have a quiet fill. Focus uses a 2px outline in the active theme.
-- **Workspace navigation.** Use a back chevron and Projects label in the expanded sidebar. Keep the chevron and accessible name when the sidebar collapses.
+- **Project folder.** Use the solid yellow Font Awesome Folder icon. Layer up to three distinct project images behind it. Keep the name and item count below the cover. Underline the name on keyboard focus.
+- **Buttons and fields.** Text buttons share one 36px shape (`action-button`) in filled, danger, quiet and outline variants; icon buttons are 32px. Text actions inside notices and panels use the small `noticeAction` style. Fields sit on the surface with a control-line ring; inline renames use an underline field. Focus uses a 2px outline in the active theme.
+- **Floating surfaces.** Panels, menus, dialogs, notices, tooltips and canvas tool bars all use a 1px line edge with the float shadow. Panels and notices keep an 8px inset from the window and sidebar edges.
+- **Workspace navigation.** Use a back chevron and the project name in the expanded sidebar. Keep the chevron and accessible name when the sidebar collapses.
 
 ## Do's and Don'ts
 

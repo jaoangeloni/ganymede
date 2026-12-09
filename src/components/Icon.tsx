@@ -4,8 +4,6 @@ import {
   faArrowDown,
   faArrowPointer,
   faArrowUp,
-  faCheck,
-  faChevronDown,
   faChevronLeft,
   faChevronRight,
   faCircleHalfStroke,
@@ -14,6 +12,7 @@ import {
   faExpand,
   faEye,
   faFolder,
+  faFont,
   faImage,
   faLayerGroup,
   faLink,
@@ -27,17 +26,13 @@ import {
   faTrashCan,
   faTurnDown,
   faUpRightFromSquare,
-  faWindowMaximize,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import type { ReactNode } from "react";
 
 const ICONS = {
-  down: faChevronDown,
   enter: faTurnDown,
-  check: faCheck,
   minus: faMinus,
-  maximize: faWindowMaximize,
   close: faXmark,
   external: faUpRightFromSquare,
   plus: faPlus,
@@ -59,10 +54,11 @@ const ICONS = {
   image: faImage,
   rectangle: faSquare,
   folder: faFolder,
+  layers: faLayerGroup,
+  font: faFont,
   note: faNoteSticky,
   more: faEllipsis,
   theme: faCircleHalfStroke,
-  project: faLayerGroup,
 };
 
 export type IconName = keyof typeof ICONS;
@@ -80,20 +76,14 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
     <svg
       className={name === "note" || name === "folder" ? "icon icon-gold" : "icon"}
-      viewBox={`-32 -32 ${width + 64} ${height + 64}`}
+      viewBox={`0 0 ${width} ${height}`}
       width={size}
       height={size}
       style={name === "enter" ? { rotate: "90deg" } : undefined}
       aria-hidden
     >
       {accent && <g fill="currentColor">{accent}</g>}
-      <path
-        d={path as string}
-        fill="var(--icon-fill-color)"
-        stroke="currentColor"
-        strokeWidth={30}
-        strokeLinejoin="round"
-      />
+      <path d={path as string} fill="var(--icon-fill-color)" />
     </svg>
   );
 }

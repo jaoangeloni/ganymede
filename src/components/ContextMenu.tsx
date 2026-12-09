@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { Icon, SearchIcon, type IconName } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
 export type MenuEntry = { label: string; icon: IconName; hint?: string; onSelect(): void } | "separator";
 
@@ -73,15 +73,11 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
               onClose();
               entry.onSelect();
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left whitespace-nowrap transition-colors duration-100 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
+            className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left whitespace-nowrap transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
           >
-            {entry.icon === "search" ? (
-              <SearchIcon className="size-5" />
-            ) : (
-              <span className="grid size-5 shrink-0 place-items-center">
-                <Icon name={entry.icon} size={15} />
-              </span>
-            )}
+            <span className="grid size-5 shrink-0 place-items-center">
+              <Icon name={entry.icon} size={15} />
+            </span>
             <span className="mr-auto">{entry.label}</span>
             {entry.hint && <kbd className="pl-6 font-sans text-xs text-muted">{entry.hint}</kbd>}
           </button>
