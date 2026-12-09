@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef } from "react";
 import { Icon } from "../../components/Icon";
 import { Picture } from "../../components/Picture";
 import { openExternal } from "../../lib/api";
+import { siteOf } from "../../lib/library";
 import { closest } from "../../lib/platform";
 import type { Reference } from "../../types";
-import { siteOf } from "../../lib/library";
 
 interface Props {
   refs: Reference[];

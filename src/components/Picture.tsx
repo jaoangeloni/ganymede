@@ -9,16 +9,17 @@ export const needsSharp = (reference: Reference, pixels: number) =>
 
 interface Props {
   reference: Reference;
-  sharp: boolean;
+  sharp?: boolean;
   alt?: string;
   loading?: "lazy" | "eager";
   fit?: "cover" | "contain";
   onSize?(width: number, height: number): void;
 }
 
-export function Picture({ reference, sharp, alt = "", loading, fit = "cover", onSize }: Props) {
+export function Picture({ reference, sharp = false, alt = "", loading, fit = "cover", onSize }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<string[]>([]);
+
   const original = srcOf(reference.imageUrl);
   const cached = reference.source === "local" ? "" : mediaUrl("thumb", reference.id);
   const source = [srcOf(reference.thumbUrl), original, cached].find((url) => url && !failed.includes(url));

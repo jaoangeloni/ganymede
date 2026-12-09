@@ -11,6 +11,8 @@ import {
 } from "react";
 import { ContextMenu } from "../../components/ContextMenu";
 import { SearchIcon } from "../../components/Icon";
+import { IconButton } from "../../components/IconButton";
+import { Notice, noticeAction, NoticeStack } from "../../components/Notice";
 import { Toolbar, type Tool, viewShortcut } from "./components/Toolbar";
 import { ReferenceSearch } from "../search/ReferenceSearch";
 import type { ImageImport } from "../../lib/images";
@@ -29,18 +31,11 @@ import { NOTE, type Restack, restack } from "./pins";
 import { useBoardMenu } from "./hooks/useBoardMenu";
 import { useBoardItems } from "./hooks/useBoardItems";
 import { useBoardImport } from "./hooks/useBoardImport";
-import { RemovalNotice } from "./components/BoardFeedback";
-import { NoticeStack } from "../../components/Notice";
 import { BoardScene, type ReferenceArrival } from "./components/BoardScene";
 import { EmptyBoard } from "./components/EmptyBoard";
 import { NoteTools, ShapeTools } from "./components/ItemTools";
 import { boardItems, extentOf } from "./geometry";
 
-const BOARD_TOOLS = [
-  { id: "select", icon: "cursor", label: "Select", keys: "V" },
-  { id: "note", icon: "note", label: "Note", keys: "N" },
-  { id: "shape", icon: "rectangle", label: "Rectangle", keys: "R" },
-] as const satisfies { id: Tool; icon: string; label: string; keys: string }[];
 const LAYER_KEYS: Record<string, Restack> = { "]": "forward", "[": "backward", "}": "front", "{": "back" };
 const CANVAS_CONTROLS = "[data-search], [role=toolbar]";
 
@@ -133,6 +128,7 @@ export function Board({
       ? []
       : ids.flatMap((id) => surface.current?.querySelector(`[data-pin="${CSS.escape(id)}"] > div`) ?? []);
     if (!papers.length) return edits.remove(ids);
+
     const leaving = papers.map(
       (paper) =>
         paper.animate({ opacity: [1, 0], scale: [1, 0.92] }, { duration: 160, easing: "ease-in", fill: "forwards" })
@@ -149,7 +145,7 @@ export function Board({
   const spaceHeld = useBoardKeys({
     inactive,
     onTool: chooseTool,
-    onShortcut: (key) => shortcut(key),
+    onShortcut: shortcut,
     onSearch: focusSearch,
     onAction: (key) => {
       if (key === "l") return connectSelection(selection);
@@ -281,7 +277,7 @@ export function Board({
     onError: onImportError,
   });
 
-  const shortcut = (key: string) => {
+  function shortcut(key: string) {
     if (key === "z" && edits.removedCount) edits.undo();
     else if (key === "n")
       addNote(pointer.current ? worldOf({ clientX: pointer.current.x, clientY: pointer.current.y }) : centerOfView());
@@ -290,7 +286,7 @@ export function Board({
     else if (LAYER_KEYS[key]) reorder(selection, LAYER_KEYS[key]);
     else return viewShortcut(key, fit, zoom);
     return true;
-  };
+  }
 
   const dots = dotGrid(view);
   const showItemTools = !inactive && tool === "select" && !grip && !panning && !linking;
@@ -444,7 +440,6 @@ export function Board({
       )}
       {!inactive && (
         <Toolbar
-          tools={BOARD_TOOLS}
           tool={tool}
           onTool={chooseTool}
           onImport={fromFiles}
@@ -464,13 +459,13 @@ export function Board({
         )}
         {notices}
         {edits.removedCount > 0 && edits.removedKey !== quietRemoval && (
-          <RemovalNotice
-            key={edits.removedKey}
-            count={edits.removedCount}
-            onUndo={edits.undo}
-            onDismiss={edits.dismissRemoval}
-            onTimeout={() => setQuietRemoval(edits.removedKey)}
-          />
+          <Notice key={edits.removedKey} onTimeout={() => setQuietRemoval(edits.removedKey)}>
+            <span role="status">{edits.removedCount === 1 ? "Item removed" : "Items removed"}</span>
+            <button type="button" onClick={edits.undo} className={noticeAction}>
+              Undo
+            </button>
+            <IconButton icon="close" label="Dismiss" onClick={edits.dismissRemoval} />
+          </Notice>
         )}
       </NoticeStack>
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={closeMenu} />}

@@ -2,8 +2,14 @@ import { MOD } from "../../../lib/platform";
 import { Icon, type IconName } from "../../../components/Icon";
 import { zoomPercent } from "../camera";
 
-export type Tool = "select" | "note" | "shape";
-type ToolDef = { id: Tool; icon: IconName; label: string; keys: string };
+const TOOLS = [
+  { id: "select", icon: "cursor", label: "Select", key: "v" },
+  { id: "note", icon: "note", label: "Note", key: "n" },
+  { id: "shape", icon: "rectangle", label: "Rectangle", key: "r" },
+] as const satisfies readonly { id: string; icon: IconName; label: string; key: string }[];
+
+export type Tool = (typeof TOOLS)[number]["id"];
+export const toolForKey = (key: string) => TOOLS.find((tool) => tool.key === key)?.id;
 
 const SIZE = 32;
 const GAP = 2;
@@ -23,17 +29,17 @@ export function viewShortcut(key: string, onFit: () => void, onZoom: (factor?: n
 }
 
 interface Props {
-  tools: ToolDef[];
   tool: Tool;
   onTool(tool: Tool): void;
   onImport(): void;
   zoom: { scale: number; onFit(): void; fitLabel: string; onActual(): void };
 }
 
-export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
-  const index = tools.findIndex((item) => item.id === tool);
+export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
+  const index = TOOLS.findIndex((item) => item.id === tool);
   const button =
     "relative grid shrink-0 place-items-center rounded-md transition-[color,background-color,scale] duration-150 active:scale-90";
+
   return (
     <div className="pointer-events-none absolute inset-y-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-230 ease-swift">
       <div
@@ -50,18 +56,17 @@ export function Toolbar({ tools, tool, onTool, onImport, zoom }: Props) {
               width: SIZE,
               height: SIZE,
               translate: `0 ${index * (SIZE + GAP)}px`,
-              opacity: index >= 0 ? 1 : 0,
             }}
           />
-          {tools.map((item) => {
+          {TOOLS.map((item) => {
             const on = item.id === tool;
             return (
               <button
                 key={item.id}
                 type="button"
-                aria-pressed={item.id === tool}
+                aria-pressed={on}
                 onClick={() => onTool(item.id)}
-                data-tooltip={`${item.label} (${item.keys})`}
+                data-tooltip={`${item.label} (${item.key.toUpperCase()})`}
                 aria-label={item.label}
                 className={`${button} ${on ? "" : "hover:bg-primary/10"}`}
                 style={{ width: SIZE, height: SIZE }}

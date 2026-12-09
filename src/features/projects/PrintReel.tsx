@@ -85,7 +85,7 @@ export const PrintReel = memo(function PrintReel({
                 className="relative shrink-0 overflow-hidden rounded-sm bg-skeleton"
                 style={{ height: tile.height }}
               >
-                <Picture reference={tile.reference} sharp={false} />
+                <Picture reference={tile.reference} />
               </span>
             ))}
           </div>

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Dialog, dialogActions } from "../../components/Dialog";
 import { Icon, SearchIcon } from "../../components/Icon";
 import { Menu, MenuItem } from "../../components/Menu";
 import { noticeAction } from "../../components/Notice";
 import { TextField } from "../../components/TextField";
-import { ConfirmDialog } from "../shell/ConfirmDialog";
 import type { Reference, Space } from "../../types";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { PrintReel } from "./PrintReel";
@@ -25,6 +25,7 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
   const [deleteProject, setDeleteProject] = useState<Space | null>(null);
   const [creating, setCreating] = useState(false);
   const hub = useRef<HTMLElement>(null);
+
   const query = filter.trim().toLowerCase();
   const matching = spaces.filter((space) => space.name.toLowerCase().includes(query));
   const ordered = [
@@ -120,11 +121,8 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
       </div>
       {creating && <NewProjectDialog onCreate={onCreate} onClose={() => setCreating(false)} />}
       {deleteProject && (
-        <ConfirmDialog
+        <Dialog
           title="Delete project?"
-          body={`“${deleteProject.name}” and its contents will be removed.`}
-          action="Delete"
-          onConfirm={() => onDelete(deleteProject.id)}
           onClose={() => {
             setDeleteProject(null);
             requestAnimationFrame(() => {
@@ -132,7 +130,29 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
                 hub.current?.querySelector<HTMLElement>("[data-project], header .action-button")?.focus();
             });
           }}
-        />
+        >
+          {(close) => (
+            <>
+              <p className="mt-1.5 text-muted">“{deleteProject.name}” and its contents will be removed.</p>
+              <div className={dialogActions}>
+                <button type="button" autoFocus data-variant="quiet" className="action-button" onClick={close}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  data-variant="danger"
+                  className="action-button"
+                  onClick={() => {
+                    onDelete(deleteProject.id);
+                    close();
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </>
+          )}
+        </Dialog>
       )}
     </main>
   );

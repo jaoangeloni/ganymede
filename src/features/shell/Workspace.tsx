@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode } f
 import { Board, type BoardActions } from "../board/Board";
 import { boardItems } from "../board/geometry";
 import { SearchResults } from "../search/SearchResults";
-import { Preview } from "../preview/Preview";
 import { useReferenceSearch } from "../search/useReferenceSearch";
+import { Preview } from "./Preview";
 import { Layers } from "./sidebar/Layers";
 import { Sidebar } from "./sidebar/Sidebar";
 import { IconButton } from "../../components/IconButton";
@@ -28,14 +28,13 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
   const [selection, setSelection] = useState<string[]>([]);
   const [preview, setPreview] = useState<{ refs: Reference[]; index: number } | null>(null);
   const [importFailed, setImportFailed] = useState(0);
+
   const spaceId = space.id;
   const { pins, notes, shapes, order, folders } = space.board;
   const scene = useMemo(
     () => boardItems({ pins, notes, shapes, order }, library.refs),
     [pins, notes, shapes, order, library.refs],
   );
-  const searchRefs = search?.pages.flat() ?? [];
-
   useEffect(() => board.current?.focusCanvas(), []);
 
   const paperOf = (id: string) => document.querySelector(`[data-pin="${CSS.escape(id)}"] > div`);
@@ -52,8 +51,10 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
       () => shown && paperOf(shown.id),
     );
   };
-  const readImages = (data: DataTransfer) =>
-    transferredImages(data, (id) => searchRefs.find((ref) => ref.id === id) ?? library.refs[id]);
+  const readImages = (data: DataTransfer) => {
+    const searchRefs = search?.pages.flat() ?? [];
+    return transferredImages(data, (id) => searchRefs.find((ref) => ref.id === id) ?? library.refs[id]);
+  };
 
   return (
     <main

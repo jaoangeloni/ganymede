@@ -26,7 +26,7 @@ export function ProjectCard({ space, refs, onOpen }: Props) {
       <span aria-hidden className="project-cover">
         {images.map((reference) => (
           <span key={reference.id} className="file-print">
-            <Picture reference={reference} sharp={false} loading="lazy" />
+            <Picture reference={reference} loading="lazy" />
           </span>
         ))}
         <svg className="project-folder" viewBox="-32 -48 576 512">

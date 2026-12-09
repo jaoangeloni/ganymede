@@ -25,7 +25,7 @@ export function zoomAt(viewport: Viewport, point: Point, factor: number): Viewpo
   return { scale, x: point.x - (point.x - viewport.x) * k, y: point.y - (point.y - viewport.y) * k };
 }
 
-export function fitBounds(bounds: Box, size: Size, max = 1): Viewport {
+export function fitBounds(bounds: Box, size: Size, max: number): Viewport {
   const width = size.width - FIT_PADDING.side * 2;
   const height = size.height - FIT_PADDING.side - FIT_PADDING.bottom;
   const scale = clamp(Math.min(width / bounds.w, height / bounds.h), MIN_SCALE, max);

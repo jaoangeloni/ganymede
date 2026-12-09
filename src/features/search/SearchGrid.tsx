@@ -89,7 +89,6 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
                   <span className={`block size-full transition-opacity duration-200 ${added ? "opacity-60" : ""}`}>
                     <Picture
                       reference={ref}
-                      sharp={false}
                       loading="lazy"
                       fit="contain"
                       onSize={!sized ? (width, height) => onMeasure(ref.id, width, height) : undefined}

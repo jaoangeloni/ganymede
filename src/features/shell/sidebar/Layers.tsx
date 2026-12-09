@@ -42,8 +42,9 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
   );
   const dragging = useRef<Dragged | null>(null);
   const newFolder = useRef<HTMLButtonElement>(null);
+
   const picked = new Set(selection);
-  const known = new Map(items.map((item) => [item.id, item]));
+  const itemIds = new Set(items.map((item) => item.id));
   const parents = new Map(folders.flatMap((folder) => folder.itemIds.map((id) => [id, folder.id])));
   const grouped = new Map<string, Item[]>();
   for (const item of items) {
@@ -52,7 +53,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     if (group) group.push(item);
     else grouped.set(parent, [item]);
   }
-  const selected = selection.filter((id) => known.has(id));
+  const selected = selection.filter((id) => itemIds.has(id));
 
   function openMenu(target: EventTarget, at?: Point) {
     const row = closest(target, "[data-layer-row]");
@@ -215,7 +216,6 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
         ) : (
           <button
             type="button"
-            data-layer={item.id}
             data-layer-name
             data-tooltip={label}
             aria-pressed={isSelected}
@@ -289,7 +289,6 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             return (
               <li
                 key={folder.id}
-                data-folder={folder.id}
                 {...dropOn(folder.id)}
                 className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary-ink/50" : ""}`}
               >
@@ -327,9 +326,9 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
           {grouped.get(TOP_LEVEL)?.map(renderItem)}
         </ul>
         {!items.length && !folders.length && (
-          <div className="flex flex-1 animate-fade-in flex-col items-center justify-center gap-3 px-4 text-center">
+          <div className="flex flex-1 animate-fade-in flex-col items-center justify-center gap-2 px-4 text-center">
             <span className="empty-icon">
-              <Icon name="layers" size={40} />
+              <Icon name="layers" size={22} />
             </span>
             <p className="text-sm font-medium text-muted">No elements yet</p>
           </div>

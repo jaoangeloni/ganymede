@@ -13,7 +13,7 @@ const EDGES: Record<ResizeDirection, string> = {
   SouthEast: "right-0 bottom-0 size-2 cursor-nwse-resize",
   SouthWest: "bottom-0 left-0 size-2 cursor-nesw-resize",
 };
-const DIRECTIONS = ["North", "South", "East", "West", "NorthEast", "NorthWest", "SouthEast", "SouthWest"] as const;
+const DIRECTIONS = Object.keys(EDGES) as ResizeDirection[];
 
 function WindowButton({
   label,

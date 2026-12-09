@@ -1,8 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { closest, isEditable } from "../../../lib/platform";
-import type { Tool } from "../components/Toolbar";
-
-const TOOLS: Record<string, Tool> = { v: "select", n: "note", r: "shape" };
+import { toolForKey, type Tool } from "../components/Toolbar";
 
 interface Options {
   inactive: boolean;
@@ -18,6 +16,7 @@ export function useBoardKeys({ inactive, onTool, onShortcut, onSearch, onAction,
   const [spaceHeld, setSpaceHeld] = useState(false);
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || inactive || document.querySelector("dialog[open]")) return;
+
     const key = event.key.toLowerCase();
     const modified = event.ctrlKey || event.metaKey;
     if (modified && key === "k") {
@@ -36,11 +35,12 @@ export function useBoardKeys({ inactive, onTool, onShortcut, onSearch, onAction,
       event.preventDefault();
       return;
     }
+    const tool = !event.altKey && toolForKey(key);
     if (key === "escape") onEscape();
     else if (!event.altKey && key === "f") {
       event.preventDefault();
       onSearch();
-    } else if (!event.altKey && TOOLS[key]) onTool(TOOLS[key]);
+    } else if (tool) onTool(tool);
     else if (key === "delete" || key === "backspace") onDelete();
   });
 
