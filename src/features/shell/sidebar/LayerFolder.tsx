@@ -41,7 +41,7 @@ export function LayerFolder({
     <>
       <div
         data-layer-row={folder.id}
-        className={`flex h-8 min-w-0 items-center gap-0.5 rounded-md ${selected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
+        className={`flex h-8 min-w-0 items-center gap-1 rounded-md transition-colors ${selected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
       >
         <IconButton
           icon="right"
@@ -84,12 +84,12 @@ export function LayerFolder({
             <span className="truncate">{folder.name}</span>
           </button>
         )}
-        <span className="shrink-0 px-1 text-xs text-muted tabular-nums">{count}</span>
+        <span className="grid w-8 shrink-0 place-items-center text-xs text-muted tabular-nums">{count}</span>
       </div>
       <div className="folder-contents" data-open={expanded || undefined} inert={!expanded}>
         <ul
           id={contents}
-          className="ml-3.5 min-h-0 space-y-0.5 overflow-hidden border-l border-line pl-2 [&>li:first-child]:mt-0.5"
+          className="ml-3 min-h-0 space-y-0.5 overflow-hidden border-l border-line pl-[7px] [&>li:first-child]:mt-0.5"
         >
           {children}
         </ul>

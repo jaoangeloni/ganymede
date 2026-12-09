@@ -11,7 +11,7 @@ export function LayerNameField({
 }) {
   return (
     <TextField
-      compact
+      variant="underline"
       aria-label={label}
       autoFocus
       defaultValue={name}
@@ -27,7 +27,7 @@ export function LayerNameField({
         input.blur();
         requestAnimationFrame(() => row?.querySelector<HTMLButtonElement>("[data-layer-name]")?.focus());
       }}
-      className="w-0 flex-1 rounded-none! border-b border-primary-ink/65 bg-transparent! text-sm focus-visible:outline-none"
+      className="w-0 flex-1"
     />
   );
 }

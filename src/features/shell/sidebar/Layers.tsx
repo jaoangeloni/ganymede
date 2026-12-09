@@ -31,10 +31,10 @@ interface Props {
   selection: string[];
   setSelection: Dispatch<SetStateAction<string[]>>;
   dispatch: Dispatch<Action>;
-  onRemoveItem(id: string): void;
+  onRemoveItems(ids: string[]): void;
 }
 
-export function Layers({ items, folders, refs, selection, setSelection, dispatch, onRemoveItem }: Props) {
+export function Layers({ items, folders, refs, selection, setSelection, dispatch, onRemoveItems }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [menu, setMenu] = useState<(Point & { id: string; folder: boolean; trigger: HTMLButtonElement | null }) | null>(
@@ -69,9 +69,19 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     return true;
   }
 
-  function removeFolder(id: string) {
+  function createFolder(ids: string[]) {
+    const id = `folder:${newId()}`;
+    dispatch({ type: "folder-created", id, items: ids });
+    setEditing(id);
+  }
+
+  function removeItems(ids: string[]) {
     newFolder.current?.focus();
-    dispatch({ type: "folder-removed", id });
+    onRemoveItems(ids);
+  }
+
+  function removeFolder(id: string) {
+    removeItems([id, ...(folders.find((folder) => folder.id === id)?.itemIds ?? [])]);
   }
 
   function select(ids: string[], event: MouseEvent<HTMLButtonElement>) {
@@ -209,11 +219,16 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             data-layer-name
             data-tooltip={label}
             aria-pressed={isSelected}
-            aria-keyshortcuts={renameable ? "F2 Alt+ArrowUp Alt+ArrowDown" : "Alt+ArrowUp Alt+ArrowDown"}
+            aria-keyshortcuts={renameable ? "F2 Delete Alt+ArrowUp Alt+ArrowDown" : "Delete Alt+ArrowUp Alt+ArrowDown"}
             draggable
             onClick={(event) => select([item.id], event)}
             onDoubleClick={renameable ? beginRename : undefined}
             onKeyDown={(event) => {
+              if (event.key === "Delete") {
+                event.preventDefault();
+                removeItems(isSelected ? selected : [item.id]);
+                return;
+              }
               if (event.key === "F2" && renameable) beginRename();
               moveWithKey(
                 event,
@@ -250,7 +265,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
 
   return (
     <section
-      aria-label="Layers"
+      aria-label="Elements"
       {...dropOn(null)}
       onContextMenu={(event) => {
         if (openMenu(event.target, { x: event.clientX, y: event.clientY })) event.preventDefault();
@@ -261,20 +276,11 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
       }}
       className={`flex min-h-0 flex-1 flex-col pt-1 transition-colors ${dropTarget?.id === TOP_LEVEL ? "bg-primary/10" : ""}`}
     >
-      <div className="flex min-h-10 shrink-0 items-center justify-between gap-1 px-3">
-        <h2 className="section-label">Layers</h2>
-        <IconButton
-          ref={newFolder}
-          icon="plus"
-          label="New folder"
-          onClick={() => {
-            const id = `folder:${newId()}`;
-            dispatch({ type: "folder-created", id, items: selected });
-            setEditing(id);
-          }}
-        />
+      <div className="flex min-h-10 shrink-0 items-center justify-between gap-1 pr-2 pl-4">
+        <h2 className="section-label">Elements</h2>
+        <IconButton ref={newFolder} icon="plus" label="New folder" onClick={() => createFolder(selected)} />
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-2 pb-1">
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto px-2 pt-1 pb-1">
         <ul className="space-y-0.5">
           {folders.map((folder) => {
             const children = grouped.get(folder.id) ?? [];
@@ -285,15 +291,15 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
                 key={folder.id}
                 data-folder={folder.id}
                 {...dropOn(folder.id)}
-                className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/12 ring-1 ring-primary-ink/50" : ""}`}
+                className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary-ink/50" : ""}`}
               >
                 {dropLine(folder.id)}
                 <LayerFolder
                   folder={folder}
                   editing={editing === folder.id}
-                  selected={count === 0 ? false : count === ids.length ? true : "mixed"}
+                  selected={count === 0 ? picked.has(folder.id) : count === ids.length ? true : "mixed"}
                   count={ids.length}
-                  onSelect={(event) => select(ids, event)}
+                  onSelect={(event) => select([folder.id, ...ids], event)}
                   onEdit={() => setEditing(folder.id)}
                   onRename={(name) => {
                     if (name.trim() !== folder.name) dispatch({ type: "folder-renamed", id: folder.id, name });
@@ -320,7 +326,14 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
           })}
           {grouped.get(TOP_LEVEL)?.map(renderItem)}
         </ul>
-        {!items.length && !folders.length && <p className="px-2 py-2 text-xs text-muted">No layers yet.</p>}
+        {!items.length && !folders.length && (
+          <div className="flex flex-1 animate-fade-in flex-col items-center justify-center gap-3 px-4 text-center">
+            <span className="empty-icon">
+              <Icon name="layers" size={40} />
+            </span>
+            <p className="text-sm font-medium text-muted">No elements yet</p>
+          </div>
+        )}
       </div>
       {menu && (
         <ContextMenu
@@ -331,15 +344,15 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             setMenu(null);
           }}
           entries={[
+            ...(!menu.folder && selected.length > 1 && selected.includes(menu.id)
+              ? [{ label: "Group selection", icon: "folder" as const, onSelect: () => createFolder(selected) }]
+              : []),
             {
-              label: menu.folder ? "Remove folder" : "Remove item",
+              label: menu.folder ? "Remove folder" : "Remove from the canvas",
               icon: "trash",
               onSelect: () => {
                 if (menu.folder) removeFolder(menu.id);
-                else {
-                  newFolder.current?.focus();
-                  onRemoveItem(menu.id);
-                }
+                else removeItems([menu.id]);
               },
             },
           ]}
