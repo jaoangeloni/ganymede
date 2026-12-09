@@ -68,7 +68,9 @@ function decode(rows: Row[]): AppState {
     }
   }
 
-  if (!spaces.length) spaces.push(newSpace(initialState.spaceId, "My project"));
+  const session = meta.get("session") as LegacySession | undefined;
+  if (!spaces.length && (collections.size || loose.size || session?.approved?.length))
+    spaces.push(newSpace("inicio", "My project"));
   const hasSpace = (id: unknown) => spaces.some((space) => space.id === id);
   const collectionSpace = (id?: string) => {
     if (!id) return undefined;
@@ -79,14 +81,13 @@ function decode(rows: Row[]): AppState {
   const legacy = meta.get("view") as LegacyView | undefined;
   const previous = legacy?.kind === "collection" ? collectionSpace(legacy.id) : legacy?.id;
   const selected = meta.get("active-space") ?? previous;
-  const spaceId = typeof selected === "string" && hasSpace(selected) ? selected : spaces[0].id;
+  const spaceId = typeof selected === "string" && hasSpace(selected) ? selected : (spaces[0]?.id ?? "");
 
   for (const [id, collection] of collections) {
     const destination = collectionSpace(id);
     remember(destination && hasSpace(destination) ? destination : spaceId, collection.refIds);
   }
 
-  const session = meta.get("session") as LegacySession | undefined;
   if (session?.approved?.length) {
     const target = session.target?.spaceId ?? collectionSpace(session.target?.collectionId);
     for (const ref of session.approved) refs[ref.id] ??= ref;
@@ -116,7 +117,13 @@ function decode(rows: Row[]): AppState {
       },
     };
   });
-  return { spaceId, library: dropOrphans({ refs, spaces: restored }) };
+  const history = meta.get("recent-spaces");
+  const recent = Array.isArray(history) ? [...new Set(history.filter(hasSpace))] : [];
+  return {
+    spaceId,
+    recent: recent.length || !spaceId ? recent : [spaceId],
+    library: dropOrphans({ refs, spaces: restored }),
+  };
 }
 
 const json = new WeakMap<object, string>();
@@ -129,11 +136,17 @@ function serialize(record: object) {
   return text;
 }
 
-function encode({ library, spaceId }: AppState): Row[] {
+function encode({ library, spaceId, recent }: AppState): Row[] {
   return [
     ...Object.entries(library.refs).map(([id, ref]): Row => ["ref", "", id, serialize(ref)]),
     ...library.spaces.map((space): Row => ["space", "", space.id, serialize(space)]),
     ["meta", "", "active-space", JSON.stringify(spaceId)],
+    [
+      "meta",
+      "",
+      "recent-spaces",
+      JSON.stringify(recent.filter((id) => library.spaces.some((space) => space.id === id))),
+    ],
   ];
 }
 

@@ -19,6 +19,7 @@ import type {
 export interface AppState {
   library: Library;
   spaceId: string;
+  recent: string[];
 }
 
 type Board = Space["board"];
@@ -29,17 +30,14 @@ export const newSpace = (id: string, name = "Untitled project"): Space => ({
   board: { viewport: { x: 0, y: 0, scale: 1 }, pins: [] },
 });
 
-export const initialState: AppState = {
-  spaceId: "inicio",
-  library: { refs: {}, spaces: [newSpace("inicio", "My project")] },
-};
+export const initialState: AppState = { spaceId: "", recent: [], library: { refs: {}, spaces: [] } };
 
 export type Action =
   | { type: "space-opened"; id: string }
-  | { type: "space-created"; id: string }
+  | { type: "space-created"; id: string; name: string }
   | { type: "space-duplicated"; id: string; copyId: string }
   | { type: "space-renamed"; id: string; name: string }
-  | { type: "space-deleted"; id: string; replacementId?: string }
+  | { type: "space-deleted"; id: string }
   | { type: "refs-added"; spaceId: string; refs: Reference[]; at: Point; placementArea?: Pick<Box, "w" | "h"> }
   | { type: "ref-renamed"; id: string; name: string }
   | { type: "ref-sized"; id: string; width: number; height: number }
@@ -52,7 +50,6 @@ export type Action =
   | { type: "folder-created"; id: string; items: string[] }
   | { type: "folder-renamed"; id: string; name: string }
   | { type: "folder-moved"; id: string; beside: string; above: boolean }
-  | { type: "folder-removed"; id: string }
   | { type: "items-filed"; ids: string[]; folderId: string | null; beside?: { id: string; above: boolean } }
   | { type: "board-reordered"; order: string[] }
   | { type: "board-linked"; link: BoardLink }
@@ -97,8 +94,11 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
   });
 
   switch (action.type) {
-    case "space-created":
-      return { ...library, spaces: [...spaces, newSpace(action.id)] };
+    case "space-created": {
+      const name = action.name.trim().slice(0, 100);
+      if (!name || spaces.some((space) => space.id === action.id)) return library;
+      return { ...library, spaces: [...spaces, newSpace(action.id, name)] };
+    }
 
     case "space-duplicated": {
       const source = spaces.find((space) => space.id === action.id);
@@ -121,8 +121,7 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
     case "space-deleted": {
       const remaining = spaces.filter((space) => space.id !== action.id);
       if (remaining.length === spaces.length) return library;
-      if (!remaining.length && action.replacementId) remaining.push(newSpace(action.replacementId));
-      return remaining.length ? dropOrphans({ ...library, spaces: remaining }) : library;
+      return dropOrphans({ ...library, spaces: remaining });
     }
 
     case "refs-added": {
@@ -224,12 +223,6 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
       }));
     }
 
-    case "folder-removed":
-      return updateBoard((board) => ({
-        ...board,
-        folders: board.folders?.filter((folder) => folder.id !== action.id),
-      }));
-
     case "folder-moved":
       return updateBoard((board) => {
         const folders = board.folders ?? [];
@@ -297,7 +290,7 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
           notes: board.notes?.filter((note) => !removed.has(note.id)),
           shapes: board.shapes?.filter((shape) => !removed.has(shape.id)),
           order: board.order?.filter((id) => !removed.has(id)),
-          folders: board.folders && fileItems(board.folders, removed),
+          folders: board.folders && fileItems(board.folders, removed).filter((folder) => !removed.has(folder.id)),
           links: board.links?.filter(({ id, from, to }) => !removed.has(id) && !removed.has(from) && !removed.has(to)),
         })),
       );
@@ -324,9 +317,11 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
 
         const items = itemIds({ pins, notes, shapes });
         const existing = itemIds(current);
-        const folders = current.folders?.map((folder) => {
+        const folders = restore(current.folders ?? [], board.folders ?? [], (folder) => folder.id).map((folder) => {
           const previous = board.folders?.find((other) => other.id === folder.id);
-          const returned = previous?.itemIds.filter((id) => selected.has(id) && items.has(id) && !existing.has(id));
+          const returned = previous?.itemIds.filter(
+            (id) => selected.has(id) && items.has(id) && !existing.has(id) && !folder.itemIds.includes(id),
+          );
           return returned?.length ? { ...folder, itemIds: [...folder.itemIds, ...returned] } : folder;
         });
 
@@ -359,6 +354,18 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
 export function reducer(state: AppState, action: Action): AppState {
   const library = updateLibrary(state.library, state.spaceId, action);
   const selected = action.type === "space-created" || action.type === "space-opened" ? action.id : state.spaceId;
-  const spaceId = library.spaces.find((space) => space.id === selected)?.id ?? library.spaces[0].id;
-  return library === state.library && spaceId === state.spaceId ? state : { library, spaceId };
+  const spaceId = library.spaces.find((space) => space.id === selected)?.id ?? library.spaces[0]?.id ?? "";
+  const recent = recentAfter(state.recent, action, library !== state.library, spaceId);
+  return library === state.library && spaceId === state.spaceId && recent === state.recent
+    ? state
+    : { library, spaceId, recent };
+}
+
+function recentAfter(recent: string[], action: Action, changed: boolean, spaceId: string) {
+  if ((action.type === "space-opened" || action.type === "space-created") && recent[0] !== spaceId)
+    return [spaceId, ...recent.filter((id) => id !== spaceId)];
+  if (action.type === "space-deleted" && changed) return recent.filter((id) => id !== action.id);
+  if (action.type === "space-duplicated" && changed && recent.includes(action.id))
+    return recent.flatMap((id) => (id === action.id ? [id, action.copyId] : [id]));
+  return recent;
 }

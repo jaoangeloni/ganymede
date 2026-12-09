@@ -15,15 +15,13 @@ export function ProjectCard({ space, refs, onOpen }: Props) {
     .flatMap((id) => refs[id] ?? [])
     .slice(-3);
   const count = pins.length + (notes?.length ?? 0) + (shapes?.length ?? 0);
-  const note = notes?.at(-1);
-  const shape = shapes?.at(-1);
 
   return (
     <button
       type="button"
       data-project={space.id}
       onClick={onOpen}
-      className="project-card group block w-full px-3 pt-3 pb-2 text-left focus-visible:outline-none sm:px-4"
+      className="project-card group block w-full px-3 pt-[calc(0.375rem+10%)] pb-2 text-left focus-visible:outline-none sm:px-4"
     >
       <span aria-hidden className="project-cover">
         {images.map((reference) => (
@@ -31,8 +29,6 @@ export function ProjectCard({ space, refs, onOpen }: Props) {
             <Picture reference={reference} sharp={false} loading="lazy" />
           </span>
         ))}
-        {!images.length && note && <span className="file-print file-note">{note.text || "Note"}</span>}
-        {!images.length && !note && shape && <span className="file-print file-shape">{shape.text}</span>}
         <svg className="project-folder" viewBox="-32 -48 576 512">
           <path d={faFolder.icon[4] as string} />
         </svg>

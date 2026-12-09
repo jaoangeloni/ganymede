@@ -1,39 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon, SearchIcon } from "../../components/Icon";
 import { Menu, MenuItem } from "../../components/Menu";
+import { noticeAction } from "../../components/Notice";
 import { TextField } from "../../components/TextField";
 import { ConfirmDialog } from "../shell/ConfirmDialog";
 import type { Reference, Space } from "../../types";
+import { NewProjectDialog } from "./NewProjectDialog";
+import { PrintReel } from "./PrintReel";
 import { ProjectCard } from "./ProjectCard";
 
 interface Props {
   spaces: Space[];
   refs: Record<string, Reference>;
-  recentId: string;
+  recent: string[];
   restoreFocus: boolean;
   onOpen(id: string): void;
-  onCreate(): void;
+  onCreate(name: string): void;
   onDuplicate(id: string): void;
   onDelete(id: string): void;
 }
 
-export function ProjectHub({ spaces, refs, recentId, restoreFocus, onOpen, onCreate, onDuplicate, onDelete }: Props) {
+export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreate, onDuplicate, onDelete }: Props) {
   const [filter, setFilter] = useState("");
   const [deleteProject, setDeleteProject] = useState<Space | null>(null);
+  const [creating, setCreating] = useState(false);
   const hub = useRef<HTMLElement>(null);
   const query = filter.trim().toLowerCase();
   const matching = spaces.filter((space) => space.name.toLowerCase().includes(query));
-  const recent = matching.find((space) => space.id === recentId);
-  const ordered = [...(recent ? [recent] : []), ...matching.filter((space) => space.id !== recentId).reverse()];
+  const ordered = [
+    ...recent.flatMap((id) => matching.find((space) => space.id === id) ?? []),
+    ...matching.filter((space) => !recent.includes(space.id)).reverse(),
+  ];
 
+  const lastOpened = recent[0];
   useEffect(() => {
-    if (restoreFocus)
-      hub.current?.querySelector<HTMLButtonElement>(`[data-project="${CSS.escape(recentId)}"]`)?.focus();
-  }, [recentId, restoreFocus]);
+    if (restoreFocus && lastOpened)
+      hub.current?.querySelector<HTMLButtonElement>(`[data-project="${CSS.escape(lastOpened)}"]`)?.focus();
+  }, [lastOpened, restoreFocus]);
 
   return (
-    <main ref={hub} aria-labelledby="projects-title" className="min-h-0 flex-1 overflow-y-auto bg-(--backdrop)">
-      <div className="mx-auto max-w-7xl px-5 py-7 sm:px-10 sm:py-10">
+    <main ref={hub} data-page aria-labelledby="projects-title" className="min-h-0 flex-1 overflow-y-auto bg-backdrop">
+      <div className="mx-auto flex min-h-full max-w-7xl flex-col px-5 py-7 sm:px-10 sm:py-10">
+        <PrintReel spaces={spaces} refs={refs} />
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
           <div className="flex min-w-0 items-center gap-3">
             <img
@@ -48,7 +56,7 @@ export function ProjectHub({ spaces, refs, recentId, restoreFocus, onOpen, onCre
               <h1 id="projects-title" className="font-display text-4xl leading-none font-semibold tracking-tight">
                 Projects
               </h1>
-              <p className="mt-1 text-xs text-muted tabular-nums" role="status">
+              <p className="sr-only" role="status">
                 {ordered.length} {ordered.length === 1 ? "project" : "projects"}
               </p>
             </div>
@@ -65,16 +73,19 @@ export function ProjectHub({ spaces, refs, recentId, restoreFocus, onOpen, onCre
                 onKeyDown={(event) => {
                   if (event.key === "Escape") setFilter("");
                 }}
-                className="w-full bg-surface pl-9 text-sm inset-ring-1 inset-ring-control-line"
+                className="w-full pl-9"
               />
             </label>
-            <button type="button" className="action-button" onClick={onCreate}>
+            <button type="button" className="action-button" onClick={() => setCreating(true)}>
               <Icon name="plus" size={16} /> New project
             </button>
           </div>
         </header>
         {ordered.length ? (
-          <ul aria-label="Project list" className="project-grid mt-8 grid gap-x-3 gap-y-9 sm:mt-12 sm:gap-x-6">
+          <ul
+            aria-label="Project list"
+            className="project-grid -mx-3 mt-3 grid gap-x-3 gap-y-6 sm:-mx-4 sm:mt-4 sm:gap-x-4"
+          >
             {ordered.map((space) => (
               <li key={space.id} className="relative min-w-0">
                 <ProjectCard space={space} refs={refs} onOpen={() => onOpen(space.id)} />
@@ -92,25 +103,35 @@ export function ProjectHub({ spaces, refs, recentId, restoreFocus, onOpen, onCre
             ))}
           </ul>
         ) : (
-          <div className="mt-8 sm:mt-12">
-            <p className="font-medium">No projects match your search.</p>
-            <button
-              type="button"
-              className="mt-2 text-sm text-primary-ink underline underline-offset-4"
-              onClick={() => setFilter("")}
-            >
-              Clear search
-            </button>
+          <div className="-mb-7 flex flex-1 flex-col items-center justify-center gap-3 py-12 text-center sm:-mb-10">
+            <span className="empty-icon">
+              <Icon name={spaces.length ? "search" : "folder"} size={40} />
+            </span>
+            <p className="text-sm font-medium text-muted">
+              {spaces.length ? "No projects match your search" : "No projects yet"}
+            </p>
+            {spaces.length > 0 && (
+              <button type="button" className={`${noticeAction} -mt-1`} onClick={() => setFilter("")}>
+                Clear search
+              </button>
+            )}
           </div>
         )}
       </div>
+      {creating && <NewProjectDialog onCreate={onCreate} onClose={() => setCreating(false)} />}
       {deleteProject && (
         <ConfirmDialog
           title="Delete project?"
           body={`“${deleteProject.name}” and its contents will be removed.`}
           action="Delete"
           onConfirm={() => onDelete(deleteProject.id)}
-          onClose={() => setDeleteProject(null)}
+          onClose={() => {
+            setDeleteProject(null);
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body)
+                hub.current?.querySelector<HTMLElement>("[data-project], header .action-button")?.focus();
+            });
+          }}
         />
       )}
     </main>
