@@ -5,6 +5,8 @@ import {
   faExpand,
   faFont,
   faMinus,
+  faPause,
+  faPlay,
   faPlus,
   faTurnDown,
   faUpRightFromSquare,
@@ -15,6 +17,8 @@ import { glassIcons } from "./GlassIcons";
 const ICONS = {
   enter: faTurnDown,
   minus: faMinus,
+  pause: faPause,
+  play: faPlay,
   close: faXmark,
   external: faUpRightFromSquare,
   plus: faPlus,
