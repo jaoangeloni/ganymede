@@ -32,7 +32,6 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
   const control = 24 / scale;
   const preview =
     linking && source && connectionPaths(source, target ?? linking.at, head, linking.side, linking.to?.side);
-  const stroke = { strokeLinecap: "round", strokeLinejoin: "round" } as const;
   return (
     <>
       {[...planes].map(([z, arrows]) => (
@@ -44,7 +43,8 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
               <g
                 key={link.id}
                 data-link={link.id}
-                className={`board-link group/link animate-fade-in cursor-pointer transition-colors duration-150 ${picked ? "text-primary-ink" : "text-(--connection-ink) focus-within:text-primary-ink hover:text-primary-ink"}`}
+                data-selected={picked || undefined}
+                className={`board-link group/link animate-fade-in cursor-pointer transition-colors duration-150 ${picked ? "text-primary-ink" : "text-secondary focus-within:text-primary-ink hover:text-primary-ink"}`}
               >
                 <path
                   d={shaft}
@@ -52,26 +52,14 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
                   className="fill-none stroke-transparent"
                   strokeWidth={16 / scale}
                 />
-                <path
-                  d={shaft}
-                  {...stroke}
-                  className="fill-none stroke-current"
-                  strokeWidth={(picked ? 2.5 : 1.9) / scale}
-                />
-                <path
-                  d={arrow}
-                  {...stroke}
-                  pointerEvents="fill"
-                  className="fill-current stroke-current"
-                  strokeWidth={0.85 / scale}
-                />
+                <ConnectionMark shaft={shaft} arrow={arrow} scale={scale} width={picked ? 4 : 3.25} />
                 {onRemove && (
                   <foreignObject x={middle.x - control / 2} y={middle.y - control / 2} width={control} height={control}>
                     <button
                       type="button"
                       aria-label="Remove connection"
                       onClick={() => onRemove(link.id)}
-                      className={`grid size-full cursor-pointer place-items-center rounded-full border-primary-ink bg-surface hover:border-danger hover:bg-[color-mix(in_oklab,var(--danger)_10%,var(--surface))] focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
+                      className={`floating-panel grid size-full cursor-pointer place-items-center rounded-full border-(--panel-line) hover:border-danger hover:bg-[color-mix(in_oklab,var(--danger)_10%,var(--surface))] focus-visible:pointer-events-auto focus-visible:opacity-100 ${picked ? "pointer-events-auto" : "pointer-events-none opacity-0 group-hover/link:pointer-events-auto group-hover/link:opacity-100"}`}
                       style={{ borderWidth: 1 / scale }}
                     >
                       <Icon name="close" size={13 / scale} />
@@ -85,30 +73,49 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
       ))}
       {linking && source && preview && (
         <LinkLayer frame={frameOf([source, target ?? { ...linking.at, w: 0, h: 0 }])} z={raised} hidden>
-          <path
-            d={preview.shaft}
-            {...stroke}
-            className="fill-none stroke-primary-ink"
-            strokeWidth={2 / scale}
-            strokeDasharray={target ? undefined : `${4 / scale} ${4 / scale}`}
-          />
-          <path
-            d={preview.arrow}
-            {...stroke}
-            className="fill-primary-ink stroke-primary-ink"
-            strokeWidth={0.85 / scale}
-          />
-          {preview.anchor && (
-            <circle
-              cx={preview.anchor.x}
-              cy={preview.anchor.y}
-              r={4 / scale}
-              className="fill-surface stroke-primary-ink"
-              strokeWidth={1.5 / scale}
-            />
-          )}
+          <g className="board-link text-primary-ink">
+            <ConnectionMark shaft={preview.shaft} arrow={preview.arrow} scale={scale} width={3.25} dashed={!target} />
+            {preview.anchor && (
+              <circle
+                cx={preview.anchor.x}
+                cy={preview.anchor.y}
+                r={4 / scale}
+                className="fill-(--link-highlight) stroke-[var(--link-edge,currentColor)]"
+                strokeWidth={1.5 / scale}
+              />
+            )}
+          </g>
         </LinkLayer>
       )}
+    </>
+  );
+}
+
+function ConnectionMark({
+  shaft,
+  arrow,
+  scale,
+  width,
+  dashed,
+}: {
+  shaft: string;
+  arrow: string;
+  scale: number;
+  width: number;
+  dashed?: boolean;
+}) {
+  return (
+    <>
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dashed ? 4 / scale : undefined}>
+        <path d={shaft} className="stroke-[var(--link-edge,none)]" strokeWidth={width / scale} />
+        <path d={shaft} className="stroke-(--link-highlight)" strokeWidth={(width - 1.5) / scale} />
+      </g>
+      <path
+        d={arrow}
+        strokeLinejoin="round"
+        className="board-link-head fill-(--link-highlight) stroke-[var(--link-edge,none)]"
+        strokeWidth={1 / scale}
+      />
     </>
   );
 }

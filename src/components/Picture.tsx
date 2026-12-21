@@ -4,29 +4,28 @@ import { srcOf } from "../lib/images";
 import type { Reference } from "../types";
 import { ImagePlaceholder } from "./ImagePlaceholder";
 
-export const needsSharp = (reference: Reference, pixels: number) =>
-  pixels > (reference.source === "bing" ? 474 : 640) * 1.2;
-
 interface Props {
   reference: Reference;
-  sharp?: boolean;
+  resolution?: number | "original";
   alt?: string;
   loading?: "lazy" | "eager";
   fit?: "cover" | "contain";
   onSize?(width: number, height: number): void;
 }
 
-export function Picture({ reference, sharp = false, alt = "", loading, fit = "cover", onSize }: Props) {
+export function Picture({ reference, resolution = 0, alt = "", loading, fit = "cover", onSize }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState<{ url: string; longSide: number }>();
+  const [fullSize, setFullSize] = useState<string>();
 
   const original = srcOf(reference.imageUrl);
   const cached = reference.source === "local" ? "" : mediaUrl("thumb", reference.id);
   const source = [srcOf(reference.thumbUrl), original, cached].find((url) => url && !failed.includes(url));
-  const mark = (url: string) => setLoaded((current) => (current.includes(url) ? current : [...current, url]));
   const fail = (url: string) => setFailed((current) => [...current, url]);
   const className = fit === "cover" ? "object-cover" : "object-contain";
-  const shown = source !== undefined && loaded.includes(source);
+  const shown = loaded && loaded.url === source;
+  // Keep the decoded original mounted when zoom crosses the thumbnail threshold again.
+  const sharp = resolution === "original" || fullSize === original || (shown && resolution > loaded.longSide);
 
   return (
     <>
@@ -40,7 +39,7 @@ export function Picture({ reference, sharp = false, alt = "", loading, fit = "co
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={({ currentTarget }) => {
-            mark(source);
+            setLoaded({ url: source, longSide: Math.max(currentTarget.naturalWidth, currentTarget.naturalHeight) });
             onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
           }}
           onError={() => fail(source)}
@@ -50,13 +49,14 @@ export function Picture({ reference, sharp = false, alt = "", loading, fit = "co
       {sharp && original && original !== source && !failed.includes(original) && (
         <img
           src={original}
+          loading={resolution === "original" ? "eager" : "lazy"}
           alt=""
           draggable={false}
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={() => mark(original)}
+          onLoad={() => setFullSize(original)}
           onError={() => fail(original)}
-          className={`pointer-events-none absolute inset-0 size-full ${className} transition-opacity duration-300 ${loaded.includes(original) ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute inset-0 size-full ${className} ${fullSize === original ? "opacity-100" : "opacity-0"}`}
         />
       )}
     </>

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { toggle } from "../../../lib/library";
 import { closest } from "../../../lib/platform";
-import type { Box, Point, Reference, Side } from "../../../types";
+import type { BoardLink, Box, Point, Reference, Side } from "../../../types";
 import { CONNECTION_SIDES, edgeAt, type Linking, type LinkTarget } from "../connections";
 import { CORNERS, drawShape, marqueeHits, shapeAt, type Item } from "../geometry";
 import { SHAPE } from "../pins";
@@ -34,13 +34,13 @@ type CanvasEvent = PointerEvent<HTMLDivElement>;
 interface Options {
   surface: RefObject<HTMLDivElement | null>;
   camera: ReturnType<typeof usePanZoom>;
+  links: BoardLink[];
   selection: string[];
   setSelection: Dispatch<SetStateAction<string[]>>;
   items: Item[];
   stacking: Map<string, number>;
   itemOf(id: string): Item | undefined;
   refs: Record<string, Reference>;
-  linked: Set<string>;
   tool: Tool;
   spaceHeld: boolean;
   onNote(center: Point): void;
@@ -52,13 +52,13 @@ interface Options {
 export function useBoardGestures({
   surface,
   camera,
+  links,
   selection,
   setSelection,
   items,
   stacking,
   itemOf,
   refs,
-  linked,
   tool,
   spaceHeld,
   onNote,
@@ -74,11 +74,9 @@ export function useBoardGestures({
   );
   const [panning, setPanning] = useState(false);
   const [holdingItem, setHoldingItem] = useState(false);
-  const { update, finish, ...dragFeedback } = useItemDrag({
-    surface,
+  const { update, finish, sway, ...dragFeedback } = useItemDrag({
     scale: view.scale,
     refs,
-    linked,
     onMove,
   });
   const [marquee, setMarquee] = useState<Box | null>(null);
@@ -127,6 +125,7 @@ export function useBoardGestures({
       return;
     event.currentTarget.setPointerCapture(event.pointerId);
     camera.settle();
+    sway.stop();
     const corner = closest(event.target, "[data-corner]")?.dataset.corner;
     const edge = closest(event.target, "[data-handle]")?.dataset.handle;
     const side = CONNECTION_SIDES.find((item) => item === edge);
@@ -196,13 +195,17 @@ export function useBoardGestures({
     }
     const [dx, dy] = [event.clientX - drag.startX, event.clientY - drag.startY];
     if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-    const started = !drag.moved;
+
+    if (!drag.moved && drag.kind === "move") {
+      const start = worldOf({ clientX: drag.startX, clientY: drag.startY });
+      sway.grab(event.currentTarget, drag.origins, links, start, drag.pick, view.scale);
+    }
     drag.moved = true;
     if (drag.kind === "pan" || drag.kind === "place") return camera.drag(event, dx, dy);
     if (drag.kind === "draw") return setDraft(drawShape(drag.from, worldOf(event), event));
     if (drag.kind === "link")
       return setLinking({ from: drag.from, side: drag.side, to: linkTarget(event, drag.from), at: worldOf(event) });
-    update(drag, event, dx, dy, started);
+    update(drag, event, dx, dy);
   };
 
   const reset = () => {

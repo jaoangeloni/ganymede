@@ -1,9 +1,11 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
-import type { Viewport } from "../../../types";
-import { zoomAt, zoomBetween } from "../camera";
+import type { Point, Viewport } from "../../../types";
+import { wheelFactor, zoomAt, zoomBetween } from "../camera";
 import { reduceMotion } from "../../../lib/platform";
 
-const WHEEL = { k: 0.0025, pinch: 0.01, ms: 380, fine: 150 };
+const FIT_MS = 380;
+const WHEEL_MS = 150;
+
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const FLING = { min: 0.35, max: 2.4, stop: 0.02, ms: 240 };
@@ -22,7 +24,6 @@ export function usePanZoom(
   const [display, setDisplay] = useState<Viewport | null>(null);
   const view = display ?? saved;
   const current = useRef(view);
-  current.current = view;
   const show = (next: Viewport | null) => {
     if (next) current.current = next;
     setDisplay(next);
@@ -32,6 +33,7 @@ export function usePanZoom(
     from: Viewport;
     to: Viewport;
     start: number;
+    last: number;
     ms: number;
     ease: (t: number) => number;
   } | null>(null);
@@ -57,15 +59,16 @@ export function usePanZoom(
     commit(current.current);
   };
   const fly = (to: Viewport, ms: number, ease: (t: number) => number) => {
-    const now = performance.now();
-    flight.current = { from: current.current, to, start: now, ms: reduceMotion() ? 0 : ms, ease };
+    // Retarget from the last frame, even when several wheel events arrive before the next paint.
+    const start = flight.current?.last ?? performance.now();
+    flight.current = { from: current.current, to, start, last: start, ms: reduceMotion() ? 0 : ms, ease };
     if (inertia.current) return;
     const step = (frame: number) => {
       const trip = flight.current;
       if (!trip) return;
-      const k = trip.ms ? Math.min(1, (frame - trip.start) / trip.ms) : 1;
+      trip.last = Math.max(trip.start, frame);
+      const k = trip.ms ? Math.min(1, (trip.last - trip.start) / trip.ms) : 1;
       const next = k < 1 ? zoomBetween(trip.from, trip.to, trip.ease(k)) : trip.to;
-      current.current = next;
       if (k >= 1) {
         inertia.current = 0;
         flight.current = null;
@@ -79,24 +82,29 @@ export function usePanZoom(
   const adopt = useEffectEvent((next: Viewport) => {
     if (next === committed.current) return;
     committed.current = next;
+    current.current = next;
     halt();
     show(null);
   });
   useEffect(() => adopt(saved), [saved]);
 
+  const zoom = (point: Point, factor?: number) => {
+    const from = current.current;
+    const pending = flight.current?.to.scale ?? from.scale;
+    // Keep the new cursor position fixed in the visible frame, even mid-flight.
+    const to = zoomAt(from, point, factor === undefined ? 1 : pending * factor);
+    if (to === from) return settle();
+    if (flight.current && to.scale === pending) return;
+    if (inertia.current && !flight.current) halt();
+    fly(to, WHEEL_MS, easeOut);
+  };
+
   const wheelAt = useEffectEvent((event: WheelEvent, element: HTMLElement) => {
     if (scrollsInside(event) || (event.target instanceof Element && event.target.closest("[data-search]"))) return;
     event.preventDefault();
     const rect = element.getBoundingClientRect();
-    const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY;
     const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    const going = flight.current;
-    const from = going?.to ?? current.current;
-    const to = zoomAt(from, point, Math.exp(-delta * (event.ctrlKey ? WHEEL.pinch : WHEEL.k)));
-    if (to === from) return;
-    if (inertia.current && !going) halt();
-    const fine = event.ctrlKey || Math.abs(delta) < 40;
-    fly(to, fine ? WHEEL.fine : WHEEL.ms, going ? easeOut : easeInOut);
+    if (event.deltaY) zoom(point, wheelFactor(event));
   });
   useEffect(() => {
     const element = surface.current;
@@ -138,13 +146,12 @@ export function usePanZoom(
     let time = now;
     current.current = next;
     const step = (frame: number) => {
-      const dt = Math.min(48, frame - time);
+      const dt = Math.max(0, Math.min(48, frame - time));
       time = frame;
       next = { ...next, x: next.x + vx * dt, y: next.y + vy * dt };
       const decay = Math.exp(-dt / FLING.ms);
       vx *= decay;
       vy *= decay;
-      current.current = next;
       if (Math.hypot(vx, vy) < FLING.stop) {
         inertia.current = 0;
         return commit(next);
@@ -158,8 +165,8 @@ export function usePanZoom(
   const flyTo = (to: Viewport) => {
     if (to === current.current) return;
     halt();
-    fly(to, WHEEL.ms, easeInOut);
+    fly(to, FIT_MS, easeInOut);
   };
 
-  return { view, settle, grab, drag, release, flyTo };
+  return { view, settle, grab, drag, release, flyTo, zoom };
 }

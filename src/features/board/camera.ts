@@ -18,8 +18,14 @@ export const zoomPercent = (scale: number) => Math.round(100 * clamp(scale, MIN_
 
 export const pixelDensity = (scale: number) => 2 ** (Math.ceil(Math.log2(scale * window.devicePixelRatio) * 2) / 2);
 
-export function zoomAt(viewport: Viewport, point: Point, factor: number): Viewport {
-  const scale = clamp(viewport.scale * factor, MIN_SCALE, MAX_SCALE);
+// https://d3js.org/d3-zoom#zoom_wheelDelta
+export function wheelFactor({ deltaMode, deltaY, ctrlKey }: Pick<WheelEvent, "deltaMode" | "deltaY" | "ctrlKey">) {
+  const unit = deltaMode === 1 ? 0.05 : deltaMode === 2 ? 1 : 0.002;
+  return 2 ** (-deltaY * unit * (ctrlKey ? 10 : 1));
+}
+
+export function zoomAt(viewport: Viewport, point: Point, targetScale: number): Viewport {
+  const scale = clamp(targetScale, MIN_SCALE, MAX_SCALE);
   if (scale === viewport.scale) return viewport;
   const k = scale / viewport.scale;
   return { scale, x: point.x - (point.x - viewport.x) * k, y: point.y - (point.y - viewport.y) * k };
@@ -45,23 +51,20 @@ export function visibleArea(element: HTMLElement): Required<Size> {
 }
 
 export function zoomBetween(a: Viewport, b: Viewport, k: number): Viewport {
-  const ratio = b.scale / a.scale;
-  if (Math.abs(ratio - 1) < 1e-6)
-    return { scale: a.scale + (b.scale - a.scale) * k, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
-  const [fx, fy] = [(b.x - a.x * ratio) / (1 - ratio), (b.y - a.y * ratio) / (1 - ratio)];
-  const s = ratio ** k;
-  return { scale: a.scale * s, x: fx - (fx - a.x) * s, y: fy - (fy - a.y) * s };
+  const logRatio = Math.log(b.scale / a.scale);
+  const t = logRatio === 0 ? k : Math.expm1(logRatio * k) / Math.expm1(logRatio);
+  return { scale: a.scale * Math.exp(logRatio * k), x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
 export function dotGrid(view: Viewport) {
   const step = DOTS.world * 2 ** Math.ceil(Math.log2(DOTS.min / (DOTS.world * view.scale))) * view.scale;
+  // Keep the tile size fixed so zoom only changes the grid transform and opacity.
   const tile = 2 * step;
   const wrap = (value: number) => ((value % tile) + tile) % tile;
   const t = (step - DOTS.min) / DOTS.min;
   return {
-    step,
-    x: wrap(view.x - step),
-    y: wrap(view.y - step),
+    transform: `translate(${wrap(view.x) - step}px, ${wrap(view.y) - step}px) scale(${step / DOTS.min})`,
+    tile: `${DOTS.min * 2}px`,
     fade: t * t * (3 - 2 * t),
   };
 }

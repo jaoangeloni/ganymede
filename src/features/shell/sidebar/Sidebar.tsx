@@ -17,9 +17,9 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
   return (
     <aside
       aria-label="Workspace"
-      className={`absolute inset-y-2 left-2 z-40 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-float transition-[width] duration-230 ease-swift ${collapsed ? "w-[50px]" : "w-60"}`}
+      className={`window-panel absolute inset-y-2 left-2 z-40 flex flex-col overflow-hidden rounded-2xl transition-[width] duration-230 ease-swift ${collapsed ? "w-[50px]" : "w-60"}`}
     >
-      <div className={`flex shrink-0 items-center px-2 ${collapsed ? "flex-col gap-1 py-1" : "h-10"}`}>
+      <div className={`window-title flex shrink-0 items-center px-2 ${collapsed ? "flex-col gap-1 py-1" : "h-10"}`}>
         <IconButton icon="left" label="Back to projects" onClick={onProjects} />
         {!collapsed &&
           (renaming ? (
@@ -53,7 +53,12 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
               </button>
             </h1>
           ))}
-        <IconButton icon="sidebar" label={collapsed ? "Open sidebar" : "Close sidebar"} onClick={onCollapse} />
+        <IconButton
+          icon="sidebar"
+          size={19}
+          label={collapsed ? "Open sidebar" : "Close sidebar"}
+          onClick={onCollapse}
+        />
       </div>
       {!collapsed && (
         <div className="flex min-h-0 flex-1 animate-fade-in flex-col [animation-delay:60ms]">{children}</div>

@@ -5,35 +5,22 @@ export const PIN = { w: 220, min: 40, gap: 16, frame: 15 };
 export const NOTE = { w: 200, min: 150, fold: 0.11, fontSize: 14 };
 export const SHAPE = { w: 240, h: 160, min: 24 };
 export const SHAPE_COLORS = {
-  indigo: "var(--primary-ink)",
-  yellow: "var(--secondary)",
-  green: "#3f9b6e",
-  red: "var(--danger)",
-  gray: "var(--muted)",
+  blue: "var(--shape-blue)",
+  yellow: "var(--shape-yellow)",
+  green: "var(--shape-green)",
+  red: "var(--shape-red)",
+  gray: "var(--shape-gray)",
 };
 export type ShapeColor = keyof typeof SHAPE_COLORS;
-export const shapeColor = (shape: BoardShape) => SHAPE_COLORS[shape.color ?? "indigo"];
+export const shapeColor = (shape: BoardShape) => SHAPE_COLORS[shape.color ?? "blue"];
 
-const TILT = { min: 0.3, max: 1.2 };
+const MAX_TILT = 1.2;
 
 const ratioOf = (ref: Reference | undefined) => (ref && hasImageSize(ref) ? ref.height / ref.width : 1);
 
 export const pinHeight = (w: number, ref: Reference | undefined) => (w - 2 * PIN.frame) * ratioOf(ref) + 2 * PIN.frame;
 
-const tiltOf = (seed: number) =>
-  Math.round((Math.sign(seed - 0.5) || 1) * (TILT.min + Math.abs(seed - 0.5) * 2 * (TILT.max - TILT.min)) * 10) / 10;
-
-export const restingTilt = (angle: number | undefined) => Math.max(-TILT.max, Math.min(TILT.max, angle ?? 0));
-
-export function tiltFromId(id: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
-  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
-  return tiltOf(((hash ^ (hash >>> 16)) >>> 0) / 4294967296);
-}
-
-export const landing = () => tiltOf(Math.random());
+export const restingTilt = (angle: number | undefined) => Math.max(-MAX_TILT, Math.min(MAX_TILT, angle ?? 0));
 
 export function pinGrid(refs: Reference[], at: Point): Pin[] {
   if (!refs.length) return [];

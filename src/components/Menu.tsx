@@ -42,7 +42,7 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
           "--menu-from": position.bottom === undefined ? "-4px" : "4px",
           transformOrigin: `${position.right === undefined ? "left" : "right"} ${position.bottom === undefined ? "top" : "bottom"}`,
         }}
-        className="menu-popover pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-48 overflow-auto rounded-xl border border-line bg-surface p-1 text-fg shadow-float open:animate-menu-in"
+        className="menu-popover floating-panel pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-48 overflow-auto rounded-xl p-1 text-fg open:animate-menu-in"
       >
         {children}
       </div>
@@ -61,7 +61,7 @@ export function MenuItem({ icon, onClick, children }: { icon: IconName; onClick(
       className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left whitespace-nowrap transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
     >
       <span className="grid size-5 shrink-0 place-items-center">
-        <Icon name={icon} size={15} />
+        <Icon name={icon} size={18} />
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
     </button>

@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { Icon, type IconName } from "./Icon";
 
 export function Dialog({
   title,
+  icon,
   onClose,
   children,
 }: {
   title: string;
+  icon: IconName;
   onClose(): void;
   children(close: () => void): ReactNode;
 }) {
@@ -23,9 +26,10 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && close()}
-      className="m-auto w-[min(380px,calc(100%-2rem))] animate-rise-in rounded-2xl border border-line bg-surface p-5 text-fg shadow-float backdrop:animate-fade-in backdrop:bg-black/35"
+      className="floating-panel m-auto w-[min(380px,calc(100%-2rem))] animate-rise-in rounded-2xl p-5 text-fg backdrop:animate-fade-in backdrop:bg-black/35"
     >
-      <h2 id={titleId} className="text-base font-semibold">
+      <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold">
+        <Icon name={icon} size={24} />
         {title}
       </h2>
       {children(close)}

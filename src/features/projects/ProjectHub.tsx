@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, dialogActions } from "../../components/Dialog";
-import { Icon, SearchIcon } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
 import { Menu, MenuItem } from "../../components/Menu";
 import { noticeAction } from "../../components/Notice";
 import { TextField } from "../../components/TextField";
 import type { Reference, Space } from "../../types";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { PrintReel } from "./PrintReel";
 import { ProjectCard } from "./ProjectCard";
+import { PrintReel } from "./PrintReel";
 
 interface Props {
   spaces: Space[];
@@ -65,7 +65,9 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
 
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <label className="relative flex min-w-40 flex-1 items-center sm:w-55">
-              <SearchIcon className="pointer-events-none absolute left-1.5" />
+              <span className="pointer-events-none absolute left-2.5">
+                <Icon name="search" size={18} />
+              </span>
               <TextField
                 aria-label="Find a project"
                 placeholder="Find a project…"
@@ -105,9 +107,7 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
           </ul>
         ) : (
           <div className="-mb-7 flex flex-1 flex-col items-center justify-center gap-3 py-12 text-center sm:-mb-10">
-            <span className="empty-icon">
-              <Icon name={spaces.length ? "search" : "folder"} size={40} />
-            </span>
+            {spaces.length > 0 && <Icon name="search" size={48} />}
             <p className="text-sm font-medium text-muted">
               {spaces.length ? "No projects match your search" : "No projects yet"}
             </p>
@@ -123,6 +123,7 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
       {deleteProject && (
         <Dialog
           title="Delete project?"
+          icon="trash"
           onClose={() => {
             setDeleteProject(null);
             requestAnimationFrame(() => {

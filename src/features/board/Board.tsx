@@ -10,7 +10,7 @@ import {
   type SetStateAction,
 } from "react";
 import { ContextMenu } from "../../components/ContextMenu";
-import { SearchIcon } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { Notice, noticeAction, NoticeStack } from "../../components/Notice";
 import { Toolbar, type Tool, viewShortcut } from "./components/Toolbar";
@@ -90,7 +90,7 @@ export function Board({
   const view = camera.view;
 
   useEffect(() => {
-    const inside = zoomAt(space.board.viewport, { x: 0, y: 0 }, 1);
+    const inside = zoomAt(space.board.viewport, { x: 0, y: 0 }, space.board.viewport.scale);
     if (inside !== space.board.viewport) dispatch({ type: "board-viewport-changed", viewport: inside });
   }, [space.board.viewport, dispatch]);
 
@@ -120,7 +120,6 @@ export function Board({
   const { items, stack, stacking, byId } = scene;
   const itemOf = (id: string) => byId.get(id);
   const links = space.board.links ?? [];
-  const linked = new Set(links.flatMap(({ from, to }) => [from, to]));
 
   const remove = (ids: string[]) => {
     setSelection((current) => current.filter((id) => !ids.includes(id)));
@@ -175,13 +174,13 @@ export function Board({
     useBoardGestures({
       surface,
       camera,
+      links,
       selection,
       setSelection,
       items,
       stacking,
       itemOf,
       refs,
-      linked,
       tool,
       spaceHeld,
       onNote: addNote,
@@ -233,8 +232,7 @@ export function Board({
   const zoom = (factor?: number) => {
     const box = surface.current;
     const area = box && visibleArea(box);
-    if (area)
-      camera.flyTo(zoomAt(view, { x: area.left + area.width / 2, y: area.height / 2 }, factor ?? 1 / view.scale));
+    if (area) camera.zoom({ x: area.left + area.width / 2, y: area.height / 2 }, factor);
   };
   const centerOfView = (): Point => {
     const area = surface.current ? visibleArea(surface.current) : { left: 0, width: 0, height: 0 };
@@ -294,8 +292,8 @@ export function Board({
   const selectedBounds = selected && extentOf(selected);
   const searchImage = selected?.kind === "pin" ? refs[selected.id] : undefined;
   const toolsAt = selectedBounds && {
-    x: Math.round(view.x + ((selectedBounds.x0 + selectedBounds.x1) / 2) * view.scale),
-    y: Math.round(view.y + selectedBounds.y0 * view.scale - 14),
+    x: view.x + ((selectedBounds.x0 + selectedBounds.x1) / 2) * view.scale,
+    y: view.y + selectedBounds.y0 * view.scale - 14,
   };
 
   const cursor = holdingItem
@@ -347,23 +345,22 @@ export function Board({
       {...handlers}
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
-      className={`canvas-surface absolute inset-0 touch-none overflow-hidden ${cursor}`}
-      style={{
-        "--dot-step": dots.step,
-        "--dot-x": dots.x,
-        "--dot-y": dots.y,
-        "--dot-fade": dots.fade,
-      }}
+      className={`canvas-surface absolute inset-0 touch-none overflow-clip ${cursor}`}
     >
-      <div className="canvas-dots" />
+      <div
+        className="canvas-dots"
+        style={{
+          transform: dots.transform,
+          "--tile": dots.tile,
+          "--dot-fade": dots.fade,
+        }}
+      />
       <BoardScene
-        items={items}
+        scene={scene}
         links={links}
-        linked={linked}
         view={view}
         selection={selection}
         refs={refs}
-        stacking={stacking}
         live={live}
         moving={grip === "move"}
         resizing={grip === "resize"}
@@ -408,16 +405,10 @@ export function Board({
           aria-description="Sends a copy of the image to online search providers"
           aria-controls="search-results"
           onClick={() => onSearchSimilar(searchImage)}
-          className="workspace-toolbar press absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-1.5 rounded-lg bg-surface pr-3 pl-1.5 text-sm font-medium whitespace-nowrap text-fg hover:bg-primary/10"
+          className="workspace-toolbar press absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-sm font-medium whitespace-nowrap text-fg hover:bg-primary-soft"
           style={{ left: toolsAt.x, top: Math.max(44, toolsAt.y), "--menu-from": "4px" }}
         >
-          {similarBusy === searchImage.id ? (
-            <span className="search-icon">
-              <Orbit size={17} />
-            </span>
-          ) : (
-            <SearchIcon />
-          )}
+          {similarBusy === searchImage.id ? <Orbit size={24} /> : <Icon name="catalog" size={24} />}
           Find similar
         </button>
       )}
@@ -425,7 +416,7 @@ export function Board({
       {dropping && (
         <div
           aria-hidden
-          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-fade-in rounded-2xl border-2 border-dashed border-primary-ink/60 bg-primary/10"
+          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-fade-in rounded-2xl border-2 border-dashed border-secondary bg-secondary/10"
         />
       )}
       <p role="status" className="sr-only">
@@ -434,7 +425,7 @@ export function Board({
       <ReferenceSearch input={searchInput} busy={searchBusy} onSearch={onSearch} onClose={focusCanvas} />
       {marquee && (
         <div
-          className="pointer-events-none absolute top-0 left-0 rounded-sm border border-fg/40 bg-fg/5"
+          className="pointer-events-none absolute top-0 left-0 rounded-sm border border-primary-ink bg-primary/10"
           style={{ translate: `${marquee.x}px ${marquee.y}px`, width: marquee.w, height: marquee.h }}
         />
       )}
@@ -453,7 +444,7 @@ export function Board({
       )}
       <NoticeStack>
         {importing && !dropping && (
-          <span className="grid size-11 animate-rise-in place-items-center rounded-lg border border-line bg-surface shadow-float">
+          <span className="floating-panel grid size-11 animate-rise-in place-items-center rounded-lg">
             <Orbit size={24} />
           </span>
         )}

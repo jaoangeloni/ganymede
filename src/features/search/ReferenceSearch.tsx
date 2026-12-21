@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { SearchIcon } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { TextField } from "../../components/TextField";
 import { MOD } from "../../lib/platform";
@@ -19,7 +19,7 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
       role="search"
       aria-label="Find images"
       data-search
-      className="reference-search absolute bottom-2 z-30 flex items-center gap-1.5 rounded-xl bg-surface p-1.5"
+      className="reference-search absolute bottom-2 z-30 flex items-center gap-1.5 rounded-xl p-1.5"
       onSubmit={(event) => {
         event.preventDefault();
         if (query.trim() && !busy) onSearch(query);
@@ -30,7 +30,7 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         onClose();
       }}
     >
-      <SearchIcon />
+      <Icon name="catalog" size={24} />
       <TextField
         ref={input}
         type="text"
@@ -54,7 +54,6 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         label="Find images"
         aria-controls="search-results"
         busy={busy}
-        className="bg-primary enabled:hover:bg-primary-hover disabled:bg-skeleton"
         disabled={busy || !query.trim()}
       />
     </form>

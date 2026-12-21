@@ -35,13 +35,13 @@ export function LayerFolder({
 }: Props) {
   const [expanded, setExpanded] = useState(true);
   const contents = useId();
-  const icon = <Icon name="folder" size={15} />;
+  const icon = <Icon name="folder" size={18} />;
 
   return (
     <>
       <div
         data-layer-row={folder.id}
-        className={`flex h-8 min-w-0 items-center gap-1 rounded-md transition-colors ${selected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
+        className={`flex h-8 min-w-0 items-center gap-1 rounded-md transition-colors ${selected === "mixed" ? "bg-primary/10" : selected ? "bg-primary/15 inset-ring inset-ring-primary" : "hover:bg-skeleton"}`}
       >
         <IconButton
           icon="right"

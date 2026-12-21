@@ -6,7 +6,7 @@ export function NewProjectDialog({ onCreate, onClose }: { onCreate(name: string)
   const [name, setName] = useState("");
 
   return (
-    <Dialog title="New project" onClose={onClose}>
+    <Dialog title="New project" icon="folder" onClose={onClose}>
       {(close) => (
         <form
           onSubmit={(event) => {

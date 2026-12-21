@@ -45,12 +45,7 @@ export function ThemeToggle() {
       data-tooltip={theme === "dark" ? "Light theme" : "Dark theme"}
       className="grid size-7 place-items-center rounded-md transition-[background-color,scale] duration-150 hover:bg-primary/10 active:scale-90"
     >
-      <span
-        className="transition-[rotate] duration-300 ease-swift"
-        style={{ rotate: theme === "dark" ? "180deg" : "0deg" }}
-      >
-        <Icon name="theme" size={15} />
-      </span>
+      <Icon name={theme === "dark" ? "sun" : "moon"} size={20} />
     </button>
   );
 }

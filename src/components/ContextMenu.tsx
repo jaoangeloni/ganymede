@@ -59,7 +59,7 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
         items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
       }}
       style={{ top: at.y, left: at.x, right: "auto", bottom: "auto" }}
-      className="fixed m-0 min-w-48 origin-top-left animate-menu-in rounded-xl border border-line bg-surface p-1 text-fg shadow-float"
+      className="floating-panel fixed m-0 min-w-48 origin-top-left animate-menu-in rounded-xl p-1 text-fg"
     >
       {entries.map((entry, i) =>
         entry === "separator" ? (
@@ -76,7 +76,7 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
             className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left whitespace-nowrap transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
           >
             <span className="grid size-5 shrink-0 place-items-center">
-              <Icon name={entry.icon} size={15} />
+              <Icon name={entry.icon} size={20} />
             </span>
             <span className="mr-auto">{entry.label}</span>
             {entry.hint && <kbd className="pl-6 font-sans text-xs text-muted">{entry.hint}</kbd>}

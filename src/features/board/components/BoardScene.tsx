@@ -1,9 +1,9 @@
 import { memo } from "react";
-import { needsSharp, Picture } from "../../../components/Picture";
+import { Picture } from "../../../components/Picture";
 import { hasImageSize } from "../../../lib/library";
 import type { BoardLink, Box, Point, Reference, Viewport } from "../../../types";
-import { CORNERS, itemLabel, type Item } from "../geometry";
-import { pixelDensity } from "../camera";
+import { type boardItems, CORNERS, itemLabel, type Item } from "../geometry";
+import { MAX_SCALE, pixelDensity } from "../camera";
 import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
@@ -15,13 +15,11 @@ export interface ReferenceArrival {
 }
 
 interface SceneProps {
-  items: Item[];
+  scene: ReturnType<typeof boardItems>;
   links: BoardLink[];
-  linked: Set<string>;
   view: Viewport;
   selection: string[];
   refs: Record<string, Reference>;
-  stacking: Map<string, number>;
   live: Map<string, Item> | null;
   moving: boolean;
   resizing: boolean;
@@ -38,13 +36,11 @@ interface SceneProps {
 }
 
 export function BoardScene({
-  items,
+  scene: { items, byId, stacking },
   links,
-  linked,
   view,
   selection,
   refs,
-  stacking,
   live,
   moving,
   resizing,
@@ -61,13 +57,19 @@ export function BoardScene({
 }: SceneProps) {
   const pixels = pixelDensity(view.scale);
   const picked = new Set(selection);
-  const byId = new Map(items.map((item) => [item.id, item]));
   const boxOf = (id: string) => live?.get(id) ?? byId.get(id);
   const depthOf = (id: string) => 2 * (stacking.get(id) ?? 0);
   const raised = 2 * items.length + 1;
   return (
     <div className="absolute top-0 left-0" style={{ translate: `${view.x}px ${view.y}px` }}>
-      <div className="relative isolate origin-top-left" style={{ scale: view.scale, "--zoom": view.scale }}>
+      <div
+        className="relative isolate origin-top-left"
+        style={{
+          // Keep a single layout at full detail. The camera only ever scales it down.
+          zoom: MAX_SCALE,
+          transform: `scale(${view.scale / MAX_SCALE})`,
+        }}
+      >
         <BoardConnections
           links={links}
           linking={linking}
@@ -80,6 +82,7 @@ export function BoardScene({
         />
         {items.map((original) => {
           const item = live?.get(original.id) ?? original;
+          const reference = refs[original.id];
           const held = live?.has(original.id) ?? false;
           const arriving = arrival?.id === item.id ? arrival : null;
           const from = arriving?.from;
@@ -91,11 +94,10 @@ export function BoardScene({
             <ItemNode
               key={original.id}
               item={item}
-              reference={refs[original.id]}
+              reference={reference}
               z={depthOf(original.id)}
               selected={picked.has(original.id)}
               lifted={held && moving}
-              linked={linked.has(original.id)}
               instant={resizing}
               editing={editing === original.id}
               target={linking?.to?.id === original.id}
@@ -107,7 +109,12 @@ export function BoardScene({
                 Math.min(item.w, item.h) * view.scale >= 48
               }
               connecting={!!linking}
-              pixels={pixels}
+              pixels={reference?.imageUrl === reference?.thumbUrl ? 0 : pixels}
+              zoom={
+                picked.has(item.id) || arriving || item.kind === "shape" || linking?.to?.id === item.id
+                  ? view.scale
+                  : undefined
+              }
               arrival={arriving}
               offset={offset}
               finishArrival={finishArrival}
@@ -117,7 +124,7 @@ export function BoardScene({
             />
           );
         })}
-        {draft && <ShapeOutline box={draft} z={raised + 1} />}
+        {draft && <ShapeOutline box={draft} z={raised + 1} scale={view.scale} />}
         {noteAim && (
           <div
             aria-hidden
@@ -130,9 +137,7 @@ export function BoardScene({
               "--fold": `${Math.round(NOTE.w * NOTE.fold)}px`,
             }}
           >
-            <NotePaper>
-              <div className="note-card size-full" />
-            </NotePaper>
+            <div className="note-sheet absolute inset-0" />
           </div>
         )}
       </div>
@@ -159,13 +164,13 @@ interface NodeProps {
   z: number;
   selected: boolean;
   lifted: boolean;
-  linked: boolean;
   instant: boolean;
   editing: boolean;
   target: boolean;
   controls: boolean;
   connecting: boolean;
   pixels: number;
+  zoom?: number;
   arrival: ReferenceArrival | null;
   offset?: Point;
   finishArrival(arrival: ReferenceArrival): void;
@@ -180,13 +185,13 @@ const ItemNode = memo(function ItemNode({
   z,
   selected,
   lifted,
-  linked,
   instant,
   editing,
   target,
   controls,
   connecting,
   pixels,
+  zoom,
   arrival,
   offset,
   finishArrival,
@@ -214,33 +219,39 @@ const ItemNode = memo(function ItemNode({
         if (arrival && event.target === event.currentTarget && event.animationName === "pin-settle")
           finishArrival(arrival);
       }}
-      className={`group absolute top-0 left-0 animate-place rounded-lg focus-visible:outline-primary-ink ${offset ? "pin-transfer" : ""} ${arrival ? "pin-arrival" : ""}`}
+      className={`group absolute top-0 left-0 animate-place rounded-lg will-change-transform focus-visible:outline-primary-ink ${offset ? "pin-transfer" : ""} ${arrival ? "pin-arrival" : ""}`}
       style={{
         translate: `${item.x}px ${item.y}px`,
         width: item.w,
         height: item.h,
         zIndex: z,
+        "--zoom": zoom,
         animationDelay: editing || arrival ? undefined : `${Math.min(z, 6) * 16}ms`,
         "--arrival-x": offset && `${offset.x}px`,
         "--arrival-y": offset && `${offset.y}px`,
       }}
     >
       <div
-        data-lifted={lifted ? "" : undefined}
-        data-outline={shape?.outline || undefined}
-        className={`absolute inset-0 rounded-[inherit] ${note ? "note-paper" : shape ? "board-shape" : "pin-paper"} ${target ? "link-target" : selected ? "selected" : ""} ${
-          instant ? "" : "transition-[translate,scale,rotate,opacity,box-shadow,filter] duration-260 ease-swift"
-        } ${lifted && !linked ? "-translate-y-1.5 scale-[1.04]" : ""}`}
+        className={`absolute inset-0 rounded-[inherit] ${instant ? "" : "transition-[rotate] duration-260 ease-swift"}`}
         style={{
           rotate: `${item.angle}deg`,
-          padding: note || shape ? undefined : PIN.frame,
           "--fold": `${Math.round(item.w * NOTE.fold)}px`,
           "--shape": shape?.color && shapeColor(shape),
         }}
       >
-        {note ? (
-          <NotePaper>
-            <div className="note-card size-full overflow-hidden" style={{ fontSize: note.fontSize ?? NOTE.fontSize }}>
+        <div
+          data-lifted={lifted ? "" : undefined}
+          data-outline={shape?.outline || undefined}
+          className={`absolute inset-0 rounded-[inherit] ${note ? "note-paper" : shape ? "board-shape" : "pin-paper"} ${target ? "link-target" : ""} ${
+            instant ? "" : "transition-shadow duration-260 ease-swift"
+          }`}
+          style={{ padding: note || shape ? undefined : PIN.frame }}
+        >
+          {note ? (
+            <div
+              className="note-sheet absolute inset-0"
+              style={{ "--frame": `${PIN.frame}px`, fontSize: note.fontSize ?? NOTE.fontSize }}
+            >
               {editing ? (
                 <textarea
                   spellCheck={false}
@@ -250,71 +261,57 @@ const ItemNode = memo(function ItemNode({
                   placeholder="Write…"
                   onBlur={(event) => onText(item.id, event.currentTarget.value)}
                   onKeyDown={(event) => event.key === "Escape" && event.currentTarget.blur()}
-                  className="note-scroll note-text block size-full resize-none bg-transparent outline-none select-text placeholder:text-(--note-ink)/80"
+                  className="note-text block size-full resize-none bg-transparent outline-none select-text placeholder:text-(--note-ink)/80"
                 />
               ) : (
-                <div
-                  data-scroll
-                  className="note-scroll note-text size-full overflow-y-auto wrap-break-word whitespace-pre-wrap"
-                >
+                <div data-scroll className="note-text size-full overflow-y-auto wrap-break-word whitespace-pre-wrap">
                   {note.text || <span className="opacity-80">Empty note</span>}
                 </div>
               )}
             </div>
-          </NotePaper>
-        ) : shape ? null : (
-          reference && (
-            <div className="relative size-full overflow-hidden rounded-sm bg-skeleton">
-              <Picture
-                reference={reference}
-                sharp={needsSharp(reference, (item.w - 2 * PIN.frame) * pixels)}
-                alt={reference.alt ?? reference.title ?? ""}
-                fit="contain"
-                onSize={
-                  !hasImageSize(reference) ? (width, height) => onImageSize(reference.id, width, height) : undefined
-                }
-              />
-            </div>
-          )
+          ) : shape ? null : (
+            reference && (
+              <div className="print-image size-full">
+                <Picture
+                  reference={reference}
+                  loading={hasImageSize(reference) ? "lazy" : "eager"}
+                  resolution={(Math.max(item.w, item.h) - 2 * PIN.frame) * pixels}
+                  alt={reference.alt ?? reference.title ?? ""}
+                  fit="contain"
+                  onSize={
+                    !hasImageSize(reference) ? (width, height) => onImageSize(reference.id, width, height) : undefined
+                  }
+                />
+              </div>
+            )
+          )}
+        </div>
+        {selected && !target && (
+          <div aria-hidden className="board-selection pointer-events-none absolute inset-0">
+            {controls &&
+              !connecting &&
+              CORNERS.map((corner) => (
+                <span
+                  key={corner}
+                  data-corner={corner}
+                  data-tooltip="Resize"
+                  className={`board-grip pointer-events-auto absolute grid place-items-center ${RESIZE_CORNERS[corner]}`}
+                />
+              ))}
+            {controls &&
+              !instant &&
+              CONNECTION_SIDES.map((side) => (
+                <span
+                  key={side}
+                  data-handle={side}
+                  data-tooltip="Drag to an edge to connect"
+                  className={`board-grip pointer-events-auto absolute grid cursor-crosshair place-items-center ${PORTS[side]}`}
+                />
+              ))}
+          </div>
         )}
-        {controls &&
-          !connecting &&
-          CORNERS.map((corner) => (
-            <span
-              key={corner}
-              aria-hidden
-              data-corner={corner}
-              data-tooltip="Resize"
-              className={`board-grip absolute grid animate-appear place-items-center ${RESIZE_CORNERS[corner]}`}
-            >
-              <span className="board-grip-mark rounded-[calc(2px/var(--zoom))] bg-surface" />
-            </span>
-          ))}
-        {controls &&
-          !instant &&
-          CONNECTION_SIDES.map((side) => (
-            <span
-              key={side}
-              aria-hidden
-              data-handle={side}
-              data-tooltip="Drag to an edge to connect"
-              className={`board-grip group/port absolute grid animate-appear cursor-crosshair place-items-center ${PORTS[side]}`}
-            >
-              <span className="board-grip-mark rounded-full bg-primary transition-transform duration-150 group-hover/port:scale-125" />
-            </span>
-          ))}
         {shape && instant && selected && <ShapeSize box={item} />}
       </div>
     </div>
   );
 });
-
-function NotePaper({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="note-shadow">
-      <div className="note-sheet absolute inset-0" style={{ "--frame": `${PIN.frame}px` }}>
-        {children}
-      </div>
-    </div>
-  );
-}

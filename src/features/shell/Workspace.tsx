@@ -9,7 +9,6 @@ import { Sidebar } from "./sidebar/Sidebar";
 import { IconButton } from "../../components/IconButton";
 import { Notice } from "../../components/Notice";
 import { transferredImages } from "../../lib/images";
-import { morph } from "../../lib/platform";
 import type { Action } from "../../state";
 import type { Library, Reference, Space } from "../../types";
 
@@ -37,19 +36,9 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
   );
   useEffect(() => board.current?.focusCanvas(), []);
 
-  const paperOf = (id: string) => document.querySelector(`[data-pin="${CSS.escape(id)}"] > div`);
-  const previewImage = () => document.querySelector(".reference-preview [data-image]");
   const openPreview = (refs: Reference[], id: string) => {
     const index = refs.findIndex((ref) => ref.id === id);
-    if (index >= 0) morph(() => setPreview({ refs, index }), paperOf(id), previewImage);
-  };
-  const closePreview = () => {
-    const shown = preview?.refs[preview.index];
-    morph(
-      () => setPreview(null),
-      previewImage(),
-      () => shown && paperOf(shown.id),
-    );
+    if (index >= 0) setPreview({ refs, index });
   };
   const readImages = (data: DataTransfer) => {
     const searchRefs = search?.pages.flat() ?? [];
@@ -137,7 +126,7 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
       )}
 
       {preview && (
-        <Preview {...preview} onIndex={(index) => setPreview({ ...preview, index })} onClose={closePreview} />
+        <Preview {...preview} onIndex={(index) => setPreview({ ...preview, index })} onClose={() => setPreview(null)} />
       )}
     </main>
   );

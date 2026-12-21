@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { IconGradients } from "../../../components/GlassIcons";
 import { Tooltip } from "../../../components/Tooltip";
 import { isTauri, maximizeWindow, minimizeWindow, resizeWindow, type ResizeDirection } from "../../../lib/api";
 import { ThemeToggle } from "./ThemeToggle";
@@ -57,6 +58,7 @@ export function WindowFrame({ children, onClose }: { children: ReactNode; onClos
   const run = (action: () => Promise<void>) => void action().catch(console.error);
   return (
     <div className="relative flex h-full flex-col overflow-hidden" onContextMenu={(event) => event.preventDefault()}>
+      <IconGradients />
       <header className="relative z-50 flex h-9 shrink-0 items-center gap-1 bg-surface pr-1.5 shadow-[inset_0_-1px_0_var(--line)]">
         <div data-tauri-drag-region={desktop ? "" : undefined} className="flex h-full flex-1 items-center px-3">
           <img

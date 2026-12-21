@@ -24,7 +24,7 @@ function FloatingTools({
       data-item-tools
       role="group"
       aria-label={label}
-      className="workspace-toolbar absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-0.5 rounded-lg bg-surface px-1"
+      className="workspace-toolbar absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-0.5 rounded-lg px-1"
       style={{
         left: `clamp(calc(var(--left) + 3rem), ${position.x}px, calc(100% - var(--right) - 3rem))`,
         top: Math.max(44, position.y),
@@ -80,7 +80,7 @@ interface ShapeProps {
 }
 
 export function ShapeTools({ position, shape, onChange }: ShapeProps) {
-  const color = shape.color ?? "indigo";
+  const color = shape.color ?? "blue";
   const option =
     "grid size-7 place-items-center rounded-md transition-[background-color,scale] duration-150 hover:bg-primary/10 active:scale-90 aria-pressed:bg-primary/20";
   return (
@@ -94,12 +94,12 @@ export function ShapeTools({ position, shape, onChange }: ShapeProps) {
             aria-label={label}
             data-tooltip={label}
             aria-pressed={color === name}
-            onClick={() => onChange({ color: name === "indigo" ? undefined : (name as Exclude<ShapeColor, "indigo">) })}
+            onClick={() => onChange({ color: name === "blue" ? undefined : (name as Exclude<ShapeColor, "blue">) })}
             className={option}
           >
             <span
-              className={`size-4 rounded-full ${color === name ? "ring-2 ring-fg/70 ring-offset-1 ring-offset-surface" : ""}`}
-              style={{ background: value }}
+              className={`shape-swatch size-4 rounded-full ${color === name ? "ring-2 ring-primary-ink ring-offset-1 ring-offset-surface" : ""}`}
+              style={{ "--shape": value }}
             />
           </button>
         );

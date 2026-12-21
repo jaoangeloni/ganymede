@@ -11,12 +11,12 @@ export function ShapeSize({ box }: { box: Box }) {
   );
 }
 
-export function ShapeOutline({ box, z }: { box: Box; z: number }) {
+export function ShapeOutline({ box, z, scale }: { box: Box; z: number; scale: number }) {
   return (
     <div
       aria-hidden
       className="board-shape pointer-events-none absolute top-0 left-0 rounded-lg text-primary-ink"
-      style={{ translate: `${box.x}px ${box.y}px`, width: box.w, height: box.h, zIndex: z }}
+      style={{ translate: `${box.x}px ${box.y}px`, width: box.w, height: box.h, zIndex: z, "--zoom": scale }}
     >
       <ShapeSize box={box} />
     </div>

@@ -3,7 +3,7 @@ import { newId } from "../../../lib/library";
 import type { Action } from "../../../state";
 import type { BoardShape, Box, Point, Reference, Side, Space } from "../../../types";
 import type { Item } from "../geometry";
-import { NOTE, tiltFromId } from "../pins";
+import { NOTE } from "../pins";
 
 type Board = Space["board"];
 
@@ -34,7 +34,6 @@ export function useBoardItems(board: Board, refs: Record<string, Reference>, dis
         y: Math.round(center.y - NOTE.w / 2),
         w: NOTE.w,
         text: "",
-        angle: tiltFromId(id),
       },
     });
     edit(id);

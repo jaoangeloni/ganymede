@@ -11,7 +11,7 @@ const TOOLS = [
 export type Tool = (typeof TOOLS)[number]["id"];
 export const toolForKey = (key: string) => TOOLS.find((tool) => tool.key === key)?.id;
 
-const SIZE = 32;
+const SIZE = 34;
 const GAP = 2;
 const ZOOM_STEP = 1.25;
 
@@ -46,12 +46,12 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
         role="toolbar"
         aria-label="Tools"
         aria-orientation="vertical"
-        className="workspace-toolbar pointer-events-auto flex flex-col items-center gap-0.5 rounded-xl bg-surface p-1"
+        className="workspace-toolbar pointer-events-auto flex flex-col items-center gap-0.5 rounded-xl p-1"
       >
         <div className="relative flex flex-col" style={{ gap: GAP }}>
           <span
             aria-hidden
-            className={`absolute top-0 left-0 rounded-md transition-[translate,opacity,background-color] duration-260 ease-swift ${tool === "note" ? "bg-secondary" : "bg-primary"}`}
+            className="absolute top-0 left-0 rounded-lg bg-primary/15 inset-ring inset-ring-primary transition-[translate,opacity] duration-260 ease-swift"
             style={{
               width: SIZE,
               height: SIZE,
@@ -71,7 +71,7 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
                 className={`${button} ${on ? "" : "hover:bg-primary/10"}`}
                 style={{ width: SIZE, height: SIZE }}
               >
-                <Icon name={item.icon} size={16} />
+                <Icon name={item.icon} size={22} />
               </button>
             );
           })}
@@ -85,7 +85,7 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
           className={`${button} hover:bg-primary/10`}
           style={{ width: SIZE, height: SIZE }}
         >
-          <Icon name="image" size={16} />
+          <Icon name="image" size={22} />
         </button>
         <span className="my-1 h-px w-5 bg-line" />
         <button

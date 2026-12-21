@@ -190,14 +190,14 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     const renameable = item.kind !== "shape";
     const renaming = renameable && editing === item.id;
     const beginRename = () => setEditing(item.id);
-    const icon = <Icon name={ICONS[item.kind]} size={15} />;
+    const icon = <Icon name={ICONS[item.kind]} size={18} />;
     const labelClass = "flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2";
     return (
       <li
         key={item.id}
         data-layer-row={item.id}
         {...dropOn(folderId, item.id)}
-        className={`group relative flex h-8 min-w-0 items-center rounded-md transition-colors ${isSelected ? "bg-primary/20 text-fg" : "hover:bg-skeleton"}`}
+        className={`group relative flex h-8 min-w-0 items-center rounded-md transition-colors ${isSelected ? "bg-primary/15 inset-ring inset-ring-primary" : "hover:bg-skeleton"}`}
       >
         {dropLine(item.id)}
         {renaming ? (
@@ -290,7 +290,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
               <li
                 key={folder.id}
                 {...dropOn(folder.id)}
-                className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary-ink/50" : ""}`}
+                className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary-ink" : ""}`}
               >
                 {dropLine(folder.id)}
                 <LayerFolder
@@ -325,14 +325,6 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
           })}
           {grouped.get(TOP_LEVEL)?.map(renderItem)}
         </ul>
-        {!items.length && !folders.length && (
-          <div className="flex flex-1 animate-fade-in flex-col items-center justify-center gap-2 px-4 text-center">
-            <span className="empty-icon">
-              <Icon name="layers" size={22} />
-            </span>
-            <p className="text-sm font-medium text-muted">No elements yet</p>
-          </div>
-        )}
       </div>
       {menu && (
         <ContextMenu

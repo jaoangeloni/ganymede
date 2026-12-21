@@ -34,7 +34,7 @@ export function Notice({ onTimeout, children }: { onTimeout?: () => void; childr
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
       }}
-      className="pointer-events-auto flex h-11 animate-rise-in items-center gap-1.5 rounded-lg border border-line bg-surface pr-1.5 pl-3.5 shadow-float"
+      className="floating-panel pointer-events-auto flex h-11 animate-rise-in items-center gap-1.5 rounded-lg pr-1.5 pl-3.5"
     >
       {children}
     </div>

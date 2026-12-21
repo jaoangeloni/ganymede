@@ -19,10 +19,10 @@ export function EmptyBoard({ onSearch, onImport }: { onSearch(): void; onImport(
         <p className="mt-2 text-sm text-balance text-muted">Drop, paste or find images</p>
         <div className="pointer-events-auto mt-6 inline-flex flex-wrap justify-center gap-2">
           <button type="button" onClick={onSearch} className="action-button">
-            <Icon name="search" /> Find images
+            <Icon name="catalog" size={24} /> Find images
           </button>
           <button type="button" onClick={onImport} data-variant="outline" className="action-button">
-            <Icon name="image" /> Import files
+            <Icon name="image" size={19} /> Import files
           </button>
         </div>
       </div>

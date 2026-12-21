@@ -56,17 +56,13 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
           aria-label={`Search results page ${index + 1}`}
           className="columns-2 gap-2.5 px-3 pt-1 pb-2 last:pb-6"
         >
-          {refs.map((ref, index) => {
+          {refs.map((ref) => {
             const added = placed.has(ref.id);
             const sized = hasImageSize(ref);
             const name = ref.title || ref.alt || "Reference";
 
             return (
-              <li
-                key={ref.id}
-                className="search-result relative break-inside-avoid pb-2.5"
-                style={{ "--result-delay": `${Math.min(index, 5) * 22}ms` }}
-              >
+              <li key={ref.id} className="search-result relative break-inside-avoid pb-2.5">
                 <button
                   type="button"
                   draggable={!added && sized}
@@ -83,10 +79,12 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
                     const box = event.currentTarget.getBoundingClientRect();
                     onPlace(ref, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
                   }}
-                  className={`relative block w-full touch-manipulation overflow-hidden rounded-sm bg-skeleton inset-ring-1 inset-ring-line transition-[opacity,scale] duration-200 ease-swift ${added || !sized ? "cursor-default" : "cursor-grab hover:scale-[1.02] active:scale-[0.98] active:cursor-grabbing"} ${dragging === ref.id ? "opacity-40" : ""}`}
-                  style={{ aspectRatio: sized ? `${ref.width} / ${ref.height}` : "1" }}
+                  className={`relative block w-full touch-manipulation overflow-hidden rounded-md bg-skeleton ${added || !sized ? "cursor-default" : "cursor-grab active:cursor-grabbing"} ${dragging === ref.id ? "opacity-40" : ""}`}
                 >
-                  <span className={`block size-full transition-opacity duration-200 ${added ? "opacity-60" : ""}`}>
+                  <span
+                    style={{ aspectRatio: sized ? `${ref.width} / ${ref.height}` : "1" }}
+                    className={`relative block w-full ${added ? "opacity-60" : ""}`}
+                  >
                     <Picture
                       reference={ref}
                       loading="lazy"
@@ -97,7 +95,7 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
                   {added && (
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 animate-appear rounded-[inherit] border-3 border-dotted border-secondary"
+                      className="pointer-events-none absolute inset-0 animate-appear rounded-[inherit] border-3 border-dotted border-primary-ink"
                     />
                   )}
                 </button>

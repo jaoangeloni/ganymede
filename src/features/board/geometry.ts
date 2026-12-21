@@ -91,7 +91,7 @@ export function boardItems(
       ...note,
       kind: "note",
       h: note.w,
-      angle: restingTilt(note.angle),
+      angle: 0,
       source: note,
     })),
     ...shapes.map((shape): Item => ({ ...shape, kind: "shape", angle: 0, source: shape })),
