@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ganymede diagrams</title>
+    <link rel="stylesheet" href="/src/styles/index.css" />
+    <style>
+      html,
+      body {
+        height: auto;
+        overflow: visible;
+        background: none;
+      }
+      figure {
+        position: relative;
+        width: 1200px;
+        height: calc(var(--tall) * 1px);
+        margin: 0 0 48px;
+        overflow: hidden;
+        border-radius: 18px;
+        background: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.7px) 0 0 / 24px 24px var(--bg);
+        font-size: 18px;
+        line-height: 24px;
+      }
+      .at {
+        position: absolute;
+        left: calc(var(--x) * 1px);
+        top: calc(var(--y) * 1px);
+        width: calc(var(--w) * 1px);
+        height: calc(var(--h) * 1px);
+      }
+      h1 {
+        position: absolute;
+        left: 48px;
+        top: 36px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0;
+        font: 600 46px/48px var(--font-display);
+        letter-spacing: -0.02em;
+      }
+      h1 img {
+        width: 44px;
+        height: 44px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      b {
+        display: block;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 28px;
+        color: var(--fg);
+      }
+      code {
+        display: block;
+        white-space: nowrap;
+        font:
+          500 15px/24px "DejaVu Sans Mono",
+          ui-monospace,
+          monospace;
+        color: var(--primary-ink);
+      }
+      .mid {
+        text-align: center;
+      }
+      .label > * {
+        width: max-content;
+        background: var(--bg);
+        box-shadow: 0 0 0 4px var(--bg);
+      }
+      .label.mid > * {
+        margin-inline: auto;
+      }
+      .links {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: var(--secondary);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .links path:last-child {
+        fill: currentColor;
+      }
+      .print {
+        padding: 11px;
+        border-radius: 10px;
+      }
+      .print .print-image {
+        width: 100%;
+        height: 100%;
+      }
+      .print-image img,
+      .thumbs img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .note {
+        --fold: 20px;
+        border-radius: 10px;
+      }
+      .note-sheet {
+        position: absolute;
+        inset: 0;
+        padding: 16px 18px;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .panel {
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow:
+          0 0 0 1px var(--line),
+          inset 0 1px var(--rim),
+          var(--float-hover);
+      }
+      .panel > .window-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 48px;
+        padding: 0 16px;
+        font-weight: 600;
+      }
+      .thumbs {
+        columns: 2;
+        column-gap: 8px;
+        padding: 10px;
+      }
+      .thumbs img {
+        height: calc(var(--h) * 1px);
+        margin-bottom: 8px;
+        border-radius: 5px;
+      }
+      .thumbs img:last-child {
+        margin: 0;
+      }
+      .frame {
+        border-radius: 14px;
+        background: color-mix(in oklab, var(--c) var(--shape-tint), var(--bg));
+        box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c) var(--shape-edge), transparent);
+      }
+      .frame + .at p {
+        color: var(--fg);
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px;
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow:
+          0 0 0 1px var(--line),
+          inset 0 1px var(--rim),
+          var(--float-hover);
+      }
+      .button {
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+        box-shadow:
+          inset 0 1px rgb(255 255 255 / 0.4),
+          inset 0 -2px rgb(0 40 90 / 0.18);
+      }
+      .button .icon {
+        color: inherit;
+      }
+      .field p {
+        margin-top: -3px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 45px;
+        padding: 0 16px;
+      }
+      .row.in {
+        padding-left: 44px;
+      }
+      .picked {
+        outline: 2.5px solid var(--primary-ink);
+        outline-offset: 2.5px;
+      }
+      .cover .file-print {
+        inset: 0;
+        margin: auto;
+      }
+      [data-icon] {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <figure
+      id="overview"
+      style="--tall: 672"
+      data-links="cover.right>board.left results.left>board.right app.bottom>disk.top web.top>find.bottom"
+    >
+      <h1><img src="/src/assets/mark.svg" alt="" />The whole picture</h1>
+      <div class="at panel" style="--x: 48; --y: 120; --w: 1104; --h: 384; background: var(--backdrop)">
+        <div style="height: 36px; padding: 9px 14px; background: var(--surface); box-shadow: inset 0 -1px var(--line)">
+          <img src="/src/assets/mark.svg" alt="" width="18" height="18" />
+        </div>
+      </div>
+      <div class="at cover" id="cover" style="--x: 96; --y: 204; --w: 192; --h: 180">
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/bubble" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/eco" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/field" /></span
+        ></span>
+      </div>
+      <div class="at" id="app" style="--x: 432; --y: 480; --w: 312; --h: 24"></div>
+      <div class="at" id="find" style="--x: 876; --y: 480; --w: 240; --h: 24"></div>
+      <div class="at mid" style="--x: 72; --y: 420; --w: 240; --h: 52">
+        <b>Projects</b>
+        <p>A shelf for every idea</p>
+      </div>
+
+      <div
+        class="at panel"
+        id="board"
+        style="
+          --x: 384;
+          --y: 180;
+          --w: 408;
+          --h: 228;
+          background: radial-gradient(circle, var(--grid-dot) 0.9px, transparent 1.5px) 0 0 / 12px 12px var(--bg);
+        "
+      ></div>
+      <div class="at frame" style="--x: 404; --y: 200; --w: 212; --h: 188; --c: var(--shape-green)"></div>
+      <div class="at pin-paper print" id="o1" style="--x: 420; --y: 216; --w: 180; --h: 121">
+        <div class="print-image"><img data-src="prints/field" /></div>
+      </div>
+      <div class="at" style="--x: 420; --y: 348; --w: 180; --h: 28; display: flex; gap: 8px">
+        <span class="print-image" style="flex: 1"><img data-src="reel/4" /></span
+        ><span class="print-image" style="flex: 1"><img data-src="reel/10" /></span
+        ><span class="print-image" style="flex: 1"><img data-src="reel/2" /></span>
+      </div>
+      <div class="at note-paper note" id="o2" style="--x: 660; --y: 220; --w: 112; --h: 112">
+        <div class="note-sheet" style="padding: 12px 14px; font-size: 16px; line-height: 22px">
+          Blue sky, green hills
+        </div>
+      </div>
+      <div class="at mid" style="--x: 384; --y: 420; --w: 408; --h: 52">
+        <b>Board</b>
+        <p>Arrange images, notes and arrows</p>
+      </div>
+
+      <div class="at panel" id="results" style="--x: 888; --y: 180; --w: 216; --h: 228">
+        <div class="window-title" style="height: 40px"><i data-icon="catalog" data-size="22"></i>Results</div>
+        <div class="thumbs">
+          <img data-src="reel/10" style="--h: 58" /><img data-src="reel/41" style="--h: 102" /><img
+            data-src="reel/11"
+            style="--h: 92"
+          /><img data-src="reel/6" style="--h: 68" />
+        </div>
+      </div>
+      <div class="at mid" style="--x: 876; --y: 420; --w: 240; --h: 52">
+        <b>Search</b>
+        <p>Find images as you go</p>
+      </div>
+
+      <div class="at field" id="disk" style="--x: 384; --y: 564; --w: 408; --h: 72">
+        <i data-icon="folder" data-size="36"></i>
+        <div>
+          <b>Your computer</b>
+          <p>Saves every change</p>
+        </div>
+      </div>
+      <div class="at field" id="web" style="--x: 888; --y: 564; --w: 216; --h: 72">
+        <i data-icon="search" data-size="34"></i>
+        <div>
+          <b>The web</b>
+          <p>Finds images</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="journey" style="--tall: 552" data-links="j1.right>j2.left j2.right>j3.left j3.right>j4.left">
+      <h1><img src="/src/assets/mark.svg" alt="" />From idea to board</h1>
+      <div class="at panel" id="j1" style="--x: 48; --y: 168; --w: 228; --h: 192; border-radius: 18px"></div>
+      <b class="at" style="--x: 68; --y: 184; --w: 188; --h: 28">New project</b>
+      <div
+        class="at"
+        style="
+          --x: 68;
+          --y: 228;
+          --w: 188;
+          --h: 44;
+          padding: 10px 12px;
+          border-radius: 8px;
+          box-shadow: inset 0 0 0 1.5px var(--control-line);
+        "
+      >
+        Bright futures
+      </div>
+      <div class="at button" style="--x: 156; --y: 296; --w: 100; --h: 44">Create</div>
+
+      <div class="at panel" id="j2" style="--x: 340; --y: 144; --w: 228; --h: 240">
+        <div class="window-title"><i data-icon="catalog" data-size="24"></i>Results</div>
+        <div class="thumbs">
+          <img data-src="reel/42" style="--h: 60" /><img data-src="reel/47" style="--h: 104" /><img
+            data-src="reel/44"
+            style="--h: 92"
+          /><img data-src="reel/5" style="--h: 72" />
+        </div>
+      </div>
+
+      <div class="at frame" id="j3" style="--x: 632; --y: 144; --w: 228; --h: 240; --c: var(--shape-blue)"></div>
+      <div class="at pin-paper print" id="j3a" style="--x: 648; --y: 160; --w: 196; --h: 120">
+        <div class="print-image"><img data-src="prints/eco" /></div>
+      </div>
+      <div class="at pin-paper print" style="--x: 648; --y: 292; --w: 92; --h: 76; padding: 8px">
+        <div class="print-image"><img data-src="reel/41" /></div>
+      </div>
+      <div class="at note-paper note" style="--x: 752; --y: 292; --w: 92; --h: 76; --fold: 14px">
+        <div class="note-sheet" style="padding: 11px 13px; font-size: 16px; line-height: 22px">Love this</div>
+      </div>
+
+      <div class="at cover" id="j4" style="--x: 924; --y: 174; --w: 228; --h: 180">
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="reel/41" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/tower" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/eco" /></span
+        ></span>
+      </div>
+      <div class="at mid label" style="--x: 924; --y: 356; --w: 228; --h: 28"><b>Bright futures</b></div>
+
+      <div class="at label" style="--x: 48; --y: 432; --w: 244; --h: 80">
+        <b>1. Start a project</b>
+        <p>Just give it a name</p>
+      </div>
+      <div class="at label" style="--x: 340; --y: 432; --w: 244; --h: 80">
+        <b>2. Gather images</b>
+        <p>Search, drop or paste</p>
+      </div>
+      <div class="at label" style="--x: 632; --y: 432; --w: 244; --h: 80">
+        <b>3. Arrange them</b>
+        <p>Add notes and arrows</p>
+      </div>
+      <div class="at label" style="--x: 924; --y: 432; --w: 244; --h: 80">
+        <b>4. Come back anytime</b>
+        <p>It is already saved</p>
+      </div>
+    </figure>
+
+    <figure id="elements" style="--tall: 648" data-links="b2.left>b1.right">
+      <h1><img src="/src/assets/mark.svg" alt="" />What goes on a board</h1>
+      <div class="at panel" style="--x: 48; --y: 120; --w: 264; --h: 384">
+        <div class="window-title">Bright futures</div>
+        <div style="padding: 10px 0">
+          <div class="row"><i data-icon="folder" data-size="24"></i>City</div>
+          <div class="row in"><i data-icon="image" data-size="24"></i>Glass tower</div>
+          <div class="row in"><i data-icon="image" data-size="24"></i>Green hills</div>
+          <div class="row in"><i data-icon="image" data-size="24"></i>Garden city</div>
+          <div class="row"><i data-icon="rectangle" data-size="24"></i>Frame</div>
+          <div class="row"><i data-icon="note" data-size="24"></i>Palette</div>
+          <div class="row"><i data-icon="image" data-size="24"></i>Bubbles</div>
+        </div>
+      </div>
+      <div class="at label" style="--x: 48; --y: 528; --w: 264; --h: 80">
+        <b>Elements</b>
+        <p>Find it, name it, group it</p>
+      </div>
+
+      <div class="at frame" style="--x: 384; --y: 120; --w: 432; --h: 384; --c: var(--shape-green)"></div>
+      <div class="at pin-paper print" style="--x: 408; --y: 144; --w: 144; --h: 136">
+        <div class="print-image"><img data-src="prints/tower" /></div>
+      </div>
+      <div class="at pin-paper print" id="b1" style="--x: 576; --y: 144; --w: 216; --h: 136">
+        <div class="print-image"><img data-src="prints/field" /></div>
+      </div>
+      <div class="at pin-paper print" style="--x: 408; --y: 304; --w: 384; --h: 176">
+        <div class="print-image"><img data-src="prints/eco" /></div>
+      </div>
+      <div class="at label" style="--x: 384; --y: 528; --w: 432; --h: 80">
+        <b>Rectangle</b>
+        <p>Frame what belongs together</p>
+      </div>
+
+      <div class="at mid label" style="--x: 816; --y: 228; --w: 144; --h: 52">
+        <b>Arrow</b>
+        <p>Link ideas</p>
+      </div>
+
+      <div class="at note-paper note" id="b2" style="--x: 960; --y: 144; --w: 192; --h: 136">
+        <div class="note-sheet">Blue sky, green grass, glass everywhere</div>
+      </div>
+      <div class="at label" style="--x: 960; --y: 292; --w: 192; --h: 52">
+        <b>Note</b>
+        <p>Write a thought</p>
+      </div>
+      <div class="at pin-paper print" style="--x: 960; --y: 376; --w: 192; --h: 128">
+        <div class="print-image"><img data-src="prints/bubble" /></div>
+      </div>
+      <div class="at label" style="--x: 960; --y: 528; --w: 192; --h: 80">
+        <b>Image</b>
+        <p>Pin what inspires</p>
+      </div>
+    </figure>
+
+    <figure
+      id="images"
+      style="--tall: 648"
+      data-links="i1.right>s1.left i2.right>s2.left s1.right>r1.left s2.right>r2.left results2.right>wall.left i3.right>wall.bottom"
+    >
+      <h1><img src="/src/assets/mark.svg" alt="" />Three ways to add an image</h1>
+      <div class="at label" style="--x: 48; --y: 120; --w: 336; --h: 28"><b>Describe it</b></div>
+      <div class="at field" id="i1" style="--x: 48; --y: 160; --w: 336; --h: 64">
+        <i data-icon="catalog" data-size="30"></i><span style="flex: 1">green hills, blue sky</span>
+        <span class="button" style="width: 40px; height: 40px; margin-right: -2px"
+          ><i data-icon="enter" data-size="17"></i
+        ></span>
+      </div>
+      <div class="at field" id="s1" style="--x: 448; --y: 160; --w: 208; --h: 64">
+        <i data-icon="search" data-size="28"></i><b>Bing Images</b>
+      </div>
+
+      <div class="at label" style="--x: 48; --y: 276; --w: 336; --h: 28"><b>Find more like it</b></div>
+      <div class="at pin-paper print picked" style="--x: 52; --y: 320; --w: 176; --h: 118">
+        <div class="print-image"><img data-src="prints/field" /></div>
+      </div>
+      <div class="at field" id="i2" style="--x: 248; --y: 353; --w: 136; --h: 52; padding: 0; justify-content: center">
+        Find similar
+      </div>
+      <div class="at field" id="s2" style="--x: 448; --y: 347; --w: 208; --h: 64">
+        <i data-icon="search" data-size="28"></i><b>Same Energy</b>
+      </div>
+
+      <div class="at label" style="--x: 48; --y: 492; --w: 336; --h: 28"><b>Bring your own</b></div>
+      <div class="at field" id="i3" style="--x: 48; --y: 532; --w: 336; --h: 64">
+        <i data-icon="image" data-size="30"></i>Drop, paste or import
+      </div>
+
+      <div class="at panel" id="results2" style="--x: 720; --y: 132; --w: 168; --h: 306">
+        <div class="window-title"><i data-icon="catalog" data-size="24"></i>Results</div>
+        <div class="thumbs">
+          <img data-src="reel/4" style="--h: 56" /><img data-src="reel/36" style="--h: 98" /><img
+            data-src="reel/2"
+            style="--h: 68"
+          /><img data-src="prints/eco" style="--h: 56" /><img data-src="reel/10" style="--h: 80" /><img
+            data-src="reel/69"
+            style="--h: 86"
+          />
+        </div>
+      </div>
+      <div class="at" id="r1" style="--x: 720; --y: 180; --w: 24; --h: 24"></div>
+      <div class="at" id="r2" style="--x: 720; --y: 367; --w: 24; --h: 24"></div>
+
+      <div
+        class="at panel"
+        id="wall"
+        style="
+          --x: 960;
+          --y: 132;
+          --w: 192;
+          --h: 306;
+          background: radial-gradient(circle, var(--grid-dot) 0.9px, transparent 1.5px) 0 0 / 12px 12px var(--bg);
+        "
+      ></div>
+      <div class="at pin-paper print" style="--x: 976; --y: 234; --w: 160; --h: 102">
+        <div class="print-image"><img data-src="prints/eco" /></div>
+      </div>
+      <div class="at mid label" style="--x: 960; --y: 360; --w: 192; --h: 28"><b>Your board</b></div>
+    </figure>
+
+    <figure id="privacy" style="--tall: 504" data-links="p1.right>w1.left p2.right>w2.left">
+      <h1><img src="/src/assets/mark.svg" alt="" />Your work stays with you</h1>
+      <div class="at frame" style="--x: 48; --y: 120; --w: 552; --h: 336; --c: var(--shape-green)"></div>
+      <b class="at" style="--x: 72; --y: 140; --w: 504; --h: 28">On your computer</b>
+      <div class="at cover" style="--x: 76; --y: 218; --w: 160; --h: 144">
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="reel/41" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/tower" /></span
+        ></span>
+        <span class="file-print pin-paper"
+          ><span class="print-image size-full"><img data-src="prints/eco" /></span
+        ></span>
+      </div>
+      <div class="at pin-paper print" style="--x: 252; --y: 232; --w: 144; --h: 120">
+        <div class="print-image"><img data-src="prints/bubble" /></div>
+      </div>
+      <div class="at" style="--x: 420; --y: 232; --w: 144; --h: 120; display: grid; grid: 1fr 1fr / 1fr 1fr; gap: 8px">
+        <span class="print-image"><img data-src="reel/4" /></span
+        ><span class="print-image"><img data-src="reel/11" /></span
+        ><span class="print-image"><img data-src="reel/41" /></span
+        ><span class="print-image"><img data-src="reel/2" /></span>
+      </div>
+      <p class="at mid" style="--x: 72; --y: 388; --w: 168; --h: 24; color: var(--fg)">Projects</p>
+      <p class="at mid" style="--x: 240; --y: 388; --w: 168; --h: 24; color: var(--fg)">Imported images</p>
+      <p class="at mid" style="--x: 408; --y: 388; --w: 168; --h: 24; color: var(--fg)">Previews</p>
+
+      <div class="at frame" style="--x: 792; --y: 120; --w: 360; --h: 336; --c: var(--shape-blue)"></div>
+      <b class="at" style="--x: 816; --y: 140; --w: 312; --h: 28">On the web</b>
+      <div class="at" id="p1" style="--x: 576; --y: 216; --w: 24; --h: 72"></div>
+      <div class="at" id="p2" style="--x: 576; --y: 348; --w: 24; --h: 72"></div>
+      <div class="at field" id="w1" style="--x: 816; --y: 216; --w: 312; --h: 72">
+        <i data-icon="search" data-size="34"></i><b>Bing Images</b>
+      </div>
+      <div class="at field" id="w2" style="--x: 816; --y: 348; --w: 312; --h: 72">
+        <i data-icon="search" data-size="34"></i><b>Same Energy</b>
+      </div>
+      <div class="at mid label" style="--x: 600; --y: 212; --w: 192; --h: 24"><p>The words you type</p></div>
+      <div class="at mid label" style="--x: 600; --y: 344; --w: 192; --h: 24"><p>One small preview</p></div>
+    </figure>
+
+    <figure
+      id="code"
+      style="--tall: 624"
+      data-links="c1.right>a1.left a1.right>c3.left c4.left>a2.right a2.left>c2.right"
+    >
+      <h1><img src="/src/assets/mark.svg" alt="" />Inside the code</h1>
+      <div class="at frame" style="--x: 48; --y: 120; --w: 360; --h: 456; --c: var(--shape-blue)"></div>
+      <div class="at" style="--x: 72; --y: 138; --w: 312; --h: 52">
+        <b>Interface</b>
+        <p>React in src/features</p>
+      </div>
+      <div class="at field" style="--x: 72; --y: 212; --w: 312; --h: 76">
+        <i data-icon="folder" data-size="32"></i>
+        <div>
+          <code>projects/</code>
+          <p>The shelf</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 72; --y: 300; --w: 312; --h: 76">
+        <i data-icon="cursor" data-size="32"></i>
+        <div>
+          <code>board/</code>
+          <p>Canvas and gestures</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 72; --y: 388; --w: 312; --h: 76">
+        <i data-icon="catalog" data-size="32"></i>
+        <div>
+          <code>search/</code>
+          <p>Results and similar</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 72; --y: 476; --w: 312; --h: 76">
+        <i data-icon="sidebar" data-size="32"></i>
+        <div>
+          <code>shell/</code>
+          <p>Window and sidebar</p>
+        </div>
+      </div>
+
+      <div
+        class="at field"
+        style="--x: 504; --y: 288; --w: 192; --h: 120; flex-direction: column; justify-content: center; gap: 6px"
+      >
+        <i data-icon="connect" data-size="36"></i><code>src/lib/api.ts</code>
+      </div>
+      <div class="at mid label" style="--x: 504; --y: 424; --w: 192; --h: 28"><p>The only bridge</p></div>
+      <div class="at" id="c1" style="--x: 384; --y: 316; --w: 24; --h: 24"></div>
+      <div class="at" id="c2" style="--x: 384; --y: 356; --w: 24; --h: 24"></div>
+      <div class="at" id="a1" style="--x: 504; --y: 316; --w: 192; --h: 24"></div>
+      <div class="at" id="a2" style="--x: 504; --y: 356; --w: 192; --h: 24"></div>
+      <div class="at" id="c3" style="--x: 792; --y: 316; --w: 24; --h: 24"></div>
+      <div class="at" id="c4" style="--x: 792; --y: 356; --w: 24; --h: 24"></div>
+
+      <div class="at frame" style="--x: 792; --y: 120; --w: 360; --h: 456; --c: var(--shape-green)"></div>
+      <div class="at" style="--x: 816; --y: 138; --w: 312; --h: 52">
+        <b>Core</b>
+        <p>Rust in src-tauri/src</p>
+      </div>
+      <div class="at field" style="--x: 816; --y: 212; --w: 312; --h: 76">
+        <i data-icon="eye" data-size="32"></i>
+        <div>
+          <code>commands/</code>
+          <p>Checks every request</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 816; --y: 300; --w: 312; --h: 76">
+        <i data-icon="folder" data-size="32"></i>
+        <div>
+          <code>store.rs</code>
+          <p>Saves to your disk</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 816; --y: 388; --w: 312; --h: 76">
+        <i data-icon="search" data-size="32"></i>
+        <div>
+          <code>bing.rs, visual_search.rs</code>
+          <p>Search the web</p>
+        </div>
+      </div>
+      <div class="at field" style="--x: 816; --y: 476; --w: 312; --h: 76">
+        <i data-icon="image" data-size="32"></i>
+        <div>
+          <code>download.rs</code>
+          <p>Fetches image links</p>
+        </div>
+      </div>
+    </figure>
+
+    <script type="module">
+      import { createElement } from "react";
+      import { createRoot } from "react-dom/client";
+      import { flushSync } from "react-dom";
+      import { Icon } from "/src/components/Icon.tsx";
+      import { IconGradients } from "/src/components/GlassIcons.tsx";
+      import { connectionPaths } from "/src/features/board/connections.ts";
+
+      const render = (node, element) => flushSync(() => createRoot(node).render(element));
+      const media = "https://jaoangeloni.github.io/ganymede/media/";
+
+      document.documentElement.dataset.theme = location.hash.slice(1) || "light";
+      render(document.body.appendChild(document.createElement("div")), createElement(IconGradients));
+      for (const node of document.querySelectorAll("[data-icon]"))
+        render(node, createElement(Icon, { name: node.dataset.icon, size: Number(node.dataset.size) }));
+      for (const image of document.querySelectorAll("[data-src]")) image.src = `${media}${image.dataset.src}.webp`;
+
+      const item = (id) => {
+        const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = document.getElementById(id);
+        return { id, x, y, w, h, angle: 0 };
+      };
+      for (const figure of document.querySelectorAll("[data-links]")) {
+        const groups = figure.dataset.links.split(" ").map((link) => {
+          const [from, fromSide, to, toSide] = link.split(/[.>]/);
+          const { shaft, arrow } = connectionPaths(item(from), item(to), 13, fromSide, toSide);
+          return `<g><path d="${shaft}"/><path d="${arrow}"/></g>`;
+        });
+        figure.insertAdjacentHTML("beforeend", `<svg class="links">${groups.join("")}</svg>`);
+      }
+      await Promise.all([...document.images].map((image) => image.decode()));
+      document.body.dataset.ready = "";
+    </script>
+  </body>
+</html>

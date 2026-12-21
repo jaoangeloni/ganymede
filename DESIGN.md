@@ -2,28 +2,35 @@
 name: Ganymede
 description: A desktop project archive and canvas for ideas.
 colors:
-  bg: "#ebe7e4"
-  surface: "#faf7f3"
-  backdrop: "#f3efea"
-  fg: "#26232e"
-  muted: "#645c68"
-  line: "#d8cfd1"
-  control-line: "#82768c"
-  primary: "#4a3bdb"
-  primary-hover: "#3f32be"
+  brand-blue: "#0073d5"
+  brand-sky: "#73cdff"
+  brand-mint: "#4ae4a1"
+  bg: "#f1f3f5"
+  surface: "#ffffff"
+  backdrop: "#f8f9fa"
+  fg: "#252c33"
+  muted: "#53606c"
+  line: "#d6dce2"
+  control-line: "#798693"
+  primary: "#0073d5"
+  primary-hover: "#0068c1"
   on-primary: "#ffffff"
-  primary-ink: "#4a3bdb"
-  secondary: "#f1d06a"
-  on-secondary: "#2b1c00"
-  danger: "#9c342e"
-  on-danger: "#fffaf4"
-  skeleton: "#eae3e4"
-  print: "#faf7f3"
-  print-mat: "#faf7f3"
-  paper-line: "#ddd5d4"
-  note: "#f1d06a"
-  note-paper: "#f7e5af"
-  note-ink: "#2b1c00"
+  primary-ink: "#0066b9"
+  secondary: "#057d78"
+  shape-blue: "#41b6ff"
+  shape-yellow: "#ffb928"
+  shape-green: "#52d889"
+  shape-red: "#ff797d"
+  shape-gray: "#acbaca"
+  danger: "#c12c3a"
+  on-danger: "#ffffff"
+  skeleton: "#e7ebef"
+  print: "#ffffff"
+  print-edge: "#9db5ce"
+  print-shade: "#cde4fa"
+  note: "#ffeb8d"
+  note-paper: "#fff4c1"
+  note-ink: "#443309"
 typography:
   display:
     fontFamily: '"Barlow Semi Condensed", "Arial Narrow", sans-serif'
@@ -71,7 +78,7 @@ components:
     rounded: "{rounded.md}"
     size: "32px"
   field:
-    backgroundColor: "{colors.skeleton}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
     rounded: "{rounded.md}"
     height: "36px"
@@ -81,7 +88,7 @@ components:
     rounded: "{rounded.md}"
     height: "32px"
     padding: "0 8px"
-  project-folder:
+  project-cover:
     textColor: "{colors.fg}"
     rounded: "{rounded.xl}"
 ---
@@ -92,19 +99,31 @@ components:
 
 **The photographic print archive**
 
-Ganymede's name and original mark of two overlapping circles guide the visual direction. The project index feels like an archive of photographic prints. Matte folders give saved references a place on the index, and the workspace gives the same prints, notes, and drawings room on the canvas.
+Ganymede's mark keeps its two overlapping circles. The blue planet and mint moon catch light from the upper left. A stack of prints identifies each project. A neutral canvas gives the same prints, notes, and drawings room to stand out.
 
 **Key characteristics**
 
-- The contents of a project identify its folder.
-- Mineral paper and ink frame indigo controls, yellow folders, and yellow notes.
-- Previews lift out of each folder in sequence.
+- Project covers show saved images.
+- Blue identifies actions and selection. Turquoise marks connections and file drop targets.
+- Prints fan out on hover and keyboard focus.
 
 ## Colors
 
-Derive indigo controls from the mark's indigo and lilac. Fill yellow icons and folders with the mark's yellow. Derive note paper and the details of smaller yellow icons from that same color. Pair filled destructive controls with `on-danger`.
+The [landscape on the Ganymede site](https://jaoangeloni.github.io/ganymede/media/prints/field.webp) pairs a blue sky with green hills. The mark and photo icon share the same sky and mint gradients inspired by that [Frutiger Aero](https://cari.institute/aesthetics/frutiger-aero) palette.
 
-Maintain at least 4.5:1 for regular text and 3:1 for the lines and focus indicators needed to identify controls. Use `control-line` to define search fields and outlined actions. Use `line` for the quiet separators at the window chrome and canvas boundaries. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+Use the primary blue consistently for actions, focus and selection, following the [Windows color guidelines](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/color). Pair white labels with azure buttons in light mode and navy labels with sky blue buttons in dark mode. Reserve yellow paper for notes and pair destructive controls with `on-danger`. Keep outlines and handles visible so [selection has a cue beyond hue](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
+
+| Contrast pair                  |   Light |    Dark |
+| ------------------------------ | ------: | ------: |
+| Body text on solid surfaces    | 14.12:1 | 15.36:1 |
+| Muted text on canvas           |  5.80:1 | 10.05:1 |
+| Primary label on base blue     |  4.76:1 |  8.66:1 |
+| Primary label on shaded blue   |  5.83:1 |  6.36:1 |
+| Note text on deepest yellow    |  8.09:1 |  8.09:1 |
+| Focus outline on canvas        |  5.24:1 | 11.87:1 |
+| Field border on solid surfaces |  3.72:1 |  3.20:1 |
+
+Maintain at least 4.5:1 for regular text and 3:1 for the lines and focus indicators needed to identify controls. Use `control-line` to define fields and outlined actions, `panel-line` for floating workspace boundaries, and `line` for quiet separators. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
 The frontmatter records the light defaults. Use the CSS custom properties for the active theme. [Theme tokens](src/styles/index.css)
 
@@ -114,28 +133,34 @@ Use locally bundled Barlow Semi Condensed Semibold for display titles and the Ga
 
 ## Layout
 
-A masonry reel of small shuffled prints from every project drifts left above the index title, cropped at its edges. It is hidden until a project has images. The title and controls sit directly on a plain backdrop, above a wrapping folder grid. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
+A floating gallery of saved images sits above the index heading. Small framed prints drift in staggered rows with varied depth. Drag to pan, scroll or use the zoom buttons to resize the scene, and select a print to open its project. The gallery fills the visible area at different zoom levels and pauses when reduced motion is requested. It appears once a project has images. The index is capped at 80rem, with 184px minimum grid tracks and 136px minimum tracks at 600px and below.
 
 The workspace keeps a collapsible Elements sidebar and a compact canvas toolbar. Reference search opens results on the right of the workspace. The Projects button in the sidebar returns to the index. The index and workspace sit side by side: opening a project slides the workspace in from the right, and returning slides the index back in from the left.
 
 ## Elevation & Depth
 
-Previews sit behind the solid folder icon. Stagger the prints by 45ms on hover and keyboard focus, while the folder darkens on a lighter surface. Reduced motion shortens the lift and applies it immediately.
+The front print lifts and the others fan out on hover or keyboard focus. Reduced motion keeps the prints still.
 
-Canvas prints use resting, hovered, and lifted shadows. Solid selection and dashed connection outlines compensate for canvas zoom.
+The sidebar and catalog use opaque surfaces. Their title bars are blue in light mode and have a soft silver highlight in dark mode. The dark canvas, panels, and print frames use neutral charcoal tones. Color remains in icons, actions, selections, and board content. Floating menus and dark workspace toolbars use a 93% opaque surface over a blurred backdrop. Check contrast over black in light mode and white in dark mode. Panels stay opaque when blur is unavailable or the user requests reduced transparency.
+
+Keep highlights on the print frame so the image retains its original colors. Notes use a single yellow sheet with a folded corner. Give prints and notes the same resting, hovered and lifted shadows. Filled rectangles use a brighter inner border and a stronger tint in dark mode. The five swatches use dedicated shape colors. Outline rectangles keep a clear center.
+
+Primary actions and the search submit button share a narrow top highlight and a shaded lower edge. Pressing them moves the shadow inward. Keep quiet actions and window controls flat.
 
 ## Shapes
 
-The original overlapping circles appear in the title bar and beside the Projects heading. A rounded tab and pocket give folders their silhouette. Use 4px for small inner corners, 8px for compact controls, 10px for canvas items, 14px for larger surfaces, and 18px for dialogs. Print mats have a 3px edge and notes retain a folded corner. [Tailwind radius tokens](https://tailwindcss.com/docs/border-radius)
+The original overlapping circles appear in the title bar and beside the Projects heading. Use 4px for small inner corners, 8px for compact controls, 10px for canvas items, 14px for larger surfaces, and 18px for dialogs. Canvas prints and project covers share a beveled frame. Catalog thumbnails fill their tiles. Image previews open and close instantly. Notes retain a folded corner. [Tailwind radius tokens](https://tailwindcss.com/docs/border-radius)
 
 ## Components
 
-- **Project folder.** Use the solid yellow Font Awesome Folder icon. Layer up to three distinct project images behind it. Keep the name and item count below the cover. Underline the name on keyboard focus.
-- **Buttons and fields.** Text buttons share one 36px shape (`action-button`) in filled, danger, quiet and outline variants; icon buttons are 32px. Text actions inside notices and panels use the small `noticeAction` style. Fields sit on the surface with a control-line ring; inline renames use an underline field. Focus uses a 2px outline in the active theme.
+- **Project cover.** Stack up to three distinct prints. Use a stack of empty prints with an image icon when the project has no images. Keep the name and item count below the cover. Underline the name on keyboard focus.
+- **Icons.** Use a colored outline, a narrow inner highlight and a gradient from the upper left. Use 18px colored icons for layers and 22px icons for the main canvas tools. Keep navigation arrows, zoom and window controls simple and single-color.
+- **Search.** A gold magnifier over stacked prints identifies image search and similar images. A blue magnifier filters local projects.
+- **Buttons and fields.** Text buttons share one 36px shape (`action-button`) in filled, danger, quiet and outline variants. Icon buttons are 32px and main canvas tools are 34px. Text actions inside notices and panels use the small `noticeAction` style. Fields sit on the surface with a control-line ring. Inline renames use an underline field. Focus uses a 2px outline in the active theme.
 - **Floating surfaces.** Panels, menus, dialogs, notices, tooltips and canvas tool bars all use a 1px line edge with the float shadow. Panels and notices keep an 8px inset from the window and sidebar edges.
 - **Workspace navigation.** Use a back chevron and the project name in the expanded sidebar. Keep the chevron and accessible name when the sidebar collapses.
 
 ## Do's and Don'ts
 
 - Give icon-only controls tooltips and accessible names.
-- Fill folder previews with saved project content.
+- Fill project previews with saved project content.

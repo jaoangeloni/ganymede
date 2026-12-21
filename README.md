@@ -17,8 +17,8 @@ and your projects stay on your computer.
 
 ## What you can do
 
-**Keep a shelf of projects.** Each project is a folder, and its cover is made of the images inside. Hover one and its
-prints lift out. A reel of everything you've saved drifts across the top, so the shelf always looks like your work.
+**Keep a shelf of projects.** Each project shows a stack of its saved images. Hover a stack to fan out the prints.
+Drag or zoom the floating gallery above the project shelf to rediscover saved images. Select a print to open its project.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/projects-dark.png" />
@@ -35,7 +35,7 @@ loading as you scroll, so one good reference becomes a whole wall.
 ![Selecting a print of green hills, finding similar images and placing one of them on the board](docs/media/similar.gif)
 
 **Compose on a board.** Pin photos, write sticky notes, frame areas with colored rectangles and draw arrows from any
-edge to another. Prints tilt and land like paper. Double-click one to see it large, step through the board with the
+edge to another. Double-click a print to see it large, step through the board with the
 arrow keys and open the page it came from.
 
 ![Writing a note, connecting it to a print, drawing a rectangle and moving a print into it, then enlarging a print](docs/media/board.gif)
@@ -45,8 +45,8 @@ select from the list or the canvas.
 
 **Bring your own images.** Drop files in, paste from the clipboard or import from your computer.
 
-**Light or dark.** Switch themes from the title bar. Both are built from the same mineral paper, indigo ink and
-yellow notes.
+**Light or dark.** Switch themes from the title bar. Blue controls and yellow notes stand out against a neutral
+gray canvas in both themes.
 
 **Private by default.** No account and no cloud. Projects and imported images are saved on your machine. A text search
 sends your words to Bing Images, and Find similar sends a small preview of the selected print to Same Energy.
@@ -89,6 +89,7 @@ and network requests. Before opening a pull request, run:
 ```bash
 bun run format
 bun run lint
+bun test
 bun run typecheck
 bun run build
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
