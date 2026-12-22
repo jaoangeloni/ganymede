@@ -87,13 +87,13 @@ and network requests. Before opening a pull request, run:
 ```bash
 bun run format
 bun run lint
-bun test
 bun run typecheck
 bun run build
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Explain the behavior you changed and how you verified it.
+Read [DESIGN.md](DESIGN.md) before changing the interface. Explain the behavior you changed and how you verified it.
 
 ## License
 
