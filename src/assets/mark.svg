@@ -1,35 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <defs>
-    <linearGradient id="azure" x1=".2" x2=".65" y2="1">
-      <stop stop-color="#93faff"/>
-      <stop offset=".32" stop-color="#32caff"/>
-      <stop offset=".8" stop-color="#1185f4"/>
-      <stop offset="1" stop-color="#345cd7"/>
+    <linearGradient id="sky" x1=".2" x2=".65" y2="1">
+      <stop stop-color="#b4f0ff" />
+      <stop offset=".38" stop-color="#4cc4ff" />
+      <stop offset="1" stop-color="#0f74e0" />
     </linearGradient>
-    <linearGradient id="edge" x2=".45" y2="1">
-      <stop stop-color="#009ddc"/>
-      <stop offset=".8" stop-color="#1350bd"/>
-      <stop offset="1" stop-color="#287cca"/>
+    <linearGradient id="sun" x1=".2" x2=".6" y2="1">
+      <stop stop-color="#fffbc2" />
+      <stop offset=".45" stop-color="#ffdb45" />
+      <stop offset="1" stop-color="#ff9f1a" />
     </linearGradient>
-    <linearGradient id="mint" x1=".2" x2=".6" y2="1">
-      <stop stop-color="#bcff84"/>
-      <stop offset=".43" stop-color="#4ae4a1"/>
-      <stop offset="1" stop-color="#009b9c"/>
+    <linearGradient id="gloss" y2="1">
+      <stop stop-color="#fff" stop-opacity=".85" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".08" />
     </linearGradient>
-    <linearGradient id="rim" x2=".25" y2="1">
-      <stop stop-color="white"/>
-      <stop offset=".48" stop-color="white" stop-opacity=".26"/>
-      <stop offset="1" stop-color="#a5fcff" stop-opacity=".84"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".72" cy="1.1" r=".58">
-      <stop stop-color="#eeffff"/>
-      <stop offset=".4" stop-color="#6cffff" stop-opacity=".78"/>
-      <stop offset="1" stop-color="#59eaff" stop-opacity="0"/>
+    <radialGradient id="glow" cx=".6" cy="1.05" r=".6">
+      <stop stop-color="#d9ffff" />
+      <stop offset="1" stop-color="#8af0ff" stop-opacity="0" />
     </radialGradient>
+    <mask id="gap">
+      <path fill="#fff" d="M0 0h24v24H0z" />
+      <circle cx="17.4" cy="6.6" r="6" />
+    </mask>
   </defs>
-  <circle cx="10.2" cy="13.8" r="8" fill="url(#edge)"/>
-  <circle cx="10.2" cy="13.8" r="6.95" fill="url(#azure)"/>
-  <circle cx="10.2" cy="13.8" r="6.95" fill="url(#glow)" stroke="url(#rim)" stroke-width=".75"/>
-  <circle cx="16.6" cy="7.8" r="4.4" fill="#008584"/>
-  <circle cx="16.6" cy="7.8" r="3.52" fill="url(#mint)" stroke="url(#rim)" stroke-width=".6"/>
+  <g mask="url(#gap)">
+    <circle cx="10.4" cy="13.6" r="8.6" fill="url(#sky)" stroke="#0b5cb8" stroke-width=".6" />
+    <circle cx="10.4" cy="13.6" r="8.1" fill="url(#glow)" />
+    <ellipse cx="9.6" cy="9.4" rx="5.6" ry="3.4" fill="url(#gloss)" />
+  </g>
+  <circle cx="17.4" cy="6.6" r="4.6" fill="url(#sun)" stroke="#b0660a" stroke-width=".6" />
+  <ellipse cx="17" cy="4.6" rx="2.9" ry="1.7" fill="url(#gloss)" />
 </svg>
