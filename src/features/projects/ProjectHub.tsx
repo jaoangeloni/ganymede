@@ -7,7 +7,6 @@ import { TextField } from "../../components/TextField";
 import type { Reference, Space } from "../../types";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { ProjectCard } from "./ProjectCard";
-import { PrintGallery } from "./PrintGallery";
 
 interface Props {
   spaces: Space[];
@@ -42,7 +41,6 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
   return (
     <main ref={hub} data-page aria-labelledby="projects-title" className="min-h-0 flex-1 overflow-y-auto bg-backdrop">
       <div className="mx-auto flex min-h-full max-w-7xl flex-col px-5 py-7 sm:px-10 sm:py-10">
-        <PrintGallery spaces={spaces} refs={refs} onOpen={onOpen} />
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
           <div className="flex min-w-0 items-center gap-3">
             <img

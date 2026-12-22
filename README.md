@@ -18,7 +18,6 @@ and your projects stay on your computer.
 ## What you can do
 
 **Keep a shelf of projects.** Each project shows a stack of its saved images. Hover a stack to fan out the prints.
-Drag or zoom the floating gallery above the project shelf to rediscover saved images. Select a print to open its project.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/projects-dark.png" />

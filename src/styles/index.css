@@ -886,18 +886,6 @@ button.workspace-toolbar:active {
   }
 }
 
-.print-gallery {
-  height: clamp(15.9375rem, 29vw, 21.25rem);
-  background:
-    radial-gradient(circle, var(--grid-dot) 0.7px, transparent 1px) center / 16px 16px,
-    var(--bg);
-}
-
-.print-gallery[data-dragging],
-.print-gallery[data-dragging] .print-gallery-tile {
-  cursor: grabbing;
-}
-
 .project-card {
   border-radius: var(--radius-xl);
   transition: background-color 180ms var(--ease-swift);
