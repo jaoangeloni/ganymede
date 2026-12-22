@@ -50,7 +50,7 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
       )}
       <IconButton
         type="submit"
-        icon="enter"
+        icon="search"
         label="Find images"
         aria-controls="search-results"
         busy={busy}
