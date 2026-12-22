@@ -8,10 +8,14 @@ use std::{
 };
 
 use image::{imageops::FilterType, DynamicImage, ImageFormat};
+use percent_encoding::percent_decode_str;
 use rusqlite::{params, Connection, OptionalExtension};
 use tauri::http::{header, Request, Response, StatusCode};
 
-use crate::error::Result;
+use crate::{
+    download::read_body,
+    error::{Error, Result},
+};
 
 const THUMB_SIDE: u32 = 256;
 const PREVIEW_SIDE: u32 = 640;
@@ -46,28 +50,6 @@ fn jpeg(image: &DynamicImage, side: u32) -> Option<Vec<u8>> {
     let mut bytes = Cursor::new(Vec::new());
     small.to_rgb8().write_to(&mut bytes, ImageFormat::Jpeg).ok()?;
     Some(bytes.into_inner())
-}
-
-fn decode_path(path: &str) -> String {
-    let bytes = path.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match (
-            bytes[i],
-            bytes.get(i + 1..i + 3).and_then(|hex| u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()),
-        ) {
-            (b'%', Some(byte)) => {
-                out.push(byte);
-                i += 3;
-            }
-            (byte, _) => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 impl Store {
@@ -135,7 +117,7 @@ impl Store {
 
     pub fn save_original(&self, id: &str, bytes: &[u8]) -> Result<()> {
         if bytes.len() > 64 * 1024 * 1024 {
-            return Err(crate::error::Error::Input("image is larger than 64 MiB"));
+            return Err(Error::Input("image is larger than 64 MiB"));
         }
         let image = image::load_from_memory(bytes)?;
         fs::write(self.originals.join(file_name(id)), bytes)?;
@@ -192,7 +174,7 @@ impl Store {
             let Some(url) = self.source_of(id)?.filter(|url| url.starts_with("https://")) else {
                 return Ok(());
             };
-            tauri::async_runtime::block_on(download(client, &url)).ok().flatten()
+            tauri::async_runtime::block_on(download(client, &url)).ok()
         };
         let Some(bytes) = bytes else { return Ok(()) };
         let image = image::load_from_memory(&bytes)?;
@@ -220,7 +202,7 @@ impl Store {
     }
 
     pub fn serve(&self, request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
-        let path = decode_path(request.uri().path().trim_start_matches('/'));
+        let path = percent_decode_str(request.uri().path().trim_start_matches('/')).decode_utf8_lossy();
         let (kind, id) = path.split_once('/').unwrap_or_default();
         let bytes: Option<Vec<u8>> = match kind {
             "original" => fs::read(self.originals.join(file_name(id))).ok(),
@@ -241,14 +223,36 @@ impl Store {
     }
 }
 
-async fn download(client: &reqwest::Client, url: &str) -> Result<Option<Vec<u8>>> {
-    let mut response = client.get(url).send().await?.error_for_status()?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await? {
-        if chunk.len() > MAX_IMAGE_BYTES - bytes.len() {
-            return Ok(None);
+async fn download(client: &reqwest::Client, url: &str) -> Result<Vec<u8>> {
+    read_body(client.get(url).send().await?.error_for_status()?, MAX_IMAGE_BYTES).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_items_and_sweeps_what_nothing_refers_to() {
+        let dir = std::env::temp_dir().join(format!("ganymede-test-{}", std::process::id()));
+        let mut png = Cursor::new(Vec::new());
+        DynamicImage::new_rgb8(4, 4).write_to(&mut png, ImageFormat::Png).unwrap();
+        let row = |id: &str| -> Row { ("ref".into(), String::new(), id.into(), "{}".into()) };
+
+        let store = Store::open(dir.clone()).unwrap();
+        for id in ["local:kept", "local:gone"] {
+            store.save_original(id, png.get_ref()).unwrap();
         }
-        bytes.extend_from_slice(&chunk);
+        store.write(&[row("local:kept"), row("local:gone")], &[]).unwrap();
+        store.write(&[], &[("ref".into(), String::new(), "local:gone".into())]).unwrap();
+
+        let reopened = Store::open(dir.clone()).unwrap();
+        assert_eq!(reopened.rows().unwrap(), [row("local:kept")]);
+        assert!(reopened.cached_image("local:kept", true).is_some());
+        assert!(reopened.cached_image("local:gone", true).is_none());
+        let status = |path: &str| reopened.serve(&Request::get(path).body(Vec::new()).unwrap()).status();
+        assert_eq!(status("media://localhost/original/local%3Akept"), StatusCode::OK);
+        assert_eq!(status("media://localhost/original/local%3Agone"), StatusCode::NOT_FOUND);
+
+        fs::remove_dir_all(dir).unwrap();
     }
-    Ok(Some(bytes))
 }

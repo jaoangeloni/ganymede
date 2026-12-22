@@ -2,9 +2,13 @@ use std::time::Duration;
 
 use reqwest::redirect::Policy;
 
-use crate::error::{Error, Result};
+use crate::{
+    download::read_body,
+    error::{Error, Result},
+};
 
 const SAME_ENERGY: &str = "https://imageapi.same.energy";
+const MAX_BYTES: usize = 4 * 1024 * 1024;
 
 pub struct VisualSearch(reqwest::Client);
 
@@ -29,17 +33,11 @@ impl VisualSearch {
     }
 
     async fn read(&self, request: reqwest::RequestBuilder) -> Result<String> {
-        let mut response = request.send().await?.error_for_status()?;
+        let response = request.send().await?.error_for_status()?;
         if !response.status().is_success() {
             return Err(Error::Input("visual search did not return results"));
         }
-        let mut body = Vec::new();
-        while let Some(chunk) = response.chunk().await? {
-            if chunk.len() > 4 * 1024 * 1024 - body.len() {
-                return Err(Error::Input("visual search response is too large"));
-            }
-            body.extend_from_slice(&chunk);
-        }
-        String::from_utf8(body).map_err(|_| Error::Input("invalid visual search response"))
+        String::from_utf8(read_body(response, MAX_BYTES).await?)
+            .map_err(|_| Error::Input("invalid visual search response"))
     }
 }

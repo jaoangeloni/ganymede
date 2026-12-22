@@ -7,7 +7,7 @@ use std::{
 use reqwest::{
     dns::{Addrs, Name, Resolve, Resolving},
     redirect::Policy,
-    Client, Url,
+    Client, Response, Url,
 };
 
 use crate::error::{Error, Result};
@@ -41,23 +41,23 @@ impl ImageDownloads {
     }
 
     pub async fn get(&self, url: Url) -> Result<Vec<u8>> {
-        let mut response = self.0.get(url).send().await?.error_for_status()?;
+        let response = self.0.get(url).send().await?.error_for_status()?;
         if !response.status().is_success() {
             return Err(Error::Input("the image could not be downloaded"));
         }
-        if response.content_length().is_some_and(|size| size > MAX_BYTES as u64) {
-            return Err(Error::Input("the image is larger than 32 MiB"));
-        }
-
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await? {
-            if chunk.len() > MAX_BYTES - bytes.len() {
-                return Err(Error::Input("the image is larger than 32 MiB"));
-            }
-            bytes.extend_from_slice(&chunk);
-        }
-        Ok(bytes)
+        read_body(response, MAX_BYTES).await
     }
+}
+
+pub async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if chunk.len() > limit - bytes.len() {
+            return Err(Error::Input("the response is too large"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
 }
 
 pub fn allows_url(url: &Url) -> bool {
@@ -104,6 +104,36 @@ fn public_ip(ip: IpAddr) -> bool {
         IpAddr::V6(ip) => {
             matches!(ip.segments(), [0x2000..=0x3fff, ..])
                 && !matches!(ip.segments(), [0x2001, 0..=0x01ff | 0x0db8, ..] | [0x2002 | 0x3fff, ..])
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_plain_https_hosts_are_allowed() {
+        let allowed = |url: &str| allows_url(&Url::parse(url).unwrap());
+        assert!(allowed("https://example.com/photo.jpg"));
+        for url in [
+            "http://example.com/photo.jpg",
+            "https://example.com:8443/photo.jpg",
+            "https://user:secret@example.com/photo.jpg",
+            "https://localhost/photo.jpg",
+            "https://127.0.0.1/photo.jpg",
+        ] {
+            assert!(!allowed(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn private_addresses_are_refused() {
+        let public = |ip: &str| public_ip(ip.parse().unwrap());
+        assert!(public("93.184.216.34"));
+        assert!(public("2606:2800:220:1::1"));
+        for ip in ["10.0.0.1", "127.0.0.1", "169.254.169.254", "100.64.0.1", "::1", "::ffff:192.168.0.1", "fd00::1"] {
+            assert!(!public(ip), "{ip}");
         }
     }
 }

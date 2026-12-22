@@ -11,6 +11,7 @@ mod store;
 mod visual_search;
 
 mod commands {
+    pub mod images;
     pub mod search;
     pub mod store;
 }
@@ -18,10 +19,10 @@ mod commands {
 fn main() -> tauri::Result<()> {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(commands::store::DroppedImages::default())
+        .manage(commands::images::DroppedImages::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
-                window.state::<commands::store::DroppedImages>().grant(paths);
+                window.state::<commands::images::DroppedImages>().grant(paths);
             }
         })
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
@@ -36,15 +37,15 @@ fn main() -> tauri::Result<()> {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::images::download_image,
+            commands::images::read_dropped_image,
+            commands::images::read_image_clipboard,
             commands::search::fetch_bing,
             commands::search::search_visual,
             commands::search::upload_visual,
             commands::store::store_load,
             commands::store::store_write,
             commands::store::store_original,
-            commands::store::download_image,
-            commands::store::read_image_clipboard,
-            commands::store::read_dropped_image,
             commands::store::store_preview,
         ])
         .run(tauri::generate_context!())

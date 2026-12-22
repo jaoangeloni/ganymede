@@ -1242,6 +1242,7 @@ version = "0.2.0"
 dependencies = [
  "arboard",
  "image",
+ "percent-encoding",
  "reqwest 0.12.28",
  "rusqlite",
  "serde",

@@ -1,7 +1,7 @@
 [package]
 name = "ganymede"
 version = "0.2.0"
-description = "Local-first visual reference research for artists"
+description = "A desktop canvas for finding and arranging visual references"
 edition = "2021"
 
 [build-dependencies]
@@ -13,6 +13,7 @@ rusqlite = { version = "0.40", features = ["bundled"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli"] }
 arboard = "3.7"
 tauri-plugin-opener = "2"
+percent-encoding = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
