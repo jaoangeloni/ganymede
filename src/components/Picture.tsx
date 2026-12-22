@@ -24,7 +24,6 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
   const fail = (url: string) => setFailed((current) => [...current, url]);
   const className = fit === "cover" ? "object-cover" : "object-contain";
   const shown = loaded && loaded.url === source;
-  // Keep the decoded original mounted when zoom crosses the thumbnail threshold again.
   const sharp = resolution === "original" || fullSize === original || (shown && resolution > loaded.longSide);
 
   return (
@@ -43,7 +42,7 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
             onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
           }}
           onError={() => fail(source)}
-          className={`relative size-full transition-opacity duration-200 ${className} ${shown ? "opacity-100" : "opacity-0"}`}
+          className={`relative size-full transition-opacity ${className} ${shown ? "opacity-100" : "opacity-0"}`}
         />
       )}
       {sharp && original && original !== source && !failed.includes(original) && (

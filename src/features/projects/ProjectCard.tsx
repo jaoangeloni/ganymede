@@ -1,6 +1,7 @@
-import { Icon } from "../../components/Icon";
+import { ElementIcons } from "../../components/ElementIcons";
 import { Picture } from "../../components/Picture";
 import type { Reference, Space } from "../../types";
+import { PIN } from "../board/pins";
 
 interface Props {
   space: Space;
@@ -23,23 +24,24 @@ export function ProjectCard({ space, refs, onOpen }: Props) {
       onClick={onOpen}
       className="project-card group block w-full px-3 pt-[calc(0.375rem+10%)] pb-2 text-left focus-visible:outline-none sm:px-4"
     >
-      <span aria-hidden className="project-cover">
-        {(images.length ? images : [null, null, null]).map((reference, index) => (
-          <span key={reference?.id ?? index} className="file-print pin-paper">
-            <span className="print-image size-full">
-              {reference ? (
+      {images.length ? (
+        <span aria-hidden className="pointer-events-none relative grid aspect-9/8 place-items-center">
+          {images.map((reference) => (
+            <span key={reference.id} className="file-print pin-paper" style={{ padding: PIN.frame }}>
+              <span className="print-image size-full">
                 <Picture reference={reference} loading="lazy" />
-              ) : (
-                <span className="grid size-full place-items-center">
-                  <Icon name="image" size={36} />
-                </span>
-              )}
+              </span>
             </span>
-          </span>
-        ))}
-      </span>
+          ))}
+        </span>
+      ) : (
+        <ElementIcons
+          size={32}
+          className="aspect-9/8 items-center transition-[translate] duration-(--base) group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
+        />
+      )}
       <span
-        className="mt-2 block truncate pr-8 font-semibold decoration-2 underline-offset-2 group-focus-visible:text-primary-ink group-focus-visible:underline"
+        className="mt-2 block truncate pr-8 font-semibold decoration-2 underline-offset-2 group-focus-visible:text-primary group-focus-visible:underline"
         data-tooltip={space.name}
       >
         {space.name}

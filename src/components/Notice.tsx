@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { Icon, type IconName } from "./Icon";
 
-export const noticeAction = "press h-8 rounded-md px-2.5 font-medium text-primary-ink hover:bg-primary/10";
+export const noticeAction = "press glass-hover h-8 rounded-full px-3 font-medium text-primary";
 
 const NOTICE_MS = 6000;
 
@@ -16,7 +17,13 @@ export function NoticeStack({
   );
 }
 
-export function Notice({ onTimeout, children }: { onTimeout?: () => void; children: ReactNode }) {
+interface Props {
+  icon: IconName;
+  onTimeout?: () => void;
+  children: ReactNode;
+}
+
+export function Notice({ icon, onTimeout, children }: Props) {
   const [held, setHeld] = useState(false);
   const timeout = useEffectEvent(() => onTimeout?.());
 
@@ -34,8 +41,11 @@ export function Notice({ onTimeout, children }: { onTimeout?: () => void; childr
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
       }}
-      className="floating-panel pointer-events-auto flex h-11 animate-rise-in items-center gap-1.5 rounded-lg pr-1.5 pl-3.5"
+      className="floating-panel pointer-events-auto flex h-11 animate-rise-in items-center gap-2 rounded-full pr-1.5 pl-3"
     >
+      <span className="animate-pop">
+        <Icon name={icon} size={24} />
+      </span>
       {children}
     </div>
   );

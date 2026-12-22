@@ -17,7 +17,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
   return (
     <aside
       aria-label="Workspace"
-      className={`window-panel absolute inset-y-2 left-2 z-40 flex flex-col overflow-hidden rounded-2xl transition-[width] duration-230 ease-swift ${collapsed ? "w-[50px]" : "w-60"}`}
+      className={`window-panel absolute inset-y-2 left-2 z-40 flex flex-col overflow-hidden rounded-3xl transition-[width] duration-(--base) ${collapsed ? "w-[50px]" : "w-60"}`}
     >
       <div className={`window-title flex shrink-0 items-center px-2 ${collapsed ? "flex-col gap-1 py-1" : "h-10"}`}>
         <IconButton icon="left" label="Back to projects" onClick={onProjects} />
@@ -47,7 +47,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
                 data-tooltip={name}
                 aria-description="Rename project"
                 onClick={() => setRenaming(true)}
-                className="block w-full truncate rounded-md px-1.5 py-1.5 text-left text-sm font-semibold text-fg transition-colors duration-150 hover:bg-primary/10"
+                className="glass-hover block h-8 w-full truncate rounded-xl px-1.5 text-left text-sm font-semibold text-fg"
               >
                 {name}
               </button>
@@ -55,7 +55,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
           ))}
         <IconButton
           icon="sidebar"
-          size={19}
+          size={20}
           label={collapsed ? "Open sidebar" : "Close sidebar"}
           onClick={onCollapse}
         />

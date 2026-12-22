@@ -17,27 +17,30 @@ import { Toolbar, type Tool, viewShortcut } from "./components/Toolbar";
 import { ReferenceSearch } from "../search/ReferenceSearch";
 import type { ImageImport } from "../../lib/images";
 import { isReferenceDrag } from "../../lib/drag";
-import { isTauri } from "../../lib/api";
 import { newId } from "../../lib/library";
-import { dotGrid, fitBounds, MAX_SCALE, visibleArea, zoomAt } from "./camera";
+import { fitBounds, MAX_SCALE, visibleArea, zoomAt } from "./camera";
 import { closest, reduceMotion } from "../../lib/platform";
 import { Orbit } from "../../components/Orbit";
 import type { Action } from "../../state";
-import type { Box, Point, Reference, Space, Viewport } from "../../types";
+import type { BoardLink, Box, Point, Reference, Space, Viewport } from "../../types";
 import { usePanZoom } from "./hooks/usePanZoom";
 import { useBoardGestures } from "./hooks/useBoardGestures";
 import { useBoardKeys } from "./hooks/useBoardKeys";
-import { NOTE, type Restack, restack } from "./pins";
+import { type Restack, restack } from "./pins";
 import { useBoardMenu } from "./hooks/useBoardMenu";
 import { useBoardItems } from "./hooks/useBoardItems";
 import { useBoardImport } from "./hooks/useBoardImport";
 import { BoardScene, type ReferenceArrival } from "./components/BoardScene";
+import { DotGrid } from "./components/DotGrid";
 import { EmptyBoard } from "./components/EmptyBoard";
-import { NoteTools, ShapeTools } from "./components/ItemTools";
+import { FontSize, ItemTools, ShapeStyle } from "./components/ItemTools";
+import { SizeLabel } from "./components/SizeLabel";
+import { ARROW_HEAD, connectionPaths } from "./connections";
 import { boardItems, extentOf } from "./geometry";
 
 const LAYER_KEYS: Record<string, Restack> = { "]": "forward", "[": "backward", "}": "front", "{": "back" };
-const CANVAS_CONTROLS = "[data-search], [role=toolbar]";
+const TOOLS_LABEL = { pin: "Image tools", note: "Note tools", shape: "Rectangle tools" };
+const CANVAS_CONTROLS = "[data-search]:not([data-hero]), [role=toolbar]";
 
 export interface BoardActions {
   placeReference(ref: Reference, from: Point): void;
@@ -134,6 +137,11 @@ export function Board({
           .finished,
     );
     void Promise.allSettled(leaving).then(() => edits.remove(ids));
+  };
+
+  const discard = (ids: string[]) => {
+    focusCanvas();
+    remove(ids);
   };
 
   const reorder = (ids: string[], how: Restack) => {
@@ -286,15 +294,22 @@ export function Board({
     return true;
   }
 
-  const dots = dotGrid(view);
-  const showItemTools = !inactive && tool === "select" && !grip && !panning && !linking;
-  const selected = showItemTools && selection.length === 1 ? itemOf(selection[0]) : undefined;
-  const selectedBounds = selected && extentOf(selected);
-  const searchImage = selected?.kind === "pin" ? refs[selected.id] : undefined;
-  const toolsAt = selectedBounds && {
-    x: view.x + ((selectedBounds.x0 + selectedBounds.x1) / 2) * view.scale,
-    y: view.y + selectedBounds.y0 * view.scale - 14,
+  const showTools = !inactive && tool === "select" && !grip && !panning && !linking && selection.length === 1;
+  const selected = showTools ? itemOf(selection[0]) : undefined;
+  const selectedLink = showTools ? links.find((link) => link.id === selection[0]) : undefined;
+  const onScreen = (x: number, y: number): Point => ({ x: view.x + x * view.scale, y: view.y + y * view.scale });
+  const edgeOf = (box: Parameters<typeof extentOf>[0], edge: "y0" | "y1") => {
+    const extent = extentOf(box);
+    return onScreen((extent.x0 + extent.x1) / 2, extent[edge]);
   };
+  const middleOf = ({ from, to, fromSide, toSide }: BoardLink) => {
+    const [source, target] = [itemOf(from), itemOf(to)];
+    if (!source || !target) return undefined;
+    const { middle } = connectionPaths(source, target, ARROW_HEAD / view.scale, fromSide, toSide);
+    return onScreen(middle.x, middle.y);
+  };
+  const linkTools = selectedLink && middleOf(selectedLink);
+  const sized = draft ? { ...draft, angle: 0 } : grip === "resize" ? live?.values().next().value : undefined;
 
   const cursor = holdingItem
     ? "cursor-grabbing [&_*]:cursor-grabbing!"
@@ -345,16 +360,9 @@ export function Board({
       {...handlers}
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
-      className={`canvas-surface absolute inset-0 touch-none overflow-clip ${cursor}`}
+      className={`absolute inset-0 touch-none overflow-clip bg-(image:--sky) ${cursor}`}
     >
-      <div
-        className="canvas-dots"
-        style={{
-          transform: dots.transform,
-          "--tile": dots.tile,
-          "--dot-fade": dots.fade,
-        }}
-      />
+      <DotGrid view={view} />
       <BoardScene
         scene={scene}
         links={links}
@@ -372,60 +380,56 @@ export function Board({
         finishArrival={finishArrival}
         finishText={edits.finishText}
         selectItem={selectItem}
-        onRemoveLink={
-          tool === "select" && !spaceHeld && !panning && !grip && !linking
-            ? (id) => {
-                focusCanvas();
-                remove([id]);
-              }
-            : undefined
-        }
         onImageSize={measureImage}
       />
-      {selected?.kind === "note" && toolsAt && (
-        <NoteTools
-          position={toolsAt}
-          fontSize={selected.source.fontSize ?? NOTE.fontSize}
+      {selected && (
+        <ItemTools
+          label={TOOLS_LABEL[selected.kind]}
+          position={edgeOf(selected, "y0")}
           editing={edits.editing === selected.id}
-          onChange={(size) => edits.changeFontSize(selected.id, size)}
-        />
-      )}
-      {selected?.kind === "shape" && toolsAt && (
-        <ShapeTools
-          position={toolsAt}
-          shape={selected.source}
-          onChange={(style) => edits.changeShape(selected.id, style)}
-        />
-      )}
-      {(isTauri() || import.meta.env.DEV) && toolsAt && searchImage && (
-        <button
-          type="button"
-          data-search
-          data-tooltip="Sends a copy of the image to online search providers"
-          aria-description="Sends a copy of the image to online search providers"
-          aria-controls="search-results"
-          onClick={() => onSearchSimilar(searchImage)}
-          className="workspace-toolbar press absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-sm font-medium whitespace-nowrap text-fg hover:bg-primary-soft"
-          style={{ left: toolsAt.x, top: Math.max(44, toolsAt.y), "--menu-from": "4px" }}
+          onRemove={() => discard([selected.id])}
         >
-          {similarBusy === searchImage.id ? <Orbit size={24} /> : <Icon name="catalog" size={24} />}
-          Find similar
-        </button>
+          {selected.kind === "note" ? (
+            <FontSize value={selected.source.fontSize} onChange={(size) => edits.changeFontSize(selected.id, size)} />
+          ) : selected.kind === "shape" ? (
+            <ShapeStyle shape={selected.source} onChange={(style) => edits.changeShape(selected.id, style)} />
+          ) : (
+            <button
+              type="button"
+              data-tooltip="Sends a copy of the image to online search providers"
+              aria-description="Sends a copy of the image to online search providers"
+              aria-controls="search-results"
+              onClick={() => onSearchSimilar(refs[selected.id])}
+              className="press flex h-7 items-center gap-1 rounded-full pr-2.5 pl-1 text-sm font-medium whitespace-nowrap"
+            >
+              {similarBusy === selected.id ? <Orbit size={24} /> : <Icon name="catalog" size={24} />}
+              Find similar
+            </button>
+          )}
+        </ItemTools>
       )}
-      {!items.length && <EmptyBoard onSearch={focusSearch} onImport={fromFiles} />}
+      {linkTools && <ItemTools label="Connection tools" position={linkTools} onRemove={() => discard(selection)} />}
+      {sized && <SizeLabel box={sized} position={edgeOf(sized, "y1")} />}
+      {!items.length && <EmptyBoard onImport={fromFiles} />}
       {dropping && (
         <div
           aria-hidden
-          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-fade-in rounded-2xl border-2 border-dashed border-secondary bg-secondary/10"
+          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-fade-in rounded-3xl border-2 border-dashed border-primary bg-primary/10"
         />
       )}
       <p role="status" className="sr-only">
         {dropping ? "Drop to add images" : importing ? "Importing images…" : ""}
       </p>
-      <ReferenceSearch input={searchInput} busy={searchBusy} onSearch={onSearch} onClose={focusCanvas} />
+      <ReferenceSearch
+        hero={!items.length}
+        input={searchInput}
+        busy={searchBusy}
+        onSearch={onSearch}
+        onClose={focusCanvas}
+      />
       {marquee && (
         <div
-          className="pointer-events-none absolute top-0 left-0 rounded-sm border border-primary-ink bg-primary/10"
+          className="pointer-events-none absolute top-0 left-0 rounded-md border border-primary bg-primary/10"
           style={{ translate: `${marquee.x}px ${marquee.y}px`, width: marquee.w, height: marquee.h }}
         />
       )}
@@ -444,13 +448,13 @@ export function Board({
       )}
       <NoticeStack>
         {importing && !dropping && (
-          <span className="floating-panel grid size-11 animate-rise-in place-items-center rounded-lg">
+          <span className="floating-panel grid size-11 animate-rise-in place-items-center rounded-full">
             <Orbit size={24} />
           </span>
         )}
         {notices}
         {edits.removedCount > 0 && edits.removedKey !== quietRemoval && (
-          <Notice key={edits.removedKey} onTimeout={() => setQuietRemoval(edits.removedKey)}>
+          <Notice key={edits.removedKey} icon="trash" onTimeout={() => setQuietRemoval(edits.removedKey)}>
             <span role="status">{edits.removedCount === 1 ? "Item removed" : "Items removed"}</span>
             <button type="button" onClick={edits.undo} className={noticeAction}>
               Undo

@@ -18,5 +18,7 @@ export function siteOf(ref: Reference): string {
   }
 }
 
+export const isFromWeb = (ref: Reference) => ref.source !== "local" || Boolean(ref.sourceUrl);
+
 export const toggle = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];

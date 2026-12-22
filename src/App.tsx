@@ -59,7 +59,7 @@ export default function App({ opened }: { opened: AppState }) {
   };
 
   const saveNotice = saveFailed && (
-    <Notice>
+    <Notice icon="warning">
       <span role="alert">Couldn’t save this project</span>
       <button type="button" className={noticeAction} onClick={() => void save()}>
         Retry

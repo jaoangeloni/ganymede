@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Icon } from "../../components/Icon";
+import { IconButton } from "../../components/IconButton";
 import { Picture } from "../../components/Picture";
 import { openExternal } from "../../lib/api";
 import { siteOf } from "../../lib/library";
@@ -20,7 +21,7 @@ function Large({ reference, direction }: { reference: Reference; direction: numb
   return (
     <div
       data-image
-      className={`relative ${direction ? "animate-swap" : ""}`}
+      className={`relative overflow-hidden rounded-3xl ${direction ? "animate-swap" : ""}`}
       style={{
         width: `min(100cqw, calc(100cqh * ${ratio}))`,
         aspectRatio: `${reference.width || 1} / ${reference.height || 1}`,
@@ -49,21 +50,12 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
   if (!reference) return null;
   const origin = siteOf(reference) || (reference.source === "local" ? "Local file" : "");
 
-  const arrow = (direction: "left" | "right") => (
-    <button
-      type="button"
-      aria-label={direction === "left" ? "Previous" : "Next"}
-      data-tooltip={direction === "left" ? "Previous" : "Next"}
-      onClick={() => onIndex(direction === "left" ? (index - 1 + count) % count : (index + 1) % count)}
-      className="grid size-10 shrink-0 place-items-center rounded-md text-white/70 transition-[color,background-color,scale] duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-white active:scale-90"
-    >
-      <Icon name={direction} size={20} />
-    </button>
-  );
+  const step = (by: number) => onIndex((index + by + count) % count);
 
   return (
     <dialog
       ref={dialog}
+      data-theme="dark"
       aria-label="Reference"
       onClose={onClose}
       onCancel={(event) => {
@@ -71,20 +63,34 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
         onClose();
       }}
       onKeyDown={(event) => {
-        if (event.key === "ArrowLeft") onIndex((index - 1 + count) % count);
-        if (event.key === "ArrowRight") onIndex((index + 1) % count);
+        if (event.key === "ArrowLeft") step(-1);
+        if (event.key === "ArrowRight") step(1);
       }}
       onClick={(event) => {
         if (!closest(event.target, "button, [data-image]")) onClose();
       }}
-      className="reference-preview fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-black/90 p-0 text-white backdrop:bg-black/70 open:flex"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-black/90 p-0 text-fg open:flex"
     >
       <div className="flex min-h-0 flex-1 items-center gap-4 px-4 pt-12">
-        {count > 1 ? arrow("left") : <span className="size-10" />}
+        <IconButton
+          icon="left"
+          size={20}
+          label="Previous"
+          hidden={count < 2}
+          onClick={() => step(-1)}
+          className="size-10"
+        />
         <div className="grid h-full min-w-0 flex-1 place-items-center" style={{ containerType: "size" }}>
           <Large key={reference.id} reference={reference} direction={seen.current.direction} />
         </div>
-        {count > 1 ? arrow("right") : <span className="size-10" />}
+        <IconButton
+          icon="right"
+          size={20}
+          label="Next"
+          hidden={count < 2}
+          onClick={() => step(1)}
+          className="size-10"
+        />
       </div>
 
       <footer className="flex items-center gap-4 px-8 py-5">
@@ -92,7 +98,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
           <span className="truncate font-display text-xl leading-none font-semibold tracking-tight">
             {reference.title ?? reference.alt ?? "Untitled"}
           </span>
-          <span className="truncate text-xs text-white/60">
+          <span className="truncate text-xs text-muted">
             {[
               reference.author,
               origin,
@@ -107,22 +113,20 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
           <button
             type="button"
             onClick={() => openExternal(reference.sourceUrl)}
-            className="press flex h-9 items-center gap-1.5 rounded-md px-3 hover:bg-white/10 focus-visible:outline-white"
+            className="press glass-hover flex h-9 items-center gap-2 rounded-full px-4"
           >
-            <Icon name="external" size={14} /> Open original page
+            <Icon name="external" /> Open original page
           </button>
         )}
       </footer>
-      <button
-        type="button"
+      <IconButton
+        icon="close"
+        size={20}
+        label="Close"
         autoFocus
         onClick={onClose}
-        aria-label="Close"
-        data-tooltip="Close"
-        className="absolute top-3 right-3 grid size-10 place-items-center rounded-md text-white/70 transition-[color,background-color,scale] duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-white active:scale-90"
-      >
-        <Icon name="close" size={20} />
-      </button>
+        className="absolute top-3 right-3 size-10"
+      />
     </dialog>
   );
 }

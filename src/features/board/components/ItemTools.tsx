@@ -2,126 +2,133 @@ import type { ReactNode } from "react";
 import { Icon } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
 import type { BoardShape, Point } from "../../../types";
-import { SHAPE_COLORS, shapeColor, type ShapeColor } from "../pins";
+import { NOTE, SHAPE_COLORS, shapeColor, type ShapeColor } from "../pins";
 
-const MIN_FONT_SIZE = 12;
-const MAX_FONT_SIZE = 32;
-const FONT_STEP = 2;
-
-function FloatingTools({
-  label,
-  position,
-  editing,
-  children,
-}: {
+interface Props {
   label: string;
   position: Point;
-  editing: boolean;
-  children: ReactNode;
-}) {
+  editing?: boolean;
+  onRemove(): void;
+  children?: ReactNode;
+}
+
+export function ItemTools({ label, position, editing, onRemove, children }: Props) {
   return (
     <div
       data-item-tools
       role="group"
       aria-label={label}
-      className="workspace-toolbar absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-0.5 rounded-lg px-1"
+      className="glass absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-0.5 rounded-full px-1"
       style={{
         left: `clamp(calc(var(--left) + 3rem), ${position.x}px, calc(100% - var(--right) - 3rem))`,
-        top: Math.max(44, position.y),
+        top: Math.max(44, position.y - 14),
         "--menu-from": "4px",
       }}
-      onMouseDown={(event) => {
-        if (editing && event.button === 0) event.preventDefault();
-      }}
     >
-      {children}
+      {children && (
+        <>
+          <span
+            className="contents"
+            onMouseDown={(event) => {
+              if (editing && event.button === 0) event.preventDefault();
+            }}
+          >
+            {children}
+          </span>
+          <Divider />
+        </>
+      )}
+      <IconButton
+        icon="trash"
+        label="Remove (Del)"
+        size={20}
+        className="size-7 rounded-full bg-none shadow-none"
+        onClick={onRemove}
+      />
     </div>
   );
 }
 
-interface NoteProps {
-  position: Point;
-  fontSize: number;
-  editing: boolean;
-  onChange(size: number): void;
-}
+const Divider = () => <span className="mx-1 h-5 w-px bg-line" />;
 
-export function NoteTools({ position, fontSize, editing, onChange }: NoteProps) {
+export function FontSize({ value = NOTE.fontSize, onChange }: { value?: number; onChange(size: number): void }) {
+  const { min, max, step } = NOTE.fontRange;
   return (
-    <FloatingTools label="Note font size" position={position} editing={editing}>
+    <>
       <span className="grid size-7 place-items-center">
         <Icon name="font" />
       </span>
       <IconButton
         icon="minus"
         label="Decrease font size"
-        disabled={fontSize <= MIN_FONT_SIZE}
-        onClick={() => onChange(Math.max(MIN_FONT_SIZE, fontSize - FONT_STEP))}
-        className="size-7"
+        disabled={value <= min}
+        onClick={() => onChange(Math.max(min, value - step))}
+        className="size-7 rounded-full"
       />
       <output aria-label="Font size in pixels" className="min-w-5 text-center text-xs tabular-nums">
-        {fontSize}
+        {value}
       </output>
       <IconButton
         icon="plus"
         label="Increase font size"
-        disabled={fontSize >= MAX_FONT_SIZE}
-        onClick={() => onChange(Math.min(MAX_FONT_SIZE, fontSize + FONT_STEP))}
-        className="size-7"
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + step))}
+        className="size-7 rounded-full"
       />
-    </FloatingTools>
+    </>
   );
 }
 
-interface ShapeProps {
-  position: Point;
-  shape: BoardShape;
-  onChange(style: Partial<BoardShape>): void;
-}
-
-export function ShapeTools({ position, shape, onChange }: ShapeProps) {
-  const color = shape.color ?? "blue";
-  const option =
-    "grid size-7 place-items-center rounded-md transition-[background-color,scale] duration-150 hover:bg-primary/10 active:scale-90 aria-pressed:bg-primary/20";
+export function ShapeStyle({ shape, onChange }: { shape: BoardShape; onChange(style: Partial<BoardShape>): void }) {
+  const current = shape.color ?? "blue";
   return (
-    <FloatingTools label="Rectangle style" position={position} editing={false}>
-      {Object.entries(SHAPE_COLORS).map(([name, value]) => {
-        const label = name[0].toUpperCase() + name.slice(1);
-        return (
-          <button
-            key={name}
-            type="button"
-            aria-label={label}
-            data-tooltip={label}
-            aria-pressed={color === name}
-            onClick={() => onChange({ color: name === "blue" ? undefined : (name as Exclude<ShapeColor, "blue">) })}
-            className={option}
-          >
-            <span
-              className={`shape-swatch size-4 rounded-full ${color === name ? "ring-2 ring-primary-ink ring-offset-1 ring-offset-surface" : ""}`}
-              style={{ "--shape": value }}
-            />
-          </button>
-        );
-      })}
-      <span className="mx-1 h-5 w-px bg-line" />
+    <>
+      {(Object.keys(SHAPE_COLORS) as ShapeColor[]).map((color) => (
+        <Option
+          key={color}
+          label={color[0].toUpperCase() + color.slice(1)}
+          pressed={color === current}
+          onClick={() => onChange({ color: color === "blue" ? undefined : color })}
+        >
+          <span className="shape-swatch size-4 rounded-full" style={{ "--shape": SHAPE_COLORS[color] }} />
+        </Option>
+      ))}
+      <Divider />
       {[false, true].map((outline) => (
-        <button
+        <Option
           key={String(outline)}
-          type="button"
-          aria-label={outline ? "Outline" : "Filled"}
-          data-tooltip={outline ? "Outline" : "Filled"}
-          aria-pressed={!!shape.outline === outline}
+          label={outline ? "Outline" : "Filled"}
+          pressed={!!shape.outline === outline}
           onClick={() => onChange({ outline })}
-          className={option}
-          style={{ "--shape": shapeColor(shape) }}
         >
           <span
-            className="size-3.5 rounded-sm border border-(--shape)"
-            style={{ background: outline ? undefined : "color-mix(in oklab, var(--shape) 35%, var(--surface))" }}
+            className={`size-4 rounded-md border-2 border-(--shape) ${outline ? "" : "bg-(--shape)/35"}`}
+            style={{ "--shape": shapeColor(shape) }}
           />
-        </button>
+        </Option>
       ))}
-    </FloatingTools>
+    </>
+  );
+}
+
+interface OptionProps {
+  label: string;
+  pressed: boolean;
+  onClick(): void;
+  children: ReactNode;
+}
+
+function Option({ label, pressed, onClick, children }: OptionProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-tooltip={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`icon-button glass-hover size-7 rounded-full ${pressed ? "glass-selected" : ""}`}
+    >
+      {children}
+    </button>
   );
 }

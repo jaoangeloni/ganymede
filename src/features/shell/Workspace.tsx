@@ -76,7 +76,7 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
           <>
             {notice}
             {importFailed > 0 && (
-              <Notice onTimeout={() => setImportFailed(0)}>
+              <Notice icon="warning" onTimeout={() => setImportFailed(0)}>
                 <span role="alert">
                   {importFailed === 1 ? "Couldn’t import one image" : `Couldn’t import ${importFailed} images`}
                 </span>

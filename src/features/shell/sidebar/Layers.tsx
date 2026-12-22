@@ -8,9 +8,10 @@ import {
   type SetStateAction,
 } from "react";
 import { ContextMenu } from "../../../components/ContextMenu";
+import { ElementIcons } from "../../../components/ElementIcons";
 import { Icon } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
-import { newId } from "../../../lib/library";
+import { isFromWeb, newId } from "../../../lib/library";
 import { closest, isEditable } from "../../../lib/platform";
 import type { Action } from "../../../state";
 import type { BoardFolder, Point, Reference } from "../../../types";
@@ -178,7 +179,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     return (
       <span
         aria-hidden
-        className={`pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded-full bg-primary-ink ${dropTarget.at === "above" ? "top-0" : "bottom-0"}`}
+        className={`pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded-full bg-primary ${dropTarget.at === "above" ? "top-0" : "bottom-0"}`}
       />
     );
   }
@@ -190,14 +191,15 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     const renameable = item.kind !== "shape";
     const renaming = renameable && editing === item.id;
     const beginRename = () => setEditing(item.id);
-    const icon = <Icon name={ICONS[item.kind]} size={18} />;
-    const labelClass = "flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2";
+    const web = item.kind === "pin" && isFromWeb(refs[item.id]);
+    const icon = <Icon name={web ? "webImage" : ICONS[item.kind]} size={20} />;
+    const labelClass = "flex h-full min-w-0 flex-1 items-center gap-2 rounded-xl px-2";
     return (
       <li
         key={item.id}
         data-layer-row={item.id}
         {...dropOn(folderId, item.id)}
-        className={`group relative flex h-8 min-w-0 items-center rounded-md transition-colors ${isSelected ? "bg-primary/15 inset-ring inset-ring-primary" : "hover:bg-skeleton"}`}
+        className={`group relative flex h-8 min-w-0 items-center rounded-xl ${isSelected ? "glass-selected" : "glass-hover"}`}
       >
         {dropLine(item.id)}
         {renaming ? (
@@ -219,6 +221,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             data-layer-name
             data-tooltip={label}
             aria-pressed={isSelected}
+            aria-description={web ? "From the web" : undefined}
             aria-keyshortcuts={renameable ? "F2 Delete Alt+ArrowUp Alt+ArrowDown" : "Delete Alt+ArrowUp Alt+ArrowDown"}
             draggable
             onClick={(event) => select([item.id], event)}
@@ -256,7 +259,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             label={`Rename ${label}`}
             size={14}
             onClick={beginRename}
-            className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+            className="bg-none opacity-0 shadow-none group-focus-within:opacity-100 group-hover:opacity-100 hover:brightness-110"
           />
         )}
       </li>
@@ -277,7 +280,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
       className={`flex min-h-0 flex-1 flex-col pt-1 transition-colors ${dropTarget?.id === TOP_LEVEL ? "bg-primary/10" : ""}`}
     >
       <div className="flex min-h-10 shrink-0 items-center justify-between gap-1 pr-2 pl-4">
-        <h2 className="section-label">Elements</h2>
+        <h2 className="text-xs font-semibold text-muted">Elements</h2>
         <IconButton ref={newFolder} icon="plus" label="New folder" onClick={() => createFolder(selected)} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-auto px-2 pt-1 pb-1">
@@ -290,7 +293,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
               <li
                 key={folder.id}
                 {...dropOn(folder.id)}
-                className={`relative rounded-md transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary-ink" : ""}`}
+                className={`relative rounded-xl transition-colors ${dropTarget?.id === folder.id && dropTarget.at === "inside" ? "bg-primary/10 ring-1 ring-primary" : ""}`}
               >
                 {dropLine(folder.id)}
                 <LayerFolder
@@ -325,6 +328,12 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
           })}
           {grouped.get(TOP_LEVEL)?.map(renderItem)}
         </ul>
+        {!items.length && !folders.length && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-16 text-xs text-muted">
+            <ElementIcons size={28} />
+            No elements yet
+          </div>
+        )}
       </div>
       {menu && (
         <ContextMenu

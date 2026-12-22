@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  field: "h-9 rounded-md bg-surface px-3 inset-ring-1 inset-ring-control-line focus-visible:outline-primary-ink",
-  underline: "h-6 border-b border-primary-ink bg-transparent outline-none",
+  field: "h-9 rounded-full bg-surface px-4 inset-ring-1 inset-ring-control-line",
+  underline: "h-6 border-b border-primary bg-transparent outline-none",
   bare: "bg-transparent outline-none",
 };
 

@@ -12,6 +12,8 @@ export function itemLabel(item: Item, reference?: Reference) {
   return "Rectangle";
 }
 
+export const cornerOf = ({ w, h }: Pick<Box, "w" | "h">) => `${Math.min(24, w / 4, h / 4)}px`;
+
 export const radians = (angle: number) => (angle * Math.PI) / 180;
 
 export function extentOf({ x, y, w, h, angle }: Pick<Item, "x" | "y" | "w" | "h" | "angle">) {

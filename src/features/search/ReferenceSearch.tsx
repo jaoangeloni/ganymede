@@ -1,17 +1,18 @@
 import { useState, type RefObject } from "react";
 import { Icon } from "../../components/Icon";
-import { IconButton } from "../../components/IconButton";
+import { Orbit } from "../../components/Orbit";
 import { TextField } from "../../components/TextField";
 import { MOD } from "../../lib/platform";
 
 interface Props {
   input: RefObject<HTMLInputElement | null>;
   busy: boolean;
+  hero: boolean;
   onSearch(query: string): void;
   onClose(): void;
 }
 
-export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
+export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props) {
   const [query, setQuery] = useState("");
 
   return (
@@ -19,10 +20,13 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
       role="search"
       aria-label="Find images"
       data-search
-      className="reference-search absolute bottom-2 z-30 flex items-center gap-1.5 rounded-xl p-1.5"
+      data-hero={hero || undefined}
+      className="reference-search window-panel absolute z-30 flex items-center gap-2 rounded-full p-2 pl-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (query.trim() && !busy) onSearch(query);
+        if (busy) return;
+        if (query.trim()) onSearch(query);
+        else input.current?.focus();
       }}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
@@ -30,13 +34,13 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         onClose();
       }}
     >
-      <Icon name="catalog" size={24} />
+      <Icon name="web" size={24} />
       <TextField
         ref={input}
         type="text"
         enterKeyHint="search"
         aria-label="Search Bing Images"
-        placeholder="Find images…"
+        placeholder="Search images on the web"
         maxLength={300}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -44,18 +48,18 @@ export function ReferenceSearch({ input, busy, onSearch, onClose }: Props) {
         className="flex-1"
       />
       {!query && (
-        <kbd className="mr-0.5 hidden shrink-0 rounded border border-line px-1.5 py-0.5 font-sans text-xs text-muted sm:block">
-          {MOD}K
-        </kbd>
+        <kbd className="shrink-0 rounded-md border border-line px-1.5 py-0.5 font-sans text-xs text-muted">{MOD}K</kbd>
       )}
-      <IconButton
+      <button
         type="submit"
-        icon="search"
-        label="Find images"
+        aria-label="Search"
         aria-controls="search-results"
-        busy={busy}
-        disabled={busy || !query.trim()}
-      />
+        aria-busy={busy || undefined}
+        disabled={busy}
+        className="action-button w-24"
+      >
+        {busy ? <Orbit size={24} /> : "Search"}
+      </button>
     </form>
   );
 }

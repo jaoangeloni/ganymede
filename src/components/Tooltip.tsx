@@ -62,7 +62,7 @@ export function Tooltip() {
   return (
     <div
       aria-hidden
-      className="floating-panel pointer-events-none fixed z-80 w-max max-w-48 animate-fade-in rounded-lg px-2.5 py-1.5 text-center text-xs text-fg"
+      className="floating-panel pointer-events-none fixed z-80 w-max max-w-48 animate-fade-in rounded-xl px-2.5 py-1 text-center text-xs text-fg"
       style={
         tip.side === "right"
           ? { left: tip.x, top: tip.y, translate: "0 -50%" }

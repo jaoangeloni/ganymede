@@ -1,17 +1,13 @@
 import { Icon } from "./Icon";
 
-export function ImagePlaceholder({ unavailable = false, alt }: { unavailable?: boolean; alt?: string }) {
+export function ImagePlaceholder({ unavailable, alt }: { unavailable: boolean; alt: string }) {
+  const label = alt ? `${alt} · Image unavailable` : "Image unavailable";
   return (
     <span
-      className="image-placeholder pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
-      data-image-placeholder={unavailable ? "unavailable" : "loading"}
-      role={unavailable ? "img" : undefined}
-      aria-label={unavailable ? (alt ? `${alt} · Image unavailable` : "Image unavailable") : undefined}
-      aria-hidden={unavailable ? undefined : true}
+      {...(unavailable ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
     >
-      <span aria-hidden>
-        <Icon name="image" size={18} />
-      </span>
+      <Icon name="image" size={36} />
     </span>
   );
 }

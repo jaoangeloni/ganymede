@@ -2,12 +2,11 @@ import { memo } from "react";
 import { Picture } from "../../../components/Picture";
 import { hasImageSize } from "../../../lib/library";
 import type { BoardLink, Box, Point, Reference, Viewport } from "../../../types";
-import { type boardItems, CORNERS, itemLabel, type Item } from "../geometry";
+import { type boardItems, cornerOf, CORNERS, itemLabel, type Item } from "../geometry";
 import { MAX_SCALE, pixelDensity } from "../camera";
 import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
-import { ShapeOutline, ShapeSize } from "./BoardShape";
 
 export interface ReferenceArrival {
   id: string;
@@ -31,7 +30,6 @@ interface SceneProps {
   finishArrival(arrival: ReferenceArrival): void;
   finishText(id: string, text: string): void;
   selectItem(id: string, extend: boolean): void;
-  onRemoveLink?: (id: string) => void;
   onImageSize(id: string, width: number, height: number): void;
 }
 
@@ -52,7 +50,6 @@ export function BoardScene({
   finishArrival,
   finishText,
   selectItem,
-  onRemoveLink,
   onImageSize,
 }: SceneProps) {
   const pixels = pixelDensity(view.scale);
@@ -65,7 +62,6 @@ export function BoardScene({
       <div
         className="relative isolate origin-top-left"
         style={{
-          // Keep a single layout at full detail. The camera only ever scales it down.
           zoom: MAX_SCALE,
           transform: `scale(${view.scale / MAX_SCALE})`,
         }}
@@ -78,7 +74,7 @@ export function BoardScene({
           raised={raised}
           depthOf={depthOf}
           itemOf={boxOf}
-          onRemove={onRemoveLink}
+          onSelect={selectItem}
         />
         {items.map((original) => {
           const item = live?.get(original.id) ?? original;
@@ -98,7 +94,7 @@ export function BoardScene({
               z={depthOf(original.id)}
               selected={picked.has(original.id)}
               lifted={held && moving}
-              instant={resizing}
+              instant={resizing || (live?.size ?? 0) > 1}
               editing={editing === original.id}
               target={linking?.to?.id === original.id}
               controls={
@@ -124,11 +120,24 @@ export function BoardScene({
             />
           );
         })}
-        {draft && <ShapeOutline box={draft} z={raised + 1} scale={view.scale} />}
+        {draft && (
+          <div
+            aria-hidden
+            className="board-shape pointer-events-none absolute top-0 left-0 rounded-(--corner)"
+            style={{
+              translate: `${draft.x}px ${draft.y}px`,
+              width: draft.w,
+              height: draft.h,
+              "--corner": cornerOf(draft),
+              zIndex: raised + 1,
+              "--zoom": view.scale,
+            }}
+          />
+        )}
         {noteAim && (
           <div
             aria-hidden
-            className="note-paper pointer-events-none absolute top-0 left-0 animate-fade-in rounded-lg opacity-60"
+            className="note-paper pointer-events-none absolute top-0 left-0 animate-fade-in rounded-3xl opacity-60"
             style={{
               translate: `${noteAim.x - NOTE.w / 2}px ${noteAim.y - NOTE.w / 2}px`,
               width: NOTE.w,
@@ -146,10 +155,10 @@ export function BoardScene({
 }
 
 const RESIZE_CORNERS = {
-  nw: "top-0 left-0 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize",
-  ne: "top-0 right-0 translate-x-1/2 -translate-y-1/2 cursor-nesw-resize",
-  sw: "bottom-0 left-0 -translate-x-1/2 translate-y-1/2 cursor-nesw-resize",
-  se: "right-0 bottom-0 translate-x-1/2 translate-y-1/2 cursor-nwse-resize",
+  nw: "top-(--grip) left-(--grip) -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize",
+  ne: "top-(--grip) right-(--grip) translate-x-1/2 -translate-y-1/2 cursor-nesw-resize",
+  sw: "bottom-(--grip) left-(--grip) -translate-x-1/2 translate-y-1/2 cursor-nesw-resize",
+  se: "right-(--grip) bottom-(--grip) translate-x-1/2 translate-y-1/2 cursor-nwse-resize",
 };
 const PORTS = {
   top: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2",
@@ -219,11 +228,12 @@ const ItemNode = memo(function ItemNode({
         if (arrival && event.target === event.currentTarget && event.animationName === "pin-settle")
           finishArrival(arrival);
       }}
-      className={`group absolute top-0 left-0 animate-place rounded-lg will-change-transform focus-visible:outline-primary-ink ${offset ? "pin-transfer" : ""} ${arrival ? "pin-arrival" : ""}`}
+      className={`group absolute top-0 left-0 animate-place rounded-(--corner) will-change-transform ${offset ? "pin-transfer" : ""} ${arrival ? "pin-arrival" : ""}`}
       style={{
         translate: `${item.x}px ${item.y}px`,
         width: item.w,
         height: item.h,
+        "--corner": cornerOf(item),
         zIndex: z,
         "--zoom": zoom,
         animationDelay: editing || arrival ? undefined : `${Math.min(z, 6) * 16}ms`,
@@ -232,7 +242,7 @@ const ItemNode = memo(function ItemNode({
       }}
     >
       <div
-        className={`absolute inset-0 rounded-[inherit] ${instant ? "" : "transition-[rotate] duration-260 ease-swift"}`}
+        className={`absolute inset-0 rounded-[inherit] ${instant ? "" : "transition-[rotate] duration-(--base)"}`}
         style={{
           rotate: `${item.angle}deg`,
           "--fold": `${Math.round(item.w * NOTE.fold)}px`,
@@ -243,7 +253,7 @@ const ItemNode = memo(function ItemNode({
           data-lifted={lifted ? "" : undefined}
           data-outline={shape?.outline || undefined}
           className={`absolute inset-0 rounded-[inherit] ${note ? "note-paper" : shape ? "board-shape" : "pin-paper"} ${target ? "link-target" : ""} ${
-            instant ? "" : "transition-shadow duration-260 ease-swift"
+            instant ? "" : "transition-shadow duration-(--base)"
           }`}
           style={{ padding: note || shape ? undefined : PIN.frame }}
         >
@@ -271,7 +281,7 @@ const ItemNode = memo(function ItemNode({
             </div>
           ) : shape ? null : (
             reference && (
-              <div className="print-image size-full">
+              <div className="print-image size-full rounded-[calc(var(--corner)/2)]">
                 <Picture
                   reference={reference}
                   loading={hasImageSize(reference) ? "lazy" : "eager"}
@@ -310,7 +320,6 @@ const ItemNode = memo(function ItemNode({
               ))}
           </div>
         )}
-        {shape && instant && selected && <ShapeSize box={item} />}
       </div>
     </div>
   );

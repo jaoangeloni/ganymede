@@ -8,9 +8,8 @@ const STIFFNESS = 140;
 const DAMPING = 9;
 const REST = 0.02;
 
-// Rotate the existing item layers without changing board geometry or triggering React renders.
 export function createSway() {
-  let elements: HTMLElement[] = [];
+  let element: HTMLElement | null = null;
   let angle = 0;
   let spin = 0;
   let velocity = 0;
@@ -25,14 +24,12 @@ export function createSway() {
     cancelAnimationFrame(frame);
     frame = 0;
     angle = spin = velocity = lastX = 0;
-    for (const el of elements) {
-      el.style.rotate = "";
-      el.style.transformOrigin = "";
-    }
-    elements = [];
+    if (element) element.style.rotate = element.style.transformOrigin = "";
+    element = null;
   };
 
   const step = (now: number) => {
+    if (!element) return;
     const dt = Math.max(0, Math.min(0.032, (now - lastFrame) / 1000));
     lastFrame = now;
     velocity *= 0.85 ** (dt * 60);
@@ -43,37 +40,25 @@ export function createSway() {
       if (!held) return stop();
       frame = 0;
       angle = spin = velocity = 0;
-      for (const el of elements) el.style.rotate = "";
+      element.style.rotate = "";
       return;
     }
-    for (const el of elements) el.style.rotate = `${angle / scale}deg`;
+    element.style.rotate = `${angle / scale}deg`;
     frame = requestAnimationFrame(step);
   };
 
   return {
-    grab(
-      surface: HTMLElement,
-      items: Item[],
-      links: BoardLink[],
-      start: Point,
-      pick: string | undefined,
-      zoom: number,
-    ) {
-      if (reduceMotion()) return;
-      const linked = new Set(links.flatMap(({ from, to }) => [from, to]));
-      for (const item of items) {
-        if (linked.has(item.id)) continue;
-        const el = surface.querySelector<HTMLElement>(`[data-pin="${CSS.escape(item.id)}"]`);
-        if (!el) continue;
-        el.style.transformOrigin = item.id === pick ? `${start.x - item.x}px ${start.y - item.y}px` : "50% 0%";
-        elements.push(el);
-      }
+    grab(surface: HTMLElement, item: Item, links: BoardLink[], start: Point, zoom: number) {
+      if (reduceMotion() || links.some(({ from, to }) => from === item.id || to === item.id)) return;
+      element = surface.querySelector<HTMLElement>(`[data-pin="${CSS.escape(item.id)}"]`);
+      if (!element) return;
+      element.style.transformOrigin = `${start.x - item.x}px ${start.y - item.y}px`;
       scale = Math.max(1, zoom);
       held = true;
       movedAt = performance.now();
     },
     follow(dx: number) {
-      if (!elements.length) return;
+      if (!element) return;
       const now = performance.now();
       const dt = Math.max(8, now - movedAt) / 1000;
       velocity += ((dx - lastX) / dt - velocity) * 0.5;

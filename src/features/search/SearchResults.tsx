@@ -49,7 +49,7 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
     <aside
       id="search-results"
       aria-label={search.image ? "Similar images" : `Search results for ${search.query}`}
-      className={`search-panel window-panel absolute inset-y-2 right-2 z-40 flex w-(--results-width) flex-col overflow-hidden rounded-2xl ${closing ? "closing" : ""}`}
+      className={`search-panel window-panel absolute inset-y-2 right-2 z-40 flex w-(--results-width) flex-col overflow-hidden rounded-3xl ${closing ? "closing" : ""}`}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && event.animationName === "close-results") onClose();
       }}
@@ -65,13 +65,17 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
       onDrop={(event) => event.preventDefault()}
     >
       <header className="window-title mb-1 flex h-10 shrink-0 items-center justify-between gap-2 pr-2 pl-3">
-        <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
-          <Icon name="catalog" size={24} />
-          <span className="truncate tabular-nums">
-            {search.image ? "Similar images" : hasResults ? found : "Search results"}
-          </span>
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          <Icon name={search.image ? "catalog" : "web"} size={24} />
+          <span className="truncate">{search.query}</span>
+          {hasResults && <span className="text-xs font-normal text-muted tabular-nums">{count}</span>}
         </h2>
-        <IconButton icon="close" label="Close search results" onClick={() => setClosing(true)} />
+        <IconButton
+          icon="close"
+          label="Close search results"
+          className="window-close"
+          onClick={() => setClosing(true)}
+        />
       </header>
       {hasResults && (
         <SearchGrid

@@ -1,5 +1,6 @@
 import { MOD } from "../../../lib/platform";
-import { Icon, type IconName } from "../../../components/Icon";
+import type { IconName } from "../../../components/Icon";
+import { IconButton } from "../../../components/IconButton";
 import { zoomPercent } from "../camera";
 
 const TOOLS = [
@@ -11,8 +12,6 @@ const TOOLS = [
 export type Tool = (typeof TOOLS)[number]["id"];
 export const toolForKey = (key: string) => TOOLS.find((tool) => tool.key === key)?.id;
 
-const SIZE = 34;
-const GAP = 2;
 const ZOOM_STEP = 1.25;
 
 export function viewShortcut(key: string, onFit: () => void, onZoom: (factor?: number) => void): boolean {
@@ -37,74 +36,57 @@ interface Props {
 
 export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
   const index = TOOLS.findIndex((item) => item.id === tool);
-  const button =
-    "relative grid shrink-0 place-items-center rounded-md transition-[color,background-color,scale] duration-150 active:scale-90";
 
   return (
-    <div className="pointer-events-none absolute inset-y-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-230 ease-swift">
+    <div className="pointer-events-none absolute inset-y-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-(--base)">
       <div
         role="toolbar"
         aria-label="Tools"
         aria-orientation="vertical"
-        className="workspace-toolbar pointer-events-auto flex flex-col items-center gap-0.5 rounded-xl p-1"
+        className="glass pointer-events-auto flex flex-col items-center gap-0.5 rounded-full p-1 pb-2"
       >
-        <div className="relative flex flex-col" style={{ gap: GAP }}>
+        <div className="relative flex flex-col gap-0.5">
           <span
             aria-hidden
-            className="absolute top-0 left-0 rounded-lg bg-primary/15 inset-ring inset-ring-primary transition-[translate,opacity] duration-260 ease-swift"
-            style={{
-              width: SIZE,
-              height: SIZE,
-              translate: `0 ${index * (SIZE + GAP)}px`,
-            }}
+            className="glass-selected absolute size-8.5 rounded-full transition-[translate] duration-(--base)"
+            style={{ translate: `0 calc(${index} * (100% + 2px))` }}
           />
-          {TOOLS.map((item) => {
-            const on = item.id === tool;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onTool(item.id)}
-                data-tooltip={`${item.label} (${item.key.toUpperCase()})`}
-                aria-label={item.label}
-                className={`${button} ${on ? "" : "hover:bg-primary/10"}`}
-                style={{ width: SIZE, height: SIZE }}
-              >
-                <Icon name={item.icon} size={22} />
-              </button>
-            );
-          })}
+          {TOOLS.map(({ id, icon, label, key }) => (
+            <IconButton
+              key={id}
+              icon={icon}
+              size={22}
+              label={label}
+              data-tooltip={`${label} (${key.toUpperCase()})`}
+              aria-pressed={id === tool}
+              onClick={() => onTool(id)}
+              className="relative size-8.5 rounded-full"
+            />
+          ))}
         </div>
-        <span className="my-1 h-px w-5 bg-line" />
-        <button
-          type="button"
-          onClick={onImport}
+        <Divider />
+        <IconButton
+          icon="image"
+          size={22}
+          label="Import image files"
           data-tooltip={`Import image files (${MOD}O)`}
-          aria-label="Import image files"
-          className={`${button} hover:bg-primary/10`}
-          style={{ width: SIZE, height: SIZE }}
-        >
-          <Icon name="image" size={22} />
-        </button>
-        <span className="my-1 h-px w-5 bg-line" />
-        <button
-          type="button"
-          onClick={zoom.onFit}
+          onClick={onImport}
+          className="size-8.5 rounded-full"
+        />
+        <Divider />
+        <IconButton
+          icon="fit"
+          label={zoom.fitLabel}
           data-tooltip={`${zoom.fitLabel} (${MOD}E)`}
-          aria-label={zoom.fitLabel}
-          className={`${button} hover:bg-primary/10`}
-          style={{ width: SIZE, height: SIZE }}
-        >
-          <Icon name="fit" size={16} />
-        </button>
+          onClick={zoom.onFit}
+          className="size-8.5 rounded-full"
+        />
         <button
           type="button"
           onClick={zoom.onActual}
           data-tooltip={`Actual size (${MOD}0)`}
           aria-label={`Zoom ${zoomPercent(zoom.scale)}%, reset to actual size`}
-          className={`${button} text-xs text-muted tabular-nums hover:bg-primary/10 hover:text-primary-ink`}
-          style={{ width: SIZE, height: 26 }}
+          className="icon-button glass-hover h-6.5 w-8.5 rounded-full text-xs text-muted tabular-nums hover:text-fg"
         >
           {zoomPercent(zoom.scale)}%
         </button>
@@ -112,3 +94,5 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
     </div>
   );
 }
+
+const Divider = () => <span className="my-1 h-px w-5 bg-line" />;

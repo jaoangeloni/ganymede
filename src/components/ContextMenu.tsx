@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { Icon, type IconName } from "./Icon";
+import type { IconName } from "./Icon";
+import { MenuItem } from "./Menu";
 
 export type MenuEntry = { label: string; icon: IconName; hint?: string; onSelect(): void } | "separator";
 
@@ -59,28 +60,24 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
         items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
       }}
       style={{ top: at.y, left: at.x, right: "auto", bottom: "auto" }}
-      className="floating-panel fixed m-0 min-w-48 origin-top-left animate-menu-in rounded-xl p-1 text-fg"
+      className="floating-panel fixed m-0 min-w-48 origin-top-left animate-menu-in rounded-2xl p-1 text-fg"
     >
       {entries.map((entry, i) =>
         entry === "separator" ? (
-          <div key={i} className="mx-2 my-1 h-px bg-line" />
+          <div key={i} role="separator" className="mx-2 my-1 h-px bg-line" />
         ) : (
-          <button
+          <MenuItem
             key={entry.label}
-            type="button"
             role="menuitem"
+            icon={entry.icon}
+            hint={entry.hint}
             onClick={() => {
               onClose();
               entry.onSelect();
             }}
-            className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left whitespace-nowrap transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
           >
-            <span className="grid size-5 shrink-0 place-items-center">
-              <Icon name={entry.icon} size={20} />
-            </span>
-            <span className="mr-auto">{entry.label}</span>
-            {entry.hint && <kbd className="pl-6 font-sans text-xs text-muted">{entry.hint}</kbd>}
-          </button>
+            {entry.label}
+          </MenuItem>
         ),
       )}
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, dialogActions } from "../../components/Dialog";
+import { ElementIcons } from "../../components/ElementIcons";
 import { Icon } from "../../components/Icon";
 import { Menu, MenuItem } from "../../components/Menu";
 import { noticeAction } from "../../components/Notice";
@@ -32,6 +33,12 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
     ...matching.filter((space) => !recent.includes(space.id)).reverse(),
   ];
 
+  const newProject = (
+    <button type="button" className="action-button" onClick={() => setCreating(true)}>
+      <Icon name="plus" size={16} /> New project
+    </button>
+  );
+
   const lastOpened = recent[0];
   useEffect(() => {
     if (restoreFocus && lastOpened)
@@ -39,53 +46,49 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
   }, [lastOpened, restoreFocus]);
 
   return (
-    <main ref={hub} data-page aria-labelledby="projects-title" className="min-h-0 flex-1 overflow-y-auto bg-backdrop">
+    <main
+      ref={hub}
+      data-page
+      aria-labelledby="projects-title"
+      className="min-h-0 flex-1 overflow-y-auto bg-(image:--sky)"
+    >
       <div className="mx-auto flex min-h-full max-w-7xl flex-col px-5 py-7 sm:px-10 sm:py-10">
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <img
-              src={new URL("../../assets/mark.svg", import.meta.url).href}
-              width={36}
-              height={36}
-              alt="Ganymede"
-              draggable={false}
-              className="shrink-0"
-            />
-            <div>
-              <h1 id="projects-title" className="font-display text-4xl leading-none font-semibold tracking-tight">
-                Projects
-              </h1>
-              <p className="sr-only" role="status">
-                {ordered.length} {ordered.length === 1 ? "project" : "projects"}
-              </p>
-            </div>
-          </div>
+          <h1
+            id="projects-title"
+            className="flex items-center gap-2.5 font-display text-4xl leading-none font-semibold tracking-tight"
+          >
+            <Icon name="folder" size={36} /> Projects
+          </h1>
+          <p className="sr-only" role="status">
+            {ordered.length} {ordered.length === 1 ? "project" : "projects"}
+          </p>
 
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
-            <label className="relative flex min-w-40 flex-1 items-center sm:w-55">
-              <span className="pointer-events-none absolute left-2.5">
-                <Icon name="search" size={18} />
-              </span>
-              <TextField
-                aria-label="Find a project"
-                placeholder="Find a project…"
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setFilter("");
-                }}
-                className="w-full pl-9"
-              />
-            </label>
-            <button type="button" className="action-button" onClick={() => setCreating(true)}>
-              <Icon name="plus" size={16} /> New project
-            </button>
-          </div>
+          {spaces.length > 0 && (
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              <label className="relative flex min-w-40 flex-1 items-center sm:w-55">
+                <span className="pointer-events-none absolute left-2">
+                  <Icon name="search" size={20} />
+                </span>
+                <TextField
+                  aria-label="Find a project"
+                  placeholder="Find a project…"
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setFilter("");
+                  }}
+                  className="w-full pl-9"
+                />
+              </label>
+              {newProject}
+            </div>
+          )}
         </header>
         {ordered.length ? (
           <ul
             aria-label="Project list"
-            className="project-grid -mx-3 mt-3 grid gap-x-3 gap-y-6 sm:-mx-4 sm:mt-4 sm:gap-x-4"
+            className="-mx-3 mt-3 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-6 sm:-mx-4 sm:mt-6 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-x-4"
           >
             {ordered.map((space) => (
               <li key={space.id} className="relative min-w-0">
@@ -104,15 +107,23 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
             ))}
           </ul>
         ) : (
-          <div className="-mb-7 flex flex-1 flex-col items-center justify-center gap-3 py-12 text-center sm:-mb-10">
-            {spaces.length > 0 && <Icon name="search" size={48} />}
-            <p className="text-sm font-medium text-muted">
-              {spaces.length ? "No projects match your search" : "No projects yet"}
-            </p>
-            {spaces.length > 0 && (
-              <button type="button" className={`${noticeAction} -mt-1`} onClick={() => setFilter("")}>
-                Clear search
-              </button>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-16 text-center">
+            {spaces.length ? (
+              <>
+                <Icon name="search" size={48} />
+                <p className="text-sm font-medium text-muted">No projects match your search</p>
+                <button type="button" className={`${noticeAction} -mt-1`} onClick={() => setFilter("")}>
+                  Clear search
+                </button>
+              </>
+            ) : (
+              <>
+                <ElementIcons size={40} />
+                <h2 className="mt-1 mb-2 font-display text-2xl leading-none font-semibold tracking-tight">
+                  No projects yet
+                </h2>
+                {newProject}
+              </>
             )}
           </div>
         )}
@@ -126,7 +137,7 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
             setDeleteProject(null);
             requestAnimationFrame(() => {
               if (document.activeElement === document.body)
-                hub.current?.querySelector<HTMLElement>("[data-project], header .action-button")?.focus();
+                hub.current?.querySelector<HTMLElement>("[data-project], .action-button")?.focus();
             });
           }}
         >

@@ -26,7 +26,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && close()}
-      className="floating-panel m-auto w-[min(380px,calc(100%-2rem))] animate-rise-in rounded-2xl p-5 text-fg backdrop:animate-fade-in backdrop:bg-black/35"
+      className="floating-panel m-auto w-[min(380px,calc(100%-2rem))] animate-rise-in rounded-3xl p-5 text-fg backdrop:animate-fade-in backdrop:bg-black/35"
     >
       <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold">
         <Icon name={icon} size={24} />

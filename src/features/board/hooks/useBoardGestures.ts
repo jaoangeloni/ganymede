@@ -120,7 +120,7 @@ export function useBoardGestures({
     if (
       gesture.current ||
       (event.button !== 0 && event.button !== 1) ||
-      closest(event.target, "button, textarea, [role=toolbar], [data-search]")
+      closest(event.target, "button, textarea, [role=toolbar], [data-search], [data-item-tools]")
     )
       return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -196,9 +196,9 @@ export function useBoardGestures({
     const [dx, dy] = [event.clientX - drag.startX, event.clientY - drag.startY];
     if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
 
-    if (!drag.moved && drag.kind === "move") {
+    if (!drag.moved && drag.kind === "move" && drag.origins.length === 1) {
       const start = worldOf({ clientX: drag.startX, clientY: drag.startY });
-      sway.grab(event.currentTarget, drag.origins, links, start, drag.pick, view.scale);
+      sway.grab(event.currentTarget, drag.origins[0], links, start, view.scale);
     }
     drag.moved = true;
     if (drag.kind === "pan" || drag.kind === "place") return camera.drag(event, dx, dy);

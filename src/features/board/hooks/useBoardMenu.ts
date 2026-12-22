@@ -97,7 +97,7 @@ export function useBoardMenu({
       return setMenu({
         ...at,
         entries: [
-          { label: "Find images", icon: "catalog", hint: `${MOD}K`, onSelect: onSearch },
+          { label: "Find images", icon: "web", hint: `${MOD}K`, onSelect: onSearch },
           { label: "New note here", icon: "note", hint: `${MOD}N`, onSelect: () => onNote(point) },
           { label: "New rectangle here", icon: "rectangle", onSelect: () => onShape(shapeAt(point)) },
         ],

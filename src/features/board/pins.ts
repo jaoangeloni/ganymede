@@ -2,7 +2,7 @@ import { hasImageSize } from "../../lib/library";
 import type { BoardShape, Pin, Point, Reference } from "../../types";
 
 export const PIN = { w: 220, min: 40, gap: 16, frame: 15 };
-export const NOTE = { w: 200, min: 150, fold: 0.11, fontSize: 14 };
+export const NOTE = { w: 200, min: 150, fold: 0.11, fontSize: 14, fontRange: { min: 12, max: 32, step: 2 } };
 export const SHAPE = { w: 240, h: 160, min: 24 };
 export const SHAPE_COLORS = {
   blue: "var(--shape-blue)",

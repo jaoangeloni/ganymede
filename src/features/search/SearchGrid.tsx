@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Icon } from "../../components/Icon";
 import { Picture } from "../../components/Picture";
 import { startDrag } from "../../lib/drag";
 import { hasImageSize } from "../../lib/library";
 import type { Point, Reference } from "../../types";
+import { PIN } from "../board/pins";
 
 interface Props {
   pages: Reference[][];
@@ -13,8 +15,6 @@ interface Props {
 }
 
 export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Props) {
-  const [dragging, setDragging] = useState("");
-
   return (
     <div
       className="min-h-0 flex-1 overflow-auto"
@@ -51,59 +51,102 @@ export function SearchGrid({ pages, placed, onPlace, onMeasure, onNearEnd }: Pro
       }
     >
       {pages.map((refs, index) => (
-        <ul
+        <ResultPage
           key={refs[0].id}
-          aria-label={`Search results page ${index + 1}`}
-          className="columns-2 gap-2.5 px-3 pt-1 pb-2 last:pb-6"
-        >
-          {refs.map((ref) => {
-            const added = placed.has(ref.id);
-            const sized = hasImageSize(ref);
-            const name = ref.title || ref.alt || "Reference";
+          label={`Search results page ${index + 1}`}
+          refs={refs}
+          placed={placed}
+          onPlace={onPlace}
+          onMeasure={onMeasure}
+        />
+      ))}
+    </div>
+  );
+}
 
-            return (
-              <li key={ref.id} className="search-result relative break-inside-avoid pb-2.5">
-                <button
-                  type="button"
-                  draggable={!added && sized}
-                  disabled={!sized}
-                  aria-label={added ? `${name} · On canvas` : `Place ${name}`}
-                  aria-disabled={added || undefined}
-                  onDragStart={(event) => {
-                    startDrag(event, [ref.id]);
-                    setDragging(ref.id);
-                  }}
-                  onDragEnd={() => setDragging("")}
-                  onClick={(event) => {
-                    if (added) return;
-                    const box = event.currentTarget.getBoundingClientRect();
-                    onPlace(ref, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
-                  }}
-                  className={`relative block w-full touch-manipulation overflow-hidden rounded-md bg-skeleton ${added || !sized ? "cursor-default" : "cursor-grab active:cursor-grabbing"} ${dragging === ref.id ? "opacity-40" : ""}`}
-                >
-                  <span
-                    style={{ aspectRatio: sized ? `${ref.width} / ${ref.height}` : "1" }}
-                    className={`relative block w-full ${added ? "opacity-60" : ""}`}
-                  >
-                    <Picture
-                      reference={ref}
-                      loading="lazy"
-                      fit="contain"
-                      onSize={!sized ? (width, height) => onMeasure(ref.id, width, height) : undefined}
-                    />
-                  </span>
-                  {added && (
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 animate-appear rounded-[inherit] border-3 border-dotted border-primary-ink"
-                    />
-                  )}
-                </button>
-              </li>
-            );
-          })}
+function ResultPage({
+  label,
+  refs,
+  placed,
+  onPlace,
+  onMeasure,
+}: Omit<Props, "pages"> & { label: string; refs: Reference[] }) {
+  const [left] = useState(() => leftColumn(refs.slice(1)));
+  const [first, ...rest] = refs;
+  const columns = [[first], rest.filter(({ id }) => left.has(id)), rest.filter(({ id }) => !left.has(id))];
+
+  return (
+    <div role="group" aria-label={label} className="grid grid-cols-2 gap-3 px-3 pt-2 pb-3 last:pb-9">
+      {columns.map((column, index) => (
+        <ul key={index} className="space-y-3 first:col-span-2">
+          {column.map((ref) => (
+            <li key={ref.id}>
+              <Result reference={ref} added={placed.has(ref.id)} onPlace={onPlace} onMeasure={onMeasure} />
+            </li>
+          ))}
         </ul>
       ))}
     </div>
+  );
+}
+
+function leftColumn(refs: Reference[]) {
+  const left = new Set<string>();
+  let lead = 0;
+  for (const ref of refs) {
+    const height = hasImageSize(ref) ? ref.height / ref.width : 1;
+    if (lead <= 0) left.add(ref.id);
+    lead += lead <= 0 ? height : -height;
+  }
+  return left;
+}
+
+interface ResultProps extends Pick<Props, "onPlace" | "onMeasure"> {
+  reference: Reference;
+  added: boolean;
+}
+
+function Result({ reference, added, onPlace, onMeasure }: ResultProps) {
+  const [dragging, setDragging] = useState(false);
+  const sized = hasImageSize(reference);
+  const name = reference.title || reference.alt || "Reference";
+
+  return (
+    <button
+      type="button"
+      draggable={!added && sized}
+      disabled={!sized}
+      aria-label={added ? `${name} · On canvas` : `Place ${name}`}
+      aria-disabled={added || undefined}
+      onDragStart={(event) => {
+        startDrag(event, [reference.id]);
+        setDragging(true);
+      }}
+      onDragEnd={() => setDragging(false)}
+      onClick={(event) => {
+        if (added) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        onPlace(reference, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+      }}
+      className={`pin-paper relative block w-full touch-manipulation rounded-3xl transition-[translate,box-shadow] ${added || !sized ? "cursor-default" : "cursor-grab hover:-translate-y-0.5 active:cursor-grabbing"} ${dragging ? "opacity-40" : ""}`}
+      style={{ padding: PIN.frame }}
+    >
+      <span
+        style={{ aspectRatio: sized ? `${reference.width} / ${reference.height}` : "1" }}
+        className={`print-image w-full ${added ? "opacity-55" : ""}`}
+      >
+        <Picture
+          reference={reference}
+          loading="lazy"
+          fit="contain"
+          onSize={!sized ? (width, height) => onMeasure(reference.id, width, height) : undefined}
+        />
+      </span>
+      {added && (
+        <span aria-hidden className="pointer-events-none absolute top-0 right-0 animate-appear">
+          <Icon name="check" size={24} />
+        </span>
+      )}
+    </button>
   );
 }

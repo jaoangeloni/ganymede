@@ -35,13 +35,13 @@ export function LayerFolder({
 }: Props) {
   const [expanded, setExpanded] = useState(true);
   const contents = useId();
-  const icon = <Icon name="folder" size={18} />;
+  const icon = <Icon name="folder" size={20} />;
 
   return (
     <>
       <div
         data-layer-row={folder.id}
-        className={`flex h-8 min-w-0 items-center gap-1 rounded-md transition-colors ${selected === "mixed" ? "bg-primary/10" : selected ? "bg-primary/15 inset-ring inset-ring-primary" : "hover:bg-skeleton"}`}
+        className={`flex h-8 min-w-0 items-center gap-1 rounded-xl ${selected === "mixed" ? "bg-primary/10" : selected ? "glass-selected" : "glass-hover"}`}
       >
         <IconButton
           icon="right"
@@ -50,7 +50,7 @@ export function LayerFolder({
           aria-controls={contents}
           onClick={() => setExpanded(!expanded)}
           size={12}
-          className={`size-6 [&_svg]:transition-transform ${expanded ? "[&_svg]:rotate-90" : ""}`}
+          className={`size-6 bg-none shadow-none [&_svg]:transition-transform ${expanded ? "[&_svg]:rotate-90" : ""}`}
         />
         {editing ? (
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -78,7 +78,7 @@ export function LayerFolder({
               if (event.key === "F2") onEdit();
               onMove(event);
             }}
-            className="flex min-w-0 flex-1 cursor-grab items-center gap-2 rounded-md py-1 text-left text-sm font-medium active:cursor-grabbing"
+            className="flex min-w-0 flex-1 cursor-grab items-center gap-2 rounded-xl py-1 text-left text-sm font-medium active:cursor-grabbing"
           >
             {icon}
             <span className="truncate">{folder.name}</span>

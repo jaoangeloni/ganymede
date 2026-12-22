@@ -1,4 +1,4 @@
-export function Orbit({ size = 18 }: { size?: number }) {
+export function Orbit({ size }: { size: number }) {
   return (
     <span aria-hidden className="orbit" style={{ width: size, height: size }}>
       <span className="orbit-planet" />

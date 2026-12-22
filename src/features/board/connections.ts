@@ -10,6 +10,8 @@ const NORMALS: Record<Side, Point> = {
 
 export const CONNECTION_SIDES = ["top", "right", "bottom", "left"] as const satisfies readonly Side[];
 
+export const ARROW_HEAD = 9;
+
 export interface Linking {
   from: string;
   side: Side;
@@ -149,9 +151,7 @@ function routeAround(items: [Item, Item], start: Point, a: Point, b: Point, end:
       const before = route[i];
       const after = route[i + 2];
       const radius = Math.min(clearance / 2, distance(before, point) * 0.4, distance(after, point) * 0.4);
-      const round = (other: Point) =>
-        shift(point, { x: other.x - point.x, y: other.y - point.y }, radius / (distance(point, other) || 1));
-      return `L${xy(round(before))} Q${xy(point)} ${xy(round(after))}`;
+      return `L${rounded(before, point, after, radius)}`;
     })
     .join(" ")} L${xy(end)}`;
   let longest = 0;
@@ -164,6 +164,12 @@ function routeAround(items: [Item, Item], start: Point, a: Point, b: Point, end:
     middle = { x: (previous.x + point.x) / 2, y: (previous.y + point.y) / 2 };
   }
   return { shaft, middle };
+}
+
+function rounded(before: Point, point: Point, after: Point, radius: number) {
+  const toward = (other: Point) =>
+    xy(shift(point, { x: other.x - point.x, y: other.y - point.y }, radius / (distance(point, other) || 1)));
+  return `${toward(before)} Q${xy(point)} ${toward(after)}`;
 }
 
 export function connectionPaths(
@@ -186,13 +192,15 @@ export function connectionPaths(
   const base = shift(end, unit, head);
   const b = shift(base, unit, bend * 0.65);
   const across = { x: -unit.y, y: unit.x };
+  const [left, right] = [shift(base, across, head * 0.54), shift(base, across, -head * 0.54)];
+  const radius = head * 0.26;
   const route = (target && routeAround([from, target], start, a, b, base, head * 2.5)) || {
     shaft: `M${xy(start)} C${xy(a)} ${xy(b)} ${xy(base)}`,
     middle: { x: (start.x + 3 * (a.x + b.x) + base.x) / 8, y: (start.y + 3 * (a.y + b.y) + base.y) / 8 },
   };
   return {
     ...route,
-    arrow: `M${xy(end)} L${xy(shift(base, across, head * 0.46))} L${xy(shift(base, across, -head * 0.46))} Z`,
+    arrow: `M${rounded(right, end, left, radius)} L${rounded(end, left, right, radius)} L${rounded(left, right, end, radius)} Z`,
     anchor: destination?.at,
   };
 }

@@ -4,7 +4,7 @@ const MIN_SCALE = 0.2;
 export const MAX_SCALE = 2;
 
 const FIT_PADDING = { side: 72, bottom: 136 };
-const DOTS = { world: 24, min: 18 };
+const DOTS = { world: 20, min: 10 };
 
 interface Size {
   width: number;
@@ -18,7 +18,6 @@ export const zoomPercent = (scale: number) => Math.round(100 * clamp(scale, MIN_
 
 export const pixelDensity = (scale: number) => 2 ** (Math.ceil(Math.log2(scale * window.devicePixelRatio) * 2) / 2);
 
-// https://d3js.org/d3-zoom#zoom_wheelDelta
 export function wheelFactor({ deltaMode, deltaY, ctrlKey }: Pick<WheelEvent, "deltaMode" | "deltaY" | "ctrlKey">) {
   const unit = deltaMode === 1 ? 0.05 : deltaMode === 2 ? 1 : 0.002;
   return 2 ** (-deltaY * unit * (ctrlKey ? 10 : 1));
@@ -56,15 +55,8 @@ export function zoomBetween(a: Viewport, b: Viewport, k: number): Viewport {
   return { scale: a.scale * Math.exp(logRatio * k), x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
-export function dotGrid(view: Viewport) {
-  const step = DOTS.world * 2 ** Math.ceil(Math.log2(DOTS.min / (DOTS.world * view.scale))) * view.scale;
-  // Keep the tile size fixed so zoom only changes the grid transform and opacity.
-  const tile = 2 * step;
-  const wrap = (value: number) => ((value % tile) + tile) % tile;
+export function dotGrid({ scale }: Viewport) {
+  const step = DOTS.world * 2 ** Math.ceil(Math.log2(DOTS.min / (DOTS.world * scale))) * scale;
   const t = (step - DOTS.min) / DOTS.min;
-  return {
-    transform: `translate(${wrap(view.x) - step}px, ${wrap(view.y) - step}px) scale(${step / DOTS.min})`,
-    tile: `${DOTS.min * 2}px`,
-    fade: t * t * (3 - 2 * t),
-  };
+  return { step, fade: t * t * (3 - 2 * t) };
 }
