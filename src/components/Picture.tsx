@@ -4,6 +4,8 @@ import { srcOf } from "../lib/images";
 import type { Reference } from "../types";
 import { ImagePlaceholder } from "./ImagePlaceholder";
 
+const SWIFT_LOAD_MS = 200;
+
 interface Props {
   reference: Reference;
   resolution?: number | "original";
@@ -14,8 +16,9 @@ interface Props {
 }
 
 export function Picture({ reference, resolution = 0, alt = "", loading, fit = "cover", onSize }: Props) {
+  const [mounted] = useState(() => performance.now());
   const [failed, setFailed] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState<{ url: string; longSide: number }>();
+  const [loaded, setLoaded] = useState<{ url: string; longSide: number; late: boolean }>();
   const [fullSize, setFullSize] = useState<string>();
 
   const original = srcOf(reference.imageUrl);
@@ -38,11 +41,15 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={({ currentTarget }) => {
-            setLoaded({ url: source, longSide: Math.max(currentTarget.naturalWidth, currentTarget.naturalHeight) });
+            setLoaded({
+              url: source,
+              longSide: Math.max(currentTarget.naturalWidth, currentTarget.naturalHeight),
+              late: performance.now() - mounted > SWIFT_LOAD_MS,
+            });
             onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
           }}
           onError={() => fail(source)}
-          className={`relative size-full transition-opacity ${className} ${shown ? "opacity-100" : "opacity-0"}`}
+          className={`relative size-full ${className} ${shown ? (loaded.late ? "animate-develop" : "") : "opacity-0"}`}
         />
       )}
       {sharp && original && original !== source && !failed.includes(original) && (

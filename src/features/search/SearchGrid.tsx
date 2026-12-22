@@ -3,13 +3,13 @@ import { Icon } from "../../components/Icon";
 import { Picture } from "../../components/Picture";
 import { startDrag } from "../../lib/drag";
 import { hasImageSize } from "../../lib/library";
-import type { Point, Reference } from "../../types";
+import type { Reference } from "../../types";
 import { PIN } from "../board/pins";
 
 interface Props {
   pages: Reference[][];
   placed: Set<string>;
-  onPlace(ref: Reference, from: Point): void;
+  onPlace(ref: Reference, card: HTMLElement): void;
   onMeasure(id: string, width: number, height: number): void;
   onNearEnd?(): void;
 }
@@ -79,8 +79,8 @@ function ResultPage({
     <div role="group" aria-label={label} className="grid grid-cols-2 gap-3 px-3 pt-2 pb-3 last:pb-9">
       {columns.map((column, index) => (
         <ul key={index} className="space-y-3 first:col-span-2">
-          {column.map((ref) => (
-            <li key={ref.id}>
+          {column.map((ref, row) => (
+            <li key={ref.id} {...(row < 4 && cascade(index && 2 * row + index))}>
               <Result reference={ref} added={placed.has(ref.id)} onPlace={onPlace} onMeasure={onMeasure} />
             </li>
           ))}
@@ -89,6 +89,11 @@ function ResultPage({
     </div>
   );
 }
+
+const cascade = (step: number) => ({
+  className: "animate-result-in",
+  style: { animationDelay: `${120 + 45 * step}ms` },
+});
 
 function leftColumn(refs: Reference[]) {
   const left = new Set<string>();
@@ -124,9 +129,7 @@ function Result({ reference, added, onPlace, onMeasure }: ResultProps) {
       }}
       onDragEnd={() => setDragging(false)}
       onClick={(event) => {
-        if (added) return;
-        const box = event.currentTarget.getBoundingClientRect();
-        onPlace(reference, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+        if (!added) onPlace(reference, event.currentTarget);
       }}
       className={`pin-paper relative block w-full touch-manipulation rounded-3xl transition-[translate,box-shadow] ${added || !sized ? "cursor-default" : "cursor-grab hover:-translate-y-0.5 active:cursor-grabbing"} ${dragging ? "opacity-40" : ""}`}
       style={{ padding: PIN.frame }}
@@ -143,7 +146,7 @@ function Result({ reference, added, onPlace, onMeasure }: ResultProps) {
         />
       </span>
       {added && (
-        <span aria-hidden className="pointer-events-none absolute top-0 right-0 animate-appear">
+        <span aria-hidden className="pointer-events-none absolute top-0 right-0 animate-seal">
           <Icon name="check" size={24} />
         </span>
       )}

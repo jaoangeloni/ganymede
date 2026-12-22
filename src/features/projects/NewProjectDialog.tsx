@@ -12,8 +12,7 @@ export function NewProjectDialog({ onCreate, onClose }: { onCreate(name: string)
           onSubmit={(event) => {
             event.preventDefault();
             if (!name.trim()) return;
-            close();
-            onCreate(name);
+            close(() => onCreate(name));
           }}
         >
           <TextField
@@ -26,7 +25,7 @@ export function NewProjectDialog({ onCreate, onClose }: { onCreate(name: string)
             className="mt-4 w-full"
           />
           <div className={dialogActions}>
-            <button type="button" data-variant="quiet" className="action-button" onClick={close}>
+            <button type="button" data-variant="quiet" className="action-button" onClick={() => close()}>
               Cancel
             </button>
             <button type="submit" disabled={!name.trim()} className="action-button">

@@ -14,6 +14,8 @@ interface Props {
 
 export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props) {
   const [query, setQuery] = useState("");
+  const [circling, setCircling] = useState(false);
+  if (busy && !circling) setCircling(true);
 
   return (
     <form
@@ -21,6 +23,8 @@ export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props)
       aria-label="Find images"
       data-search
       data-hero={hero || undefined}
+      data-searching={circling || undefined}
+      onAnimationIteration={() => !busy && setCircling(false)}
       className="reference-search window-panel absolute z-30 flex items-center gap-2 rounded-full p-2 pl-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -56,9 +60,14 @@ export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props)
         aria-controls="search-results"
         aria-busy={busy || undefined}
         disabled={busy}
-        className="action-button w-24"
+        className={`action-button ${busy ? "w-9" : "w-24"}`}
       >
-        {busy ? <Orbit size={24} /> : "Search"}
+        <span className={`transition-opacity duration-(--base) ${busy ? "opacity-0" : ""}`}>Search</span>
+        {busy && (
+          <span className="absolute animate-fade-in">
+            <Orbit size={24} />
+          </span>
+        )}
       </button>
     </form>
   );

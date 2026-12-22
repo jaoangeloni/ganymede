@@ -37,7 +37,7 @@ export function ProjectCard({ space, refs, onOpen }: Props) {
       ) : (
         <ElementIcons
           size={32}
-          className="aspect-9/8 items-center transition-[translate] duration-(--base) group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
+          className="aspect-9/8 items-center transition-[translate] duration-(--slow) ease-soft group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
         />
       )}
       <span

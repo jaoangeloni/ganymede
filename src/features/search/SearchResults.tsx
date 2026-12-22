@@ -3,14 +3,14 @@ import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { noticeAction } from "../../components/Notice";
 import { Orbit } from "../../components/Orbit";
-import type { Point, Reference } from "../../types";
+import type { Reference } from "../../types";
 import { SearchGrid } from "./SearchGrid";
 import type { Search } from "./useReferenceSearch";
 
 interface Props {
   search: Search;
   placed: Set<string>;
-  onPlace(ref: Reference, from: Point): void;
+  onPlace(ref: Reference, card: HTMLElement): void;
   onMeasure(id: string, width: number, height: number): void;
   onLoadMore(): void;
   onClose(): void;

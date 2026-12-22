@@ -115,7 +115,7 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
           search={search}
           placed={new Set(space.board.pins.map((pin) => pin.refId))}
           onLoadMore={loadMore}
-          onPlace={(ref, from) => board.current?.placeReference(ref, from)}
+          onPlace={(ref, card) => board.current?.placeReference(ref, card)}
           onMeasure={measure}
           onClose={() => {
             clear();

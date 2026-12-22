@@ -4,6 +4,7 @@ import { IconButton } from "../../components/IconButton";
 import { Picture } from "../../components/Picture";
 import { openExternal } from "../../lib/api";
 import { siteOf } from "../../lib/library";
+import { animate, leave } from "../../lib/motion";
 import { closest } from "../../lib/platform";
 import type { Reference } from "../../types";
 
@@ -15,6 +16,20 @@ interface Props {
 }
 
 const SWAP_PX = 28;
+
+const thumbOf = (id: string) => document.querySelector<HTMLElement>(`[data-pin="${CSS.escape(id)}"] .print-image`);
+
+function travel(id: string, dialog: Element, direction: "open" | "close") {
+  const [thumb, large] = [thumbOf(id), dialog.querySelector("[data-image]")];
+  if (!thumb || !large) return;
+  const [to, from] = [thumb.getBoundingClientRect(), large.getBoundingClientRect()];
+  const x = to.x + to.width / 2 - from.x - from.width / 2;
+  const y = to.y + to.height / 2 - from.y - from.height / 2;
+  const frames = [{ transform: `translate(${x}px, ${y}px) scale(${to.width / from.width})` }, { transform: "none" }];
+  return direction === "open"
+    ? animate(large, frames, 540, "soft")
+    : animate(large, frames.reverse(), 360, "glide", { fill: "forwards" });
+}
 
 function Large({ reference, direction }: { reference: Reference; direction: number }) {
   const ratio = reference.width / reference.height || 1;
@@ -43,11 +58,30 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
     seen.current = { index, direction: Math.abs(step) > 1 ? -Math.sign(step) : Math.sign(step) };
   }
 
+  const id = reference.id;
   useLayoutEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
+    const element = dialog.current;
+    if (!element || element.open) return;
+    element.showModal();
+    travel(id, element, "open");
+  }, [id]);
 
-  if (!reference) return null;
+  useLayoutEffect(() => {
+    const thumb = thumbOf(id);
+    if (!thumb) return;
+    thumb.style.visibility = "hidden";
+    return () => {
+      thumb.style.visibility = "";
+    };
+  }, [id]);
+
+  async function close() {
+    const element = dialog.current;
+    if (!element || element.hasAttribute("data-leaving")) return;
+    await Promise.allSettled([travel(id, element, "close")?.finished, leave(element)]);
+    onClose();
+  }
+
   const origin = siteOf(reference) || (reference.source === "local" ? "Local file" : "");
 
   const step = (by: number) => onIndex((index + by + count) % count);
@@ -60,16 +94,16 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
       onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        void close();
       }}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") step(-1);
         if (event.key === "ArrowRight") step(1);
       }}
       onClick={(event) => {
-        if (!closest(event.target, "button, [data-image]")) onClose();
+        if (!closest(event.target, "button, [data-image]")) void close();
       }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-black/90 p-0 text-fg open:flex"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-transparent p-0 text-fg backdrop:animate-dim-in backdrop:bg-black/90 open:flex data-leaving:backdrop:animate-dim-out"
     >
       <div className="flex min-h-0 flex-1 items-center gap-4 px-4 pt-12">
         <IconButton
@@ -78,7 +112,7 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
           label="Previous"
           hidden={count < 2}
           onClick={() => step(-1)}
-          className="size-10"
+          className="size-10 animate-fade-in in-data-leaving:animate-fade-out"
         />
         <div className="grid h-full min-w-0 flex-1 place-items-center" style={{ containerType: "size" }}>
           <Large key={reference.id} reference={reference} direction={seen.current.direction} />
@@ -89,11 +123,11 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
           label="Next"
           hidden={count < 2}
           onClick={() => step(1)}
-          className="size-10"
+          className="size-10 animate-fade-in in-data-leaving:animate-fade-out"
         />
       </div>
 
-      <footer className="flex items-center gap-4 px-8 py-5">
+      <footer className="flex animate-fade-in items-center gap-4 px-8 py-5 in-data-leaving:animate-fade-out">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate font-display text-xl leading-none font-semibold tracking-tight">
             {reference.title ?? reference.alt ?? "Untitled"}
@@ -124,8 +158,8 @@ export function Preview({ refs, index, onIndex, onClose }: Props) {
         size={20}
         label="Close"
         autoFocus
-        onClick={onClose}
-        className="absolute top-3 right-3 size-10"
+        onClick={() => void close()}
+        className="absolute top-3 right-3 size-10 animate-fade-in in-data-leaving:animate-fade-out"
       />
     </dialog>
   );

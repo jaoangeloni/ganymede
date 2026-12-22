@@ -8,11 +8,6 @@ import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
 
-export interface ReferenceArrival {
-  id: string;
-  from?: Point;
-}
-
 interface SceneProps {
   scene: ReturnType<typeof boardItems>;
   links: BoardLink[];
@@ -26,8 +21,7 @@ interface SceneProps {
   linking: Linking | null;
   draft: Box | null;
   noteAim: Point | null;
-  arrival: ReferenceArrival | null;
-  finishArrival(arrival: ReferenceArrival): void;
+  scanning?: string;
   finishText(id: string, text: string): void;
   selectItem(id: string, extend: boolean): void;
   onImageSize(id: string, width: number, height: number): void;
@@ -46,8 +40,7 @@ export function BoardScene({
   linking,
   draft,
   noteAim,
-  arrival,
-  finishArrival,
+  scanning,
   finishText,
   selectItem,
   onImageSize,
@@ -58,7 +51,11 @@ export function BoardScene({
   const depthOf = (id: string) => 2 * (stacking.get(id) ?? 0);
   const raised = 2 * items.length + 1;
   return (
-    <div className="absolute top-0 left-0" style={{ translate: `${view.x}px ${view.y}px` }}>
+    <div
+      data-single={selection.length === 1 || undefined}
+      className="absolute top-0 left-0"
+      style={{ translate: `${view.x}px ${view.y}px` }}
+    >
       <div
         className="relative isolate origin-top-left"
         style={{
@@ -80,12 +77,6 @@ export function BoardScene({
           const item = live?.get(original.id) ?? original;
           const reference = refs[original.id];
           const held = live?.has(original.id) ?? false;
-          const arriving = arrival?.id === item.id ? arrival : null;
-          const from = arriving?.from;
-          const offset = from && {
-            x: (from.x - view.x) / view.scale - item.x - item.w / 2,
-            y: (from.y - view.y) / view.scale - item.y - item.h / 2,
-          };
           return (
             <ItemNode
               key={original.id}
@@ -107,13 +98,9 @@ export function BoardScene({
               connecting={!!linking}
               pixels={reference?.imageUrl === reference?.thumbUrl ? 0 : pixels}
               zoom={
-                picked.has(item.id) || arriving || item.kind === "shape" || linking?.to?.id === item.id
-                  ? view.scale
-                  : undefined
+                picked.has(item.id) || item.kind === "shape" || linking?.to?.id === item.id ? view.scale : undefined
               }
-              arrival={arriving}
-              offset={offset}
-              finishArrival={finishArrival}
+              scanning={scanning === item.id}
               onText={finishText}
               onSelect={selectItem}
               onImageSize={onImageSize}
@@ -180,9 +167,7 @@ interface NodeProps {
   connecting: boolean;
   pixels: number;
   zoom?: number;
-  arrival: ReferenceArrival | null;
-  offset?: Point;
-  finishArrival(arrival: ReferenceArrival): void;
+  scanning: boolean;
   onText(id: string, text: string): void;
   onSelect(id: string, extend: boolean): void;
   onImageSize(id: string, width: number, height: number): void;
@@ -201,9 +186,7 @@ const ItemNode = memo(function ItemNode({
   connecting,
   pixels,
   zoom,
-  arrival,
-  offset,
-  finishArrival,
+  scanning,
   onText,
   onSelect,
   onImageSize,
@@ -224,11 +207,7 @@ const ItemNode = memo(function ItemNode({
         event.preventDefault();
         onSelect(item.id, event.shiftKey);
       }}
-      onAnimationEnd={(event) => {
-        if (arrival && event.target === event.currentTarget && event.animationName === "pin-settle")
-          finishArrival(arrival);
-      }}
-      className={`group absolute top-0 left-0 animate-place rounded-(--corner) will-change-transform ${offset ? "pin-transfer" : ""} ${arrival ? "pin-arrival" : ""}`}
+      className="group absolute top-0 left-0 rounded-(--corner) will-change-transform data-leaving:animate-burst"
       style={{
         translate: `${item.x}px ${item.y}px`,
         width: item.w,
@@ -236,13 +215,12 @@ const ItemNode = memo(function ItemNode({
         "--corner": cornerOf(item),
         zIndex: z,
         "--zoom": zoom,
-        animationDelay: editing || arrival ? undefined : `${Math.min(z, 6) * 16}ms`,
-        "--arrival-x": offset && `${offset.x}px`,
-        "--arrival-y": offset && `${offset.y}px`,
       }}
     >
       <div
-        className={`absolute inset-0 rounded-[inherit] ${instant ? "" : "transition-[rotate] duration-(--base)"}`}
+        data-lifted={(lifted && !instant) || undefined}
+        data-still={instant || undefined}
+        className="board-paper absolute inset-0 rounded-[inherit]"
         style={{
           rotate: `${item.angle}deg`,
           "--fold": `${Math.round(item.w * NOTE.fold)}px`,
@@ -292,6 +270,7 @@ const ItemNode = memo(function ItemNode({
                     !hasImageSize(reference) ? (width, height) => onImageSize(reference.id, width, height) : undefined
                   }
                 />
+                {scanning && <span aria-hidden className="sheen" />}
               </div>
             )
           )}

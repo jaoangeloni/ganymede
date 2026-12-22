@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -19,7 +20,8 @@ import type { ImageImport } from "../../lib/images";
 import { isReferenceDrag } from "../../lib/drag";
 import { newId } from "../../lib/library";
 import { fitBounds, MAX_SCALE, visibleArea, zoomAt } from "./camera";
-import { closest, reduceMotion } from "../../lib/platform";
+import { ghost, leave } from "../../lib/motion";
+import { closest } from "../../lib/platform";
 import { Orbit } from "../../components/Orbit";
 import type { Action } from "../../state";
 import type { BoardLink, Box, Point, Reference, Space, Viewport } from "../../types";
@@ -30,20 +32,22 @@ import { type Restack, restack } from "./pins";
 import { useBoardMenu } from "./hooks/useBoardMenu";
 import { useBoardItems } from "./hooks/useBoardItems";
 import { useBoardImport } from "./hooks/useBoardImport";
-import { BoardScene, type ReferenceArrival } from "./components/BoardScene";
+import { BoardScene } from "./components/BoardScene";
 import { DotGrid } from "./components/DotGrid";
 import { EmptyBoard } from "./components/EmptyBoard";
 import { FontSize, ItemTools, ShapeStyle } from "./components/ItemTools";
 import { SizeLabel } from "./components/SizeLabel";
 import { ARROW_HEAD, connectionPaths } from "./connections";
+import { enterItems, enterLink, lift, type Origin } from "./entrance";
 import { boardItems, extentOf } from "./geometry";
 
 const LAYER_KEYS: Record<string, Restack> = { "]": "forward", "[": "backward", "}": "front", "{": "back" };
 const TOOLS_LABEL = { pin: "Image tools", note: "Note tools", shape: "Rectangle tools" };
+const MAX_ANIMATED_REMOVALS = 40;
 const CANVAS_CONTROLS = "[data-search]:not([data-hero]), [role=toolbar]";
 
 export interface BoardActions {
-  placeReference(ref: Reference, from: Point): void;
+  placeReference(ref: Reference, card: HTMLElement): void;
   focusSearch(): void;
   focusCanvas(): void;
   removeItems(ids: string[]): void;
@@ -100,13 +104,9 @@ export function Board({
   const edits = useBoardItems(space.board, refs, dispatch);
   const [tool, setTool] = useState<Tool>("select");
   const [dropping, setDropping] = useState(false);
-  const [arrival, setArrival] = useState<ReferenceArrival | null>(null);
   const [quietRemoval, setQuietRemoval] = useState<string>();
   const searchInput = useRef<HTMLInputElement>(null);
 
-  const finishArrival = useCallback((finished: ReferenceArrival) => {
-    setArrival((current) => (current === finished ? null : current));
-  }, []);
   const measureImage = useCallback(
     (id: string, width: number, height: number) => {
       dispatch({ type: "ref-sized", id, width, height });
@@ -124,19 +124,30 @@ export function Board({
   const itemOf = (id: string) => byId.get(id);
   const links = space.board.links ?? [];
 
+  const known = useRef<Set<string>>(null);
+  const origin = useRef<Origin>(undefined);
+  useLayoutEffect(() => {
+    const canvas = surface.current;
+    const before = known.current;
+    known.current = new Set([...items, ...links].map(({ id }) => id));
+    if (!canvas || !before) return;
+    const added = items.filter(({ id }) => !before.has(id));
+    if (added.length) enterItems(canvas, added, origin.current);
+    for (const link of links) {
+      const [from, to] = [byId.get(link.from), byId.get(link.to)];
+      if (from && to && !before.has(link.id)) enterLink(canvas, link, from, to, view.scale);
+    }
+    origin.current = undefined;
+  });
+
   const remove = (ids: string[]) => {
     setSelection((current) => current.filter((id) => !ids.includes(id)));
-    const papers = reduceMotion()
-      ? []
-      : ids.flatMap((id) => surface.current?.querySelector(`[data-pin="${CSS.escape(id)}"] > div`) ?? []);
-    if (!papers.length) return edits.remove(ids);
-
-    const leaving = papers.map(
-      (paper) =>
-        paper.animate({ opacity: [1, 0], scale: [1, 0.92] }, { duration: 160, easing: "ease-in", fill: "forwards" })
-          .finished,
-    );
-    void Promise.allSettled(leaving).then(() => edits.remove(ids));
+    const gone = new Set(ids);
+    for (const { id, from, to } of links) if (gone.has(from) || gone.has(to)) gone.add(id);
+    if (gone.size > MAX_ANIMATED_REMOVALS) return edits.remove(ids);
+    const nodes = document.querySelectorAll<HTMLElement>("[data-pin], [data-link], [data-row]");
+    const leaving = [...nodes].filter(({ dataset }) => gone.has(dataset.pin ?? dataset.link ?? dataset.row ?? ""));
+    void leave(...leaving).then(() => edits.remove(ids));
   };
 
   const discard = (ids: string[]) => {
@@ -174,7 +185,8 @@ export function Board({
     setSelection([edits.addNote(center)]);
     setTool("select");
   };
-  const addShape = (box: Box) => {
+  const addShape = (box: Box, drawn?: boolean) => {
+    if (drawn) origin.current = "drawn";
     setSelection([edits.addShape(box)]);
     setTool("select");
   };
@@ -249,23 +261,23 @@ export function Board({
       y: (area.height / 2 - view.y) / view.scale,
     };
   };
-  const add = (images: Reference[], at: Point, from?: Point, placementArea?: Pick<Box, "w" | "h">) => {
-    if (images.length === 1 && !byId.has(images[0].id)) setArrival({ id: images[0].id, from });
+  const add = (images: Reference[], at: Point, placementArea?: Pick<Box, "w" | "h">) => {
+    origin.current ??= at;
     dispatch({ type: "refs-added", spaceId: space.id, refs: images, at, placementArea });
   };
   useImperativeHandle(ref, () => ({
     focusSearch,
     focusCanvas,
     removeItems: remove,
-    placeReference: (reference, from) => {
+    placeReference: (reference, card) => {
       const canvas = surface.current;
-      if (!canvas) return;
-      const box = canvas.getBoundingClientRect();
+      if (!canvas || byId.has(reference.id)) return;
+      origin.current = lift(card);
       const area = visibleArea(canvas);
       const at = centerOfView();
       const w = area.width / view.scale;
       const h = area.height / view.scale;
-      add([reference], at, { x: from.x - box.left, y: from.y - box.top }, { w, h });
+      add([reference], at, { w, h });
     },
   }));
   const { importing, fromFiles, fromDrop } = useBoardImport({
@@ -376,14 +388,14 @@ export function Board({
         linking={linking}
         draft={draft}
         noteAim={tool === "note" ? aim : null}
-        arrival={arrival}
-        finishArrival={finishArrival}
+        scanning={similarBusy}
         finishText={edits.finishText}
         selectItem={selectItem}
         onImageSize={measureImage}
       />
       {selected && (
         <ItemTools
+          key={selected.id}
           label={TOOLS_LABEL[selected.kind]}
           position={edgeOf(selected, "y0")}
           editing={edits.editing === selected.id}
@@ -408,13 +420,21 @@ export function Board({
           )}
         </ItemTools>
       )}
-      {linkTools && <ItemTools label="Connection tools" position={linkTools} onRemove={() => discard(selection)} />}
+      {linkTools && (
+        <ItemTools
+          key={selection[0]}
+          label="Connection tools"
+          position={linkTools}
+          onRemove={() => discard(selection)}
+        />
+      )}
       {sized && <SizeLabel box={sized} position={edgeOf(sized, "y1")} />}
       {!items.length && <EmptyBoard onImport={fromFiles} />}
       {dropping && (
         <div
+          ref={ghost}
           aria-hidden
-          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-fade-in rounded-3xl border-2 border-dashed border-primary bg-primary/10"
+          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-zone-in rounded-3xl border-2 border-dashed border-primary bg-primary/10 data-leaving:animate-zone-out"
         />
       )}
       <p role="status" className="sr-only">
@@ -448,7 +468,10 @@ export function Board({
       )}
       <NoticeStack>
         {importing && !dropping && (
-          <span className="floating-panel grid size-11 animate-rise-in place-items-center rounded-full">
+          <span
+            ref={ghost}
+            className="floating-panel grid size-11 animate-drop-in place-items-center rounded-full data-leaving:absolute data-leaving:animate-drop-out"
+          >
             <Orbit size={24} />
           </span>
         )}

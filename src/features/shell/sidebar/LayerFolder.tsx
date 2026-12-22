@@ -1,6 +1,7 @@
-import { useId, useState, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
+import { animate } from "../../../lib/motion";
 import type { BoardFolder } from "../../../types";
 import { LayerNameField } from "./LayerNameField";
 
@@ -35,22 +36,34 @@ export function LayerFolder({
 }: Props) {
   const [expanded, setExpanded] = useState(true);
   const contents = useId();
+  const list = useRef<HTMLUListElement>(null);
   const icon = <Icon name="folder" size={20} />;
+
+  function toggle() {
+    setExpanded(!expanded);
+    if (expanded) return;
+    [...(list.current?.children ?? [])].forEach((row, i) =>
+      animate(row, [{ opacity: 0, transform: "translateY(-12px)" }, {}], 420, "soft", {
+        delay: 40 * Math.min(i + 1, 10),
+      }),
+    );
+  }
 
   return (
     <>
       <div
-        data-layer-row={folder.id}
-        className={`flex h-8 min-w-0 items-center gap-1 rounded-xl ${selected === "mixed" ? "bg-primary/10" : selected ? "glass-selected" : "glass-hover"}`}
+        data-row={folder.id}
+        data-expanded={expanded || undefined}
+        className={`flex h-8 min-w-0 items-center gap-1 rounded-xl data-leaving:animate-row-out ${selected === "mixed" ? "bg-primary/10" : selected ? "glass-selected" : "glass-hover"}`}
       >
         <IconButton
           icon="right"
           label={`${expanded ? "Collapse" : "Expand"} ${folder.name}`}
           aria-expanded={expanded}
           aria-controls={contents}
-          onClick={() => setExpanded(!expanded)}
+          onClick={toggle}
           size={12}
-          className={`size-6 bg-none shadow-none [&_svg]:transition-transform ${expanded ? "[&_svg]:rotate-90" : ""}`}
+          className={`size-6 before:hidden [&>svg]:transition-[rotate] [&>svg]:duration-480 [&>svg]:ease-soft ${expanded ? "[&>svg]:rotate-90" : ""}`}
         />
         {editing ? (
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -86,8 +99,9 @@ export function LayerFolder({
         )}
         <span className="grid w-8 shrink-0 place-items-center text-xs text-muted tabular-nums">{count}</span>
       </div>
-      <div className="folder-contents" data-open={expanded || undefined} inert={!expanded}>
+      <div className="folder-contents" inert={!expanded}>
         <ul
+          ref={list}
           id={contents}
           className="ml-3 min-h-0 space-y-0.5 overflow-hidden border-l border-line pl-[7px] [&>li:first-child]:mt-0.5"
         >

@@ -44,7 +44,7 @@ interface Options {
   tool: Tool;
   spaceHeld: boolean;
   onNote(center: Point): void;
-  onShape(box: Box): void;
+  onShape(box: Box, drawn?: boolean): void;
   onLink(from: string, to: string, side: Side, toSide: Side): void;
   onMove(items: Item[]): void;
 }
@@ -229,7 +229,7 @@ export function useBoardGestures({
       if (event.type !== "pointerup") return;
       if (!drag.moved) return onShape(shapeAt(drag.from));
       const box = drawShape(drag.from, worldOf(event), event);
-      if (Math.min(box.w, box.h) >= SHAPE.min) onShape(box);
+      if (Math.min(box.w, box.h) >= SHAPE.min) onShape(box, true);
       return;
     }
     if (drag.kind === "link") {

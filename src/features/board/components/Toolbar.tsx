@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+import { animate, easing } from "../../../lib/motion";
 import { MOD } from "../../../lib/platform";
 import type { IconName } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
@@ -13,6 +15,8 @@ export type Tool = (typeof TOOLS)[number]["id"];
 export const toolForKey = (key: string) => TOOLS.find((tool) => tool.key === key)?.id;
 
 const ZOOM_STEP = 1.25;
+const BUTTON = 34;
+const STEP = BUTTON + 2;
 
 export function viewShortcut(key: string, onFit: () => void, onZoom: (factor?: number) => void): boolean {
   const keys: Record<string, () => void> = {
@@ -36,6 +40,31 @@ interface Props {
 
 export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
   const index = TOOLS.findIndex((item) => item.id === tool);
+  const marker = useRef<HTMLSpanElement>(null);
+  const previous = useRef(index);
+
+  useLayoutEffect(() => {
+    const [from, to] = [previous.current * STEP, index * STEP];
+    previous.current = index;
+    if (from === to || !marker.current) return;
+    animate(
+      marker.current,
+      [
+        { translate: `0 ${from}px`, height: `${BUTTON}px`, easing: "ease-in-out" },
+        {
+          translate: `0 ${Math.min(from, to)}px`,
+          height: `${BUTTON + Math.abs(to - from)}px`,
+          offset: 0.34,
+          easing: easing("soft"),
+        },
+        { translate: `0 ${to}px`, height: `${BUTTON}px` },
+      ],
+      520,
+      "linear",
+    );
+    const icon = marker.current.parentElement?.querySelector("[aria-pressed=true] > .icon");
+    if (icon) animate(icon, [{ scale: 0.6 }, { scale: 1 }], 620, "jelly", { delay: 120 });
+  }, [index]);
 
   return (
     <div className="pointer-events-none absolute inset-y-2 left-(--left) z-30 flex items-center-safe transition-[left] duration-(--base)">
@@ -47,9 +76,10 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
       >
         <div className="relative flex flex-col gap-0.5">
           <span
+            ref={marker}
             aria-hidden
-            className="glass-selected absolute size-8.5 rounded-full transition-[translate] duration-(--base)"
-            style={{ translate: `0 calc(${index} * (100% + 2px))` }}
+            className="glass-selected absolute size-8.5 rounded-full"
+            style={{ translate: `0 ${index * STEP}px` }}
           />
           {TOOLS.map(({ id, icon, label, key }) => (
             <IconButton
@@ -86,9 +116,9 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
           onClick={zoom.onActual}
           data-tooltip={`Actual size (${MOD}0)`}
           aria-label={`Zoom ${zoomPercent(zoom.scale)}%, reset to actual size`}
-          className="icon-button glass-hover h-6.5 w-8.5 rounded-full text-xs text-muted tabular-nums hover:text-fg"
+          className="icon-button h-6.5 w-8.5 rounded-full text-xs text-muted tabular-nums hover:text-fg"
         >
-          {zoomPercent(zoom.scale)}%
+          <span>{zoomPercent(zoom.scale)}%</span>
         </button>
       </div>
     </div>

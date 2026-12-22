@@ -11,6 +11,7 @@ import { ContextMenu } from "../../../components/ContextMenu";
 import { ElementIcons } from "../../../components/ElementIcons";
 import { Icon } from "../../../components/Icon";
 import { IconButton } from "../../../components/IconButton";
+import { Reflow } from "../../../components/Reflow";
 import { isFromWeb, newId } from "../../../lib/library";
 import { closest, isEditable } from "../../../lib/platform";
 import type { Action } from "../../../state";
@@ -57,8 +58,8 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
   const selected = selection.filter((id) => itemIds.has(id));
 
   function openMenu(target: EventTarget, at?: Point) {
-    const row = closest(target, "[data-layer-row]");
-    const id = row?.dataset.layerRow;
+    const row = closest(target, "[data-row]");
+    const id = row?.dataset.row;
     if (!row || !id || isEditable(target)) return false;
     const { left, bottom } = row.getBoundingClientRect();
     setMenu({
@@ -197,9 +198,9 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
     return (
       <li
         key={item.id}
-        data-layer-row={item.id}
+        data-row={item.id}
         {...dropOn(folderId, item.id)}
-        className={`group relative flex h-8 min-w-0 items-center rounded-xl ${isSelected ? "glass-selected" : "glass-hover"}`}
+        className={`group relative flex h-8 min-w-0 items-center rounded-xl data-leaving:animate-row-out ${isSelected ? "glass-selected" : "glass-hover"}`}
       >
         {dropLine(item.id)}
         {renaming ? (
@@ -259,7 +260,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             label={`Rename ${label}`}
             size={14}
             onClick={beginRename}
-            className="bg-none opacity-0 shadow-none group-focus-within:opacity-100 group-hover:opacity-100 hover:brightness-110"
+            className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 before:hidden hover:brightness-110"
           />
         )}
       </li>
@@ -284,7 +285,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
         <IconButton ref={newFolder} icon="plus" label="New folder" onClick={() => createFolder(selected)} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-auto px-2 pt-1 pb-1">
-        <ul className="space-y-0.5">
+        <Reflow className="space-y-0.5">
           {folders.map((folder) => {
             const children = grouped.get(folder.id) ?? [];
             const ids = children.map((item) => item.id);
@@ -327,7 +328,7 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
             );
           })}
           {grouped.get(TOP_LEVEL)?.map(renderItem)}
-        </ul>
+        </Reflow>
         {!items.length && !folders.length && (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-16 text-xs text-muted">
             <ElementIcons size={28} />

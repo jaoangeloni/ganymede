@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Dialog, dialogActions } from "../../components/Dialog";
 import { ElementIcons } from "../../components/ElementIcons";
 import { Icon } from "../../components/Icon";
 import { Menu, MenuItem } from "../../components/Menu";
 import { noticeAction } from "../../components/Notice";
+import { Reflow } from "../../components/Reflow";
 import { TextField } from "../../components/TextField";
+import { leave } from "../../lib/motion";
 import type { Reference, Space } from "../../types";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { ProjectCard } from "./ProjectCard";
@@ -32,6 +35,14 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
     ...recent.flatMap((id) => matching.find((space) => space.id === id) ?? []),
     ...matching.filter((space) => !recent.includes(space.id)).reverse(),
   ];
+
+  async function remove(id: string) {
+    const card = hub.current?.querySelector(`[data-row="${CSS.escape(id)}"]`);
+    if (card) await leave(card);
+    flushSync(() => onDelete(id));
+    if (document.activeElement === document.body)
+      hub.current?.querySelector<HTMLElement>("[data-project], .action-button")?.focus();
+  }
 
   const newProject = (
     <button type="button" className="action-button" onClick={() => setCreating(true)}>
@@ -86,12 +97,16 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
           )}
         </header>
         {ordered.length ? (
-          <ul
+          <Reflow
             aria-label="Project list"
             className="-mx-3 mt-3 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-6 sm:-mx-4 sm:mt-6 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-x-4"
           >
             {ordered.map((space) => (
-              <li key={space.id} className="relative min-w-0">
+              <li
+                key={space.id}
+                data-row={space.id}
+                className="relative min-w-0 focus-within:z-10 hover:z-10 data-leaving:animate-shrink"
+              >
                 <ProjectCard space={space} refs={refs} onOpen={() => onOpen(space.id)} />
                 <div className="absolute right-3 bottom-2 sm:right-4">
                   <Menu label={`Actions for ${space.name}`}>
@@ -105,7 +120,7 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
                 </div>
               </li>
             ))}
-          </ul>
+          </Reflow>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-16 text-center">
             {spaces.length ? (
@@ -130,32 +145,19 @@ export function ProjectHub({ spaces, refs, recent, restoreFocus, onOpen, onCreat
       </div>
       {creating && <NewProjectDialog onCreate={onCreate} onClose={() => setCreating(false)} />}
       {deleteProject && (
-        <Dialog
-          title="Delete project?"
-          icon="trash"
-          onClose={() => {
-            setDeleteProject(null);
-            requestAnimationFrame(() => {
-              if (document.activeElement === document.body)
-                hub.current?.querySelector<HTMLElement>("[data-project], .action-button")?.focus();
-            });
-          }}
-        >
+        <Dialog title="Delete project?" icon="trash" onClose={() => setDeleteProject(null)}>
           {(close) => (
             <>
               <p className="mt-1.5 text-muted">“{deleteProject.name}” and its contents will be removed.</p>
               <div className={dialogActions}>
-                <button type="button" autoFocus data-variant="quiet" className="action-button" onClick={close}>
+                <button type="button" autoFocus data-variant="quiet" className="action-button" onClick={() => close()}>
                   Cancel
                 </button>
                 <button
                   type="button"
                   data-variant="danger"
                   className="action-button"
-                  onClick={() => {
-                    onDelete(deleteProject.id);
-                    close();
-                  }}
+                  onClick={() => close(() => void remove(deleteProject.id))}
                 >
                   Delete
                 </button>

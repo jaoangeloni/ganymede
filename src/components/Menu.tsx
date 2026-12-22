@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, type SyntheticEvent, useId, useRef, useState } from "react";
 import { closest } from "../lib/platform";
 import { Icon, type IconName } from "./Icon";
 
@@ -25,7 +25,7 @@ export function Menu({
         popoverTarget={id}
         aria-label={label}
         data-tooltip={label}
-        className="icon-button glass-hover"
+        className="icon-button"
       >
         {trigger}
       </button>
@@ -53,14 +53,35 @@ export function Menu({
           bottom: "auto",
           left: "auto",
           ...position,
-          "--menu-from": position.bottom === undefined ? "-4px" : "4px",
-          transformOrigin: `${position.right === undefined ? "left" : "right"} ${position.bottom === undefined ? "top" : "bottom"}`,
+          transformOrigin: `${position.right === undefined ? "16px" : "calc(100% - 16px)"} ${position.bottom === undefined ? "top" : "bottom"}`,
         }}
         className="menu-popover floating-panel pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-48 overflow-auto rounded-2xl p-1 text-fg open:animate-menu-in"
       >
-        {children}
+        <MenuRows>{children}</MenuRows>
       </div>
     </>
+  );
+}
+
+export function MenuRows({ children }: { children: ReactNode }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  const follow = ({ type, target }: SyntheticEvent) => {
+    const row = closest(target, "button");
+    if (!mark.current || !row || (type === "focus" && !row.matches(":focus-visible"))) return;
+    mark.current.style.translate = `0 ${row.offsetTop}px`;
+    void mark.current.offsetTop;
+    mark.current.dataset.on = "";
+  };
+  return (
+    <div
+      className="menu-rows"
+      onPointerOver={follow}
+      onFocus={follow}
+      onPointerLeave={() => delete mark.current?.dataset.on}
+    >
+      <span ref={mark} aria-hidden className="menu-mark" />
+      {children}
+    </div>
   );
 }
 
@@ -74,7 +95,7 @@ export function MenuItem({
     <button
       type="button"
       {...props}
-      className="glass-hover flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left whitespace-nowrap focus-visible:-outline-offset-2"
+      className="relative flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left whitespace-nowrap focus-visible:-outline-offset-2"
     >
       <Icon name={icon} size={20} />
       <span className="mr-auto truncate">{children}</span>

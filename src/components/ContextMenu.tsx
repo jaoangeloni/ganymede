@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { ghost } from "../lib/motion";
 import type { IconName } from "./Icon";
-import { MenuItem } from "./Menu";
+import { MenuItem, MenuRows } from "./Menu";
 
 export type MenuEntry = { label: string; icon: IconName; hint?: string; onSelect(): void } | "separator";
 
@@ -18,13 +19,15 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
   useLayoutEffect(() => {
     const element = menu.current!;
     element.showPopover();
-    const { width, height } = element.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = element;
     setAt({
       x: x + width > innerWidth - 8 ? x - width : x,
       y: y + height > innerHeight - 8 ? Math.max(8, y - height) : y,
     });
     element.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }, [x, y]);
+
+  useLayoutEffect(() => ghost(menu.current), []);
 
   const close = useEffectEvent(onClose);
   useEffect(() => {
@@ -59,27 +62,35 @@ export function ContextMenu({ x, y, entries, onClose }: Props) {
         const index = items.findIndex((item) => item === document.activeElement);
         items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
       }}
-      style={{ top: at.y, left: at.x, right: "auto", bottom: "auto" }}
-      className="floating-panel fixed m-0 min-w-48 origin-top-left animate-menu-in rounded-2xl p-1 text-fg"
+      style={{
+        top: at.y,
+        left: at.x,
+        right: "auto",
+        bottom: "auto",
+        transformOrigin: `${x - at.x}px ${y - at.y}px`,
+      }}
+      className="floating-panel fixed m-0 min-w-48 animate-menu-in rounded-2xl p-1 text-fg data-leaving:animate-menu-out"
     >
-      {entries.map((entry, i) =>
-        entry === "separator" ? (
-          <div key={i} role="separator" className="mx-2 my-1 h-px bg-line" />
-        ) : (
-          <MenuItem
-            key={entry.label}
-            role="menuitem"
-            icon={entry.icon}
-            hint={entry.hint}
-            onClick={() => {
-              onClose();
-              entry.onSelect();
-            }}
-          >
-            {entry.label}
-          </MenuItem>
-        ),
-      )}
+      <MenuRows>
+        {entries.map((entry, i) =>
+          entry === "separator" ? (
+            <div key={i} role="separator" className="mx-2 my-1 h-px bg-line" />
+          ) : (
+            <MenuItem
+              key={entry.label}
+              role="menuitem"
+              icon={entry.icon}
+              hint={entry.hint}
+              onClick={() => {
+                onClose();
+                entry.onSelect();
+              }}
+            >
+              {entry.label}
+            </MenuItem>
+          ),
+        )}
+      </MenuRows>
     </div>
   );
 }

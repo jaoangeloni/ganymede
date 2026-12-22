@@ -18,11 +18,10 @@ export function ItemTools({ label, position, editing, onRemove, children }: Prop
       data-item-tools
       role="group"
       aria-label={label}
-      className="glass absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-menu-in items-center gap-0.5 rounded-full px-1"
+      className="glass absolute z-20 flex h-9 origin-bottom -translate-x-1/2 -translate-y-full animate-tools-in items-center gap-0.5 rounded-full px-1"
       style={{
         left: `clamp(calc(var(--left) + 3rem), ${position.x}px, calc(100% - var(--right) - 3rem))`,
         top: Math.max(44, position.y - 14),
-        "--menu-from": "4px",
       }}
     >
       {children && (
@@ -42,7 +41,7 @@ export function ItemTools({ label, position, editing, onRemove, children }: Prop
         icon="trash"
         label="Remove (Del)"
         size={20}
-        className="size-7 rounded-full bg-none shadow-none"
+        className="size-7 rounded-full before:hidden"
         onClick={onRemove}
       />
     </div>
@@ -126,7 +125,7 @@ function Option({ label, pressed, onClick, children }: OptionProps) {
       data-tooltip={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className={`icon-button glass-hover size-7 rounded-full ${pressed ? "glass-selected" : ""}`}
+      className={`icon-button size-7 rounded-full ${pressed ? "glass-selected" : ""}`}
     >
       {children}
     </button>

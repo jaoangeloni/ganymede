@@ -50,7 +50,7 @@ export function BoardConnections({ links, linking, selected, scale, raised, dept
                   event.preventDefault();
                   onSelect(link.id, event.shiftKey);
                 }}
-                className={`board-link animate-fade-in cursor-pointer transition-colors outline-none ${picked ? "text-primary" : "text-(--link) hover:text-primary focus-visible:text-primary"}`}
+                className={`board-link cursor-pointer transition-colors outline-none data-leaving:animate-fade-out ${picked ? "text-primary" : "text-(--link) hover:text-primary focus-visible:text-primary"}`}
               >
                 <path
                   d={`${shaft} ${arrow}`}
@@ -100,13 +100,14 @@ function ConnectionMark({
   return (
     <>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dashed ? 4 / scale : undefined}>
-        <path d={shaft} className="stroke-current" strokeWidth={width / scale} />
-        <path d={shaft} className="stroke-(--link-highlight)" strokeWidth={(width - 1.5) / scale} />
+        <path data-shaft d={shaft} className="stroke-current" strokeWidth={width / scale} />
+        <path data-shaft d={shaft} className="stroke-(--link-highlight)" strokeWidth={(width - 1.5) / scale} />
       </g>
       <path
+        data-arrow
         d={arrow}
         strokeLinejoin="round"
-        className="fill-(--link-highlight) stroke-current"
+        className="origin-center fill-(--link-highlight) stroke-current [transform-box:fill-box]"
         strokeWidth={1 / scale}
       />
     </>

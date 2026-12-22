@@ -108,60 +108,246 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif;
   --font-display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
   --ease-swift: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.45, 0.05, 0.2, 1);
+  --ease-soft: linear(
+    0,
+    0.042,
+    0.145,
+    0.276,
+    0.415,
+    0.549,
+    0.668,
+    0.769,
+    0.851,
+    0.913,
+    0.96,
+    0.992,
+    1.013,
+    1.025,
+    1.03,
+    1.031,
+    1.03,
+    1.026,
+    1.022,
+    1.018,
+    1.013,
+    1.01,
+    1.007,
+    1.004,
+    1
+  );
+  --ease-jelly: linear(
+    0,
+    0.092,
+    0.305,
+    0.557,
+    0.791,
+    0.974,
+    1.092,
+    1.151,
+    1.162,
+    1.141,
+    1.104,
+    1.063,
+    1.026,
+    0.999,
+    0.982,
+    0.974,
+    0.974,
+    0.978,
+    0.985,
+    0.991,
+    0.997,
+    1.001,
+    1.003,
+    1.004,
+    1
+  );
   --default-transition-duration: var(--fast);
   --default-transition-timing-function: var(--ease-swift);
 
-  --animate-fade-in: fade-in var(--fast) var(--ease-swift) both;
-  --animate-rise-in: rise-in var(--base) var(--ease-swift) both;
-  --animate-appear: appear var(--base) var(--ease-swift) both;
-  --animate-place: place var(--base) var(--ease-swift) backwards;
-  --animate-pop: pop var(--slow) var(--ease-swift) 90ms both;
-  --animate-menu-in: menu-in var(--fast) var(--ease-swift) both;
-  --animate-swap: swap var(--base) var(--ease-swift) both;
+  --animate-fade-in: fade-in var(--fast) var(--ease-swift) backwards;
+  --animate-fade-out: fade-out var(--fast) ease-in forwards;
+  --animate-dim-in: fade-in 280ms ease-out backwards;
+  --animate-dim-out: fade-out 320ms ease-out forwards;
+  --animate-swap: swap var(--base) var(--ease-swift) backwards;
+  --animate-menu-in: menu-in 480ms var(--ease-soft) backwards;
+  --animate-menu-out: menu-out var(--fast) ease-in forwards;
+  --animate-tip-in: tip-in var(--slow) var(--ease-soft) backwards;
+  --animate-tools-in: tools-in 500ms var(--ease-soft) 60ms backwards;
+  --animate-zone-in: zone-in 520ms var(--ease-soft) backwards;
+  --animate-zone-out: zone-out 220ms ease-out forwards;
+  --animate-title-out: title-out 220ms ease-in forwards;
+  --animate-drop-in: drop-in 480ms var(--ease-soft) backwards;
+  --animate-drop-out: drop-out var(--slow) ease-in forwards;
+  --animate-unfold: unfold 520ms var(--ease-soft) 230ms backwards;
+  --animate-fold: fold 200ms var(--ease-glide) forwards;
+  --animate-nod: nod 700ms var(--ease-jelly) 230ms backwards;
+  --animate-seal: seal 620ms var(--ease-jelly) 260ms backwards;
+  --animate-develop: develop 620ms var(--ease-swift) backwards;
+  --animate-result-in: result-in 560ms var(--ease-soft) backwards;
+  --animate-shrink: shrink 200ms ease-in forwards;
+  --animate-sink: sink 170ms ease-in forwards;
+  --animate-burst: burst var(--base) ease-in forwards;
+  --animate-row-out: row-out 170ms ease-in forwards;
 
   @keyframes fade-in {
     from {
       opacity: 0;
     }
   }
-  @keyframes rise-in {
-    from {
+  @keyframes fade-out {
+    to {
       opacity: 0;
-      transform: translateY(6px) scale(0.97);
-    }
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-      scale: 0.96;
-    }
-  }
-  @keyframes place {
-    from {
-      opacity: 0.55;
-      transform: translate(var(--arrival-x, 0px), var(--arrival-y, -14px)) scale(var(--arrival-scale, 0.96));
-    }
-  }
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: scale(0.4) rotate(-14deg);
-    }
-    55% {
-      opacity: 1;
-      transform: scale(1.18) rotate(6deg);
-    }
-  }
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(var(--menu-from, -4px)) scale(0.97);
     }
   }
   @keyframes swap {
     from {
       opacity: 0;
       transform: translateX(var(--swap-x, 0px)) scale(0.985);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.35, 0.2);
+    }
+    20% {
+      opacity: 1;
+    }
+  }
+  @keyframes menu-out {
+    to {
+      opacity: 0;
+      transform: scale(0.7, 0.55);
+    }
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--tip-from)) scale(0.6);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes tools-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.7);
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+  @keyframes zone-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes zone-out {
+    to {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+  }
+  @keyframes title-out {
+    to {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.94);
+    }
+  }
+  @keyframes drop-in {
+    from {
+      transform: translateY(-90px) scale(0.7);
+    }
+  }
+  @keyframes drop-out {
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0.6;
+      transform: translateY(-90px) scale(0.7);
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      grid-template-columns: 0fr;
+    }
+    from,
+    to {
+      overflow: clip;
+    }
+  }
+  @keyframes fold {
+    from,
+    to {
+      overflow: clip;
+    }
+    to {
+      opacity: 0;
+      grid-template-columns: 0fr;
+    }
+  }
+  @keyframes nod {
+    from {
+      rotate: -22deg;
+    }
+  }
+  @keyframes seal {
+    from {
+      scale: 0;
+      rotate: -40deg;
+    }
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+  @keyframes result-in {
+    from {
+      opacity: 0;
+      transform: translateY(34px) scale(0.92);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes shrink {
+    to {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes sink {
+    to {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+    }
+  }
+  @keyframes burst {
+    30% {
+      opacity: 1;
+      scale: 1.04;
+    }
+    to {
+      opacity: 0;
+      scale: 0.45;
+    }
+  }
+  @keyframes row-out {
+    to {
+      opacity: 0;
+      transform: translateX(-24px);
     }
   }
 }
@@ -249,15 +435,13 @@
     }
   }
 
-  .glass-hover:is(:hover, :focus-visible):not(:disabled, [aria-pressed="true"]) {
+  .glass-hover:is(:hover, :focus-visible):not([aria-pressed="true"]),
+  .icon-button::before,
+  .menu-mark {
     background-image: var(--glass-hover);
     box-shadow:
       inset 0 0 0 1px var(--glass-edge),
       inset 0 0 0 2px var(--rim);
-
-    > .icon {
-      color: var(--fg);
-    }
   }
 
   .glass-selected {
@@ -268,6 +452,9 @@
   }
 
   .action-button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -284,12 +471,44 @@
       0 2px 4px #0b5cb833;
     font-weight: 600;
     white-space: nowrap;
+    transition:
+      scale 640ms var(--ease-jelly),
+      width 520ms var(--ease-soft),
+      filter var(--fast) var(--ease-swift);
 
-    &:hover {
-      filter: brightness(1.06) saturate(1.08);
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(
+        70% 100% at 50% 115%,
+        rgb(255 255 255 / 0.95),
+        rgb(214 248 255 / 0.55) 45%,
+        transparent 72%
+      );
+      opacity: 0;
+      translate: 0 45%;
+      transition:
+        opacity var(--base),
+        translate 480ms var(--ease-soft);
     }
 
-    &:disabled {
+    &:hover:not(:disabled) {
+      filter: brightness(1.06) saturate(1.08);
+
+      &::before {
+        opacity: 1;
+        translate: 0;
+      }
+    }
+
+    &:active:not(:disabled) {
+      scale: 1.05 0.88;
+      transition: scale 90ms ease-out;
+    }
+
+    &:disabled:not([aria-busy]) {
       opacity: 0.45;
     }
 
@@ -315,11 +534,16 @@
     &[data-variant="quiet"] {
       background: none;
       box-shadow: none;
+
+      &::before {
+        content: none;
+      }
     }
   }
 
   .icon-button {
-    --press: 0.9;
+    position: relative;
+    isolation: isolate;
     display: grid;
     flex-shrink: 0;
     place-items: center;
@@ -327,19 +551,50 @@
     height: 32px;
     border-radius: var(--radius-xl);
 
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      opacity: 0;
+      scale: 0.55;
+      transition:
+        opacity var(--fast),
+        scale var(--slow) var(--ease-soft);
+    }
+
+    &:is(:hover, :focus-visible):not(:disabled, [aria-pressed="true"]) {
+      &::before {
+        opacity: 1;
+        scale: 1;
+      }
+
+      > .icon {
+        color: var(--fg);
+      }
+    }
+
+    > * {
+      transition: scale 640ms var(--ease-jelly);
+    }
+
+    &:active:not(:disabled) > * {
+      scale: 0.7;
+      transition-duration: 80ms;
+      transition-timing-function: ease-out;
+    }
+
     &:disabled {
       opacity: 0.45;
     }
   }
 
-  .action-button,
-  .icon-button,
   .press {
-    transition: var(--fast) var(--ease-swift);
-    transition-property: scale, background-color, color, filter;
+    transition: scale var(--fast) var(--ease-swift);
 
-    &:active:not(:disabled) {
-      scale: var(--press, 0.96);
+    &:active {
+      scale: 0.96;
     }
   }
 
@@ -389,35 +644,44 @@
     border-radius: var(--radius-3xl);
     translate: 0 5%;
     transition:
-      translate var(--base) var(--ease-swift),
-      rotate var(--base) var(--ease-swift);
+      translate 560ms var(--ease-soft),
+      rotate 560ms var(--ease-soft);
 
     &:nth-last-of-type(2) {
       translate: 5% -3%;
       rotate: 5deg;
+      transition-delay: 25ms;
     }
 
     &:nth-last-of-type(3) {
       translate: -5% -6%;
       rotate: -6deg;
+      transition-delay: 50ms;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .project-card:is(:hover, :focus-visible) .file-print {
       &:last-child {
-        translate: 0 -4%;
+        translate: 0 4%;
       }
 
       &:nth-last-of-type(2) {
-        translate: 9% -4%;
-        rotate: 10deg;
+        translate: 25% -12%;
+        rotate: 14deg;
       }
 
       &:nth-last-of-type(3) {
-        translate: -9% -6%;
-        rotate: -10deg;
+        translate: -25% -14%;
+        rotate: -14deg;
       }
+    }
+
+    .project-card:active .file-print:nth-last-of-type(n) {
+      translate: 0 3%;
+      rotate: 0deg;
+      transition: 160ms ease-in;
+      transition-property: translate, rotate;
     }
   }
 
@@ -498,6 +762,26 @@
   }
 }
 
+[data-leaving] {
+  pointer-events: none;
+}
+
+.board-paper {
+  transition:
+    rotate var(--base) var(--ease-swift),
+    scale 700ms var(--ease-jelly);
+
+  &[data-lifted] {
+    scale: 1.05;
+    transition-duration: var(--base), 360ms;
+    transition-timing-function: var(--ease-swift), var(--ease-soft);
+  }
+
+  &[data-still] {
+    transition: none;
+  }
+}
+
 .link-target {
   outline: calc(2px / var(--zoom, 1)) solid var(--primary);
   outline-offset: calc(1px / var(--zoom, 1));
@@ -508,6 +792,31 @@
   border-radius: inherit;
   outline: calc(2px / var(--zoom)) solid var(--primary);
   outline-offset: calc(-1px / var(--zoom));
+}
+
+[data-single] .board-selection {
+  animation: settle var(--slow) var(--ease-soft) backwards;
+
+  > .board-grip {
+    animation: sprout 520ms var(--ease-jelly) backwards;
+    animation-delay: calc(56ms + 14ms * sibling-index());
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes sprout {
+  from {
+    scale: 0;
+  }
 }
 
 .board-grip {
@@ -540,32 +849,6 @@
   }
 }
 
-.pin-transfer {
-  --arrival-scale: 0.72;
-  animation-duration: var(--slow);
-}
-
-.pin-arrival::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border: calc(1px / var(--zoom)) solid var(--primary);
-  border-radius: inherit;
-  opacity: 0;
-  animation: pin-settle var(--slow) var(--ease-swift) 35ms;
-}
-
-@keyframes pin-settle {
-  12% {
-    opacity: 0.65;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.1);
-  }
-}
-
 .reference-search {
   bottom: 8px;
   left: calc(var(--left) + 3rem);
@@ -573,7 +856,7 @@
   width: min(31rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3rem));
   margin-inline: auto;
   transition:
-    bottom var(--slow) var(--ease-swift),
+    bottom 640ms var(--ease-soft),
     left var(--base) var(--ease-swift),
     right var(--base) var(--ease-swift),
     width var(--base) var(--ease-swift);
@@ -589,77 +872,201 @@
   }
 }
 
+.search-lens,
+.search-lens > g {
+  transform-box: view-box;
+  transform-origin: 11.93px 11.93px;
+}
+
+.search-lens > g {
+  transform-origin: 16.6px 16.6px;
+}
+
+[data-searching] {
+  .icon {
+    overflow: visible;
+  }
+
+  .search-lens,
+  .search-lens > g {
+    animation: turn 1.2s ease-in-out infinite;
+  }
+
+  .search-lens > g {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
 .search-panel {
-  animation: open-results var(--base) var(--ease-swift) backwards;
+  animation: open-results 520ms var(--ease-soft) backwards;
 
   &.closing {
     pointer-events: none;
-    animation: close-results var(--fast) ease-in forwards;
+    animation: close-results 190ms ease-in forwards;
   }
 }
 
 @keyframes open-results {
   from {
-    opacity: 0.45;
-    transform: translateX(22px);
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  20% {
+    opacity: 1;
   }
 }
 
 @keyframes close-results {
   to {
     opacity: 0;
-    transform: translateX(22px);
+    transform: translateX(60px);
   }
 }
 
 .orbit {
   position: relative;
+  isolation: isolate;
   display: block;
   flex-shrink: 0;
 
   span {
     position: absolute;
+    border-radius: 50%;
   }
 }
 
 .orbit-planet {
-  inset: 20.8%;
-  border-radius: 50%;
+  inset: 20%;
+  z-index: 1;
   background: linear-gradient(155deg, var(--azure-light), var(--azure) 32%, var(--azure-deep));
   box-shadow: inset 0 0 0 1px var(--azure-edge);
 }
 
 .orbit-path {
-  inset: 0;
-  animation: orbit 1.2s linear infinite;
+  inset: 36%;
+  animation:
+    orbit-along 750ms cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+    orbit-depth 1.5s infinite;
 }
 
 .orbit-moon {
-  top: 12.2%;
-  left: 59.4%;
-  width: 28.4%;
-  height: 28.4%;
-  border-radius: 50%;
+  inset: 0;
   background: linear-gradient(155deg, var(--lemon-light), var(--lemon) 43%, var(--lemon-deep));
   box-shadow: inset 0 0 0 1px var(--lemon-edge);
+  animation: orbit-across 750ms cubic-bezier(0.37, 0, 0.63, 1) -375ms infinite alternate-reverse;
 }
 
-@keyframes orbit {
+@keyframes orbit-along {
+  from {
+    translate: 105% -92%;
+  }
   to {
-    transform: rotate(1turn);
+    translate: -105% 92%;
+  }
+}
+
+@keyframes orbit-across {
+  from {
+    translate: 30% 35%;
+    scale: 1.16;
+  }
+  to {
+    translate: -30% -35%;
+    scale: 0.84;
+  }
+}
+
+@keyframes orbit-depth {
+  from,
+  49.9% {
+    z-index: 2;
+  }
+  50%,
+  to {
+    z-index: 0;
+  }
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.18)) 50%,
+    transparent 68%
+  );
+  animation: sheen 1.5s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  from {
+    translate: -100%;
+  }
+  70%,
+  to {
+    translate: 100%;
+  }
+}
+
+.menu-rows {
+  position: relative;
+
+  > button {
+    animation: menu-row 360ms var(--ease-swift) backwards;
+    animation-delay: calc(22ms + 28ms * (sibling-index() - 1));
+  }
+}
+
+@keyframes menu-row {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.menu-mark {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32px;
+  border-radius: var(--radius-xl);
+  opacity: 0;
+  transition: opacity var(--fast);
+
+  .menu-rows:is(:hover, :focus-within) > &[data-on] {
+    opacity: 1;
+    transition:
+      opacity var(--fast),
+      translate 340ms var(--ease-soft);
   }
 }
 
 .menu-popover {
   transition:
     opacity var(--fast) ease-in,
-    translate var(--fast) ease-in,
+    transform var(--fast) ease-in,
     display var(--fast) allow-discrete,
     overlay var(--fast) allow-discrete;
 
   &:not(:popover-open) {
     opacity: 0;
-    translate: 0 var(--menu-from);
+    transform: scale(0.7, 0.55);
+  }
+}
+
+.folder-front {
+  transform-box: view-box;
+  transform-origin: 12px 21px;
+  transition: transform 480ms var(--ease-soft);
+
+  [data-expanded] & {
+    transform: skewX(-14deg) scaleY(0.78);
   }
 }
 
@@ -668,10 +1075,10 @@
   grid-template-rows: 0fr;
   opacity: 0.5;
   transition:
-    grid-template-rows var(--base) var(--ease-swift),
-    opacity var(--fast) var(--ease-swift);
+    grid-template-rows 460ms var(--ease-soft),
+    opacity 200ms var(--ease-swift);
 
-  &[data-open] {
+  [data-expanded] + & {
     grid-template-rows: 1fr;
     opacity: 1;
   }

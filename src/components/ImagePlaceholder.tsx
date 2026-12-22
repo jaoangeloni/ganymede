@@ -8,6 +8,7 @@ export function ImagePlaceholder({ unavailable, alt }: { unavailable: boolean; a
       className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
     >
       <Icon name="image" size={36} />
+      {!unavailable && <span className="sheen" />}
     </span>
   );
 }

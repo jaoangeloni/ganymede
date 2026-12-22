@@ -22,7 +22,7 @@ export function LayerNameField({
         if (event.key !== "Enter" && event.key !== "Escape") return;
         event.preventDefault();
         const input = event.currentTarget;
-        const row = input.closest("[data-layer-row]");
+        const row = input.closest("[data-row]");
         if (event.key === "Escape") input.value = name;
         input.blur();
         requestAnimationFrame(() => row?.querySelector<HTMLButtonElement>("[data-layer-name]")?.focus());

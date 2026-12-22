@@ -24,6 +24,24 @@ export function IconGradients() {
           <stop offset=".4" stopColor="var(--azure-light)" stopOpacity=".78" />
           <stop offset="1" stopColor="var(--azure-light)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="mark-planet" x1=".2" x2=".65" y2="1">
+          <stop stopColor="#b4f0ff" />
+          <stop offset=".38" stopColor="#4cc4ff" />
+          <stop offset="1" stopColor="#0f74e0" />
+        </linearGradient>
+        <linearGradient id="mark-moon" x1=".2" x2=".6" y2="1">
+          <stop stopColor="#fffbc2" />
+          <stop offset=".45" stopColor="#ffdb45" />
+          <stop offset="1" stopColor="#ff9f1a" />
+        </linearGradient>
+        <linearGradient id="mark-gloss" y2="1">
+          <stop stopColor="#fff" stopOpacity=".85" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".08" />
+        </linearGradient>
+        <radialGradient id="mark-glow" cx=".6" cy="1.05" r=".6">
+          <stop stopColor="#d9ffff" />
+          <stop offset="1" stopColor="#8af0ff" stopOpacity="0" />
+        </radialGradient>
       </defs>
     </svg>
   );
@@ -147,20 +165,22 @@ export const glassIcons = {
         strokeWidth="1.2"
       />
       <rect x="4" y="7" width="16" height="9" rx="1.6" fill="#ecfbff" />
-      <path
-        d="M3.8 9h16.4q2.5 0 2.2 2.6l-1 7.1q-.3 2.3-2.9 2.3h-13q-2.6 0-2.9-2.3l-1-7.1Q1.3 9 3.8 9Z"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M3.1 14.2 2.8 12q-.3-1.8 1.4-1.8h15.6q1.7 0 1.4 1.8l-.8 6.1"
-        fill="none"
-        stroke="url(#rim)"
-        strokeLinecap="round"
-      />
-      <path d="M3.7 15h16.6l-.4 3q-.3 2-2.5 2h-11q-2.2 0-2.4-2Z" fill="url(#glow)" />
-      <path d="M3.7 18q.3 1.8 2.5 1.8h10.5" fill="none" stroke="var(--azure-light)" strokeLinecap="round" />
+      <g className="folder-front">
+        <path
+          d="M3.8 9h16.4q2.5 0 2.2 2.6l-1 7.1q-.3 2.3-2.9 2.3h-13q-2.6 0-2.9-2.3l-1-7.1Q1.3 9 3.8 9Z"
+          fill="url(#azure)"
+          stroke="var(--azure-edge)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M3.1 14.2 2.8 12q-.3-1.8 1.4-1.8h15.6q1.7 0 1.4 1.8l-.8 6.1"
+          fill="none"
+          stroke="url(#rim)"
+          strokeLinecap="round"
+        />
+        <path d="M3.7 15h16.6l-.4 3q-.3 2-2.5 2h-11q-2.2 0-2.4-2Z" fill="url(#glow)" />
+        <path d="M3.7 18q.3 1.8 2.5 1.8h10.5" fill="none" stroke="var(--azure-light)" strokeLinecap="round" />
+      </g>
     </g>
   ),
   image,
@@ -242,10 +262,14 @@ export const glassIcons = {
         fill="url(#mint)"
       />
       <circle cx="11" cy="11" r="8.5" fill="none" stroke="url(#rim)" />
-      <path d="m19 19 3 3" stroke="var(--lemon-edge)" strokeWidth="3.6" strokeLinecap="round" />
-      <circle cx="16.6" cy="16.6" r="4.2" fill="url(#lens)" stroke="var(--lemon-edge)" strokeWidth="3" />
-      <circle cx="16.6" cy="16.6" r="4.2" fill="none" stroke="url(#lemon)" strokeWidth="1.6" />
-      <path d="m19.8 19.8 2.2 2.2" stroke="url(#lemon)" strokeWidth="1.8" strokeLinecap="round" />
+      <g className="search-lens">
+        <g>
+          <path d="m19 19 3 3" stroke="var(--lemon-edge)" strokeWidth="3.6" strokeLinecap="round" />
+          <circle cx="16.6" cy="16.6" r="4.2" fill="url(#lens)" stroke="var(--lemon-edge)" strokeWidth="3" />
+          <circle cx="16.6" cy="16.6" r="4.2" fill="none" stroke="url(#lemon)" strokeWidth="1.6" />
+          <path d="m19.8 19.8 2.2 2.2" stroke="url(#lemon)" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
     </g>
   ),
   check: (
