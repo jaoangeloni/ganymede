@@ -1,7 +1,16 @@
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
+import { closest } from "../lib/platform";
 import { Icon, type IconName } from "./Icon";
 
-export function Menu({ label, children }: { label: string; children: ReactNode }) {
+export function Menu({
+  label,
+  trigger = <Icon name="more" />,
+  children,
+}: {
+  label: string;
+  trigger?: ReactNode;
+  children: ReactNode;
+}) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState<{ top?: number; bottom?: number; left?: number; right?: number }>({
@@ -16,9 +25,9 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
         popoverTarget={id}
         aria-label={label}
         data-tooltip={label}
-        className="icon-button grid size-8 shrink-0 place-items-center rounded-md transition-[background-color,scale] duration-150 active:scale-90"
+        className="icon-button glass-hover"
       >
-        <Icon name="more" />
+        {trigger}
       </button>
       <div
         id={id}
@@ -33,6 +42,11 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
               : { top: rect.bottom + 4, ...x },
           );
         }}
+        onClick={(event) => {
+          if (!closest(event.target, "button")) return;
+          button.current?.focus({ preventScroll: true, focusVisible: event.detail === 0 });
+          event.currentTarget.hidePopover();
+        }}
         style={{
           top: "auto",
           right: "auto",
@@ -42,7 +56,7 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
           "--menu-from": position.bottom === undefined ? "-4px" : "4px",
           transformOrigin: `${position.right === undefined ? "left" : "right"} ${position.bottom === undefined ? "top" : "bottom"}`,
         }}
-        className="menu-popover floating-panel pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-48 overflow-auto rounded-xl p-1 text-fg open:animate-menu-in"
+        className="menu-popover floating-panel pointer-events-auto fixed m-0 max-h-[50vh] max-w-80 min-w-48 overflow-auto rounded-2xl p-1 text-fg open:animate-menu-in"
       >
         {children}
       </div>
@@ -50,20 +64,21 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-export function MenuItem({ icon, onClick, children }: { icon: IconName; onClick(): void; children: ReactNode }) {
+export function MenuItem({
+  icon,
+  hint,
+  children,
+  ...props
+}: ComponentProps<"button"> & { icon: IconName; hint?: string }) {
   return (
     <button
       type="button"
-      onClick={(event) => {
-        event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-        onClick();
-      }}
-      className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left whitespace-nowrap transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:-outline-offset-2"
+      {...props}
+      className="glass-hover flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left whitespace-nowrap focus-visible:-outline-offset-2"
     >
-      <span className="grid size-5 shrink-0 place-items-center">
-        <Icon name={icon} size={18} />
-      </span>
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <Icon name={icon} size={20} />
+      <span className="mr-auto truncate">{children}</span>
+      {hint && <kbd className="pl-6 font-sans text-xs text-muted">{hint}</kbd>}
     </button>
   );
 }

@@ -44,8 +44,7 @@ select from the list or the canvas.
 
 **Bring your own images.** Drop files in, paste from the clipboard or import from your computer.
 
-**Light or dark.** Switch themes from the title bar. Blue controls and yellow notes stand out against a neutral
-gray canvas in both themes.
+**Light or dark.** Switch themes from the logo menu. The canvas stays neutral in both, so your images set the color.
 
 **Private by default.** No account and no cloud. Projects and imported images are saved on your machine. A text search
 sends your words to Bing Images, and Find similar sends a small preview of the selected print to Same Energy.
