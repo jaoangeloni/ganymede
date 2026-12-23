@@ -81,6 +81,9 @@ The logo is three round drops of water, set apart and joined by thin necks, each
 slice as the icons. The silhouette must read as three balls at 24px. [`mark.svg`](src/assets/mark.svg) is the only copy:
 the title bar, the favicon and the app icons all come from it. It wobbles under the pointer.
 
+While something loads, the note, image and rectangle of the empty states hop one after the other, like loading dots. On a
+button they cover the label, so the button keeps its size.
+
 ## Motion
 
 Motion shows where something came from or went. A dialog grows from the button that opened it, a search result flies to

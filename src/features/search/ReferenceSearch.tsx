@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
+import { ElementIcons } from "../../components/ElementIcons";
 import { Icon } from "../../components/Icon";
-import { Orbit } from "../../components/Orbit";
 import { TextField } from "../../components/TextField";
 import { MOD } from "../../lib/platform";
 
@@ -60,14 +60,10 @@ export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props)
         aria-controls="search-results"
         aria-busy={busy || undefined}
         disabled={busy}
-        className={`action-button ${busy ? "w-9" : "w-24"}`}
+        className="action-button w-24"
       >
         <span className={`transition-opacity duration-(--base) ${busy ? "opacity-0" : ""}`}>Search</span>
-        {busy && (
-          <span className="absolute animate-fade-in">
-            <Orbit size={24} />
-          </span>
-        )}
+        {busy && <ElementIcons size={18} className="loading absolute animate-fade-in" />}
       </button>
     </form>
   );

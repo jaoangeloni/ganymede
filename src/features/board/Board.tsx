@@ -22,7 +22,7 @@ import { newId } from "../../lib/library";
 import { fitBounds, MAX_SCALE, visibleArea, zoomAt } from "./camera";
 import { ghost, leave } from "../../lib/motion";
 import { closest } from "../../lib/platform";
-import { Orbit } from "../../components/Orbit";
+import { ElementIcons } from "../../components/ElementIcons";
 import type { Action } from "../../state";
 import type { BoardLink, Box, Point, Reference, Space, Viewport } from "../../types";
 import { usePanZoom } from "./hooks/usePanZoom";
@@ -305,6 +305,7 @@ export function Board({
 
   const showTools = !inactive && tool === "select" && !grip && !panning && !linking && selection.length === 1;
   const selected = showTools ? itemOf(selection[0]) : undefined;
+  const findingSimilar = !!selected && similarBusy === selected.id;
   const selectedLink = showTools ? links.find((link) => link.id === selection[0]) : undefined;
   const onScreen = (x: number, y: number): Point => ({ x: view.x + x * view.scale, y: view.y + y * view.scale });
   const edgeOf = (box: Parameters<typeof extentOf>[0], edge: "y0" | "y1") => {
@@ -409,10 +410,14 @@ export function Board({
               aria-description="Sends a copy of the image to online search providers"
               aria-controls="search-results"
               onClick={() => onSearchSimilar(refs[selected.id])}
-              className="press flex h-7.5 items-center gap-1 rounded-[10px] pr-2.5 pl-1 text-[15px] font-medium whitespace-nowrap"
+              aria-busy={findingSimilar || undefined}
+              className="press relative h-7.5 rounded-[10px] pr-2.5 pl-1 text-[15px] font-medium whitespace-nowrap"
             >
-              {similarBusy === selected.id ? <Orbit size={26} /> : <Icon name="catalog" size={26} />}
-              Find similar
+              <span className={`flex items-center gap-1 ${findingSimilar ? "opacity-0" : ""}`}>
+                <Icon name="catalog" size={26} />
+                Find similar
+              </span>
+              {findingSimilar && <ElementIcons size={18} className="loading absolute inset-0 items-center" />}
             </button>
           )}
         </ItemTools>
@@ -467,9 +472,9 @@ export function Board({
         {importing && !dropping && (
           <span
             ref={ghost}
-            className="floating-panel grid size-11 animate-drop-in place-items-center rounded-full data-leaving:absolute data-leaving:animate-drop-out"
+            className="floating-panel grid h-11 animate-drop-in place-items-center rounded-full px-4 data-leaving:absolute data-leaving:animate-drop-out"
           >
-            <Orbit size={24} />
+            <ElementIcons size={20} className="loading" />
           </span>
         )}
         {notices}

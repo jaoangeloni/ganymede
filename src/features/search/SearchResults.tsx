@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { ElementIcons } from "../../components/ElementIcons";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { noticeAction } from "../../components/Notice";
-import { Orbit } from "../../components/Orbit";
 import type { Reference } from "../../types";
 import { SearchGrid } from "./SearchGrid";
 import type { Search } from "./useReferenceSearch";
@@ -106,7 +106,7 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
         >
           {busy ? (
             <>
-              <Orbit size={26} />
+              <ElementIcons size={24} className="loading" />
               <span className="sr-only">{feedback}</span>
             </>
           ) : (
