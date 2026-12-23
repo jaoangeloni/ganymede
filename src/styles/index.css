@@ -396,7 +396,7 @@
   }
 
   .window-title {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--glass-edge);
     background: linear-gradient(
       light-dark(#e9f1fc, #2c2c2c),
       light-dark(#d9e8fa, #242424) 52%,
