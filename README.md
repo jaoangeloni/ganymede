@@ -1,72 +1,77 @@
+<div align="center">
+
+<img src="docs/media/sphere.svg" width="280" alt="" />
+
 # Ganymede
 
-**Ideas, found and arranged.** Search for an idea, pin the images that fit, and compose them with notes
-and arrows on a canvas that feels like your studio wall.
+**A simple app for anyone who wants to organize their ideas.**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/ganymede-dark.png" />
-  <img src="docs/media/ganymede-light.png" alt="Ganymede with a project open: prints, notes and arrows on the canvas, the Elements sidebar on the left and similar images on the right" />
-</picture>
+<a href="https://github.com/jaoangeloni/ganymede/releases/latest"><img src="docs/media/button-windows.png" height="36" alt="Download for Windows" /></a>
+<a href="https://github.com/jaoangeloni/ganymede/releases/latest"><img src="docs/media/button-linux.png" height="36" alt="Download for Linux" /></a>
+<a href="https://jaoangeloni.github.io/ganymede/"><img src="docs/media/button-site.png" height="36" alt="Visit the site" /></a>
 
-[![Release](https://img.shields.io/github/v/release/jaoangeloni/ganymede)](https://github.com/jaoangeloni/ganymede/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/jaoangeloni/ganymede?color=1180f0&label=release)](https://github.com/jaoangeloni/ganymede/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/jaoangeloni/ganymede/ci.yml?branch=main&color=1180f0&label=checks)](https://github.com/jaoangeloni/ganymede/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1180f0)](LICENSE)
+![Tauri 2](https://img.shields.io/badge/Tauri-2-6a4fe0)
+![Rust](https://img.shields.io/badge/Rust-6a4fe0)
+![React 19](https://img.shields.io/badge/React-19-6a4fe0)
 
-Ganymede is a simple, lightweight and fast desktop app for anyone who wants a space to organize ideas, whether it's a
-mood board, a project plan or a wall of inspiration. Searching, collecting and arranging images happen in one window,
-and your projects stay on your computer.
+</div>
 
-## What you can do
+A clear board shows in one look what would take a long text to describe. Use Ganymede for a mood board, or for anything
+that is easier to see than to explain.
 
-**Keep a shelf of projects.** Each project shows a stack of its saved images. Hover a stack to fan out the prints.
+- **Search without leaving the canvas.** Results from the web open beside your board, and one click pins them.
+- **Your projects stay on your computer.** No account and no login.
+- **Light and free.** The Windows installer is about 3 MB, and the code is open source.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/projects-dark.png" />
-  <img src="docs/media/projects-light.png" alt="The project shelf: a reel of saved images above yellow folders, one lifting its prints on hover" />
-</picture>
+## <img src="docs/media/icons/web.svg" width="28" align="top" alt="" /> The web is on the canvas
 
-**Search without leaving the canvas.** Type what you have in mind in the bar at the bottom, like "frutiger aero
-wallpaper green hills blue sky". Results open beside the board. Click one, or drag it, and it lands on the canvas as a
-print. Scroll for more.
+Type what you have in mind and click the results you like. They fly into place, with no extra tabs or files to save.
 
-**Find similar.** Select a print and ask for more like it. Ganymede finds images that share its look, and keeps
-loading as you scroll, so one good reference becomes a whole wall.
+<img src="docs/media/search.webp" width="100%" alt="Searching for frutiger aero city from an empty board and clicking three results, which land side by side on the canvas" />
 
-![Selecting a print of green hills, finding similar images and placing one of them on the board](docs/media/similar.gif)
+## <img src="docs/media/icons/catalog.svg" width="28" align="top" alt="" /> One good image leads to the next
 
-**Compose on a board.** Pin photos, write sticky notes, frame areas with colored rectangles and draw arrows from any
-edge to another. Double-click a print to see it large, step through the board with the
-arrow keys and open the page it came from.
+Found something close to what you want? Select it and ask for similar images. One reference can grow into a whole wall.
 
-![Writing a note, connecting it to a print, drawing a rectangle and moving a print into it, then enlarging a print](docs/media/board.gif)
+<img src="docs/media/similar.webp" width="100%" alt="Selecting a photo of leaves over water, choosing Find similar and pinning two of the images of water drops that come back" />
 
-**Stay organized.** The Elements sidebar lists everything on the board. Group items into folders, rename them, and
-select from the list or the canvas.
+## <img src="docs/media/icons/note.svg" width="28" align="top" alt="" /> Think with your hands
 
-**Bring your own images.** Drop files in, paste from the clipboard or import from your computer. GIFs keep moving and
-transparent images stay transparent.
+Write notes, group with color and draw arrows between anything. It works like a studio wall, without the tape.
 
-**Light or dark.** Switch themes from the logo menu. The canvas stays neutral in both, so your images set the color.
+<img src="docs/media/compose.webp" width="100%" alt="Writing a note, connecting it to an image with an arrow, drawing a green rectangle and moving two images into it" />
 
-**Private by default.** No account and no cloud. Projects and imported images are saved on your machine. A text search
-sends your words to Bing Images, and Find similar sends a small preview of the selected print to Same Energy.
+## <img src="docs/media/icons/folder.svg" width="28" align="top" alt="" /> Every idea has its shelf
 
-## Shortcuts
+A project is a space of its own, with its own images, mood and direction. Hover over a stack to fan it out, and click to
+pick up where you left off.
 
-| Keys            | Action                     |
-| --------------- | -------------------------- |
-| `Ctrl K` or `F` | Find images                |
-| `V` `N` `R`     | Select, note, rectangle    |
-| `L`             | Connect two selected items |
-| `Ctrl O`        | Import image files         |
-| `Ctrl E`        | Fit the board              |
-| `Ctrl 0`        | Actual size                |
-| `Space` + drag  | Pan                        |
+<img src="docs/media/projects.webp" width="100%" alt="The project shelf: ten stacks of images, with the one under the pointer fanned out" />
 
-## Download
+## Keyboard shortcuts
 
-Get the Windows installer (`-setup.exe`) or the Linux `.deb`/`.AppImage` from the
-[latest release](https://github.com/jaoangeloni/ganymede/releases/latest). Builds are unsigned: on Windows choose
-"More info" → "Run anyway".
+| Keys            | Action                      |
+| --------------- | --------------------------- |
+| `Ctrl K` or `F` | Search images on the web    |
+| `V` `N` `R`     | Select, note, rectangle     |
+| `L`             | Connect two selected items  |
+| `Ctrl O`        | Import image files          |
+| `Ctrl E`        | Fit the board               |
+| `Ctrl 0`        | Actual size                 |
+| `Ctrl Z`        | Bring back what you removed |
+| `Space` + drag  | Pan                         |
+
+## How it is built
+
+The interface is React, the core is Rust, and they meet in a single file. Everything that saves your work or talks to the
+web goes through the core.
+
+<img src="docs/media/diagram-layers.webp" width="100%" alt="From left to right: the interface, made with React, reaches the Rust core through a single file, api.ts. The core saves projects and images on your disk, and searches the web: Bing, Same Energy and image sites." />
+
+See [the architecture page](docs/architecture.md) for the details and [DESIGN.md](DESIGN.md) for the look and the motion.
 
 ## Build from source
 
@@ -82,8 +87,7 @@ bun run tauri dev    # opens the app
 
 ## Contributing
 
-Start with `src/App.tsx` for navigation, `src/features/board/Board.tsx` for the canvas, or `src-tauri/src/` for storage
-and network requests. Before opening a pull request, run:
+Ideas and fixes are welcome. Before opening a pull request, run:
 
 ```bash
 bun run format
@@ -94,7 +98,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Read [DESIGN.md](DESIGN.md) before changing the interface. Explain the behavior you changed and how you verified it.
+Then explain what changed and how you checked it.
 
 ## License
 
