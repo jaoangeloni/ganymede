@@ -45,10 +45,10 @@ export function IconSphere() {
     const timer = setInterval(stack, RESTACK_MS);
     return () => {
       clearInterval(timer);
-      for (const lap of laps) {
-        lap.commitStyles();
+      laps.forEach((lap, place) => {
+        Object.assign(icons[place].style, frameOf(place, Number(lap.currentTime) / LAP_MS));
         lap.cancel();
-      }
+      });
     };
   }, []);
 
@@ -75,13 +75,13 @@ function pointOf(place: number, laps: number) {
   };
 }
 
-function lapOf(place: number): Keyframe[] {
-  return Array.from({ length: STEPS + 1 }, (_, step) => {
-    const { x, y, depth } = pointOf(place, step / STEPS);
-    const scale = VIEW_DISTANCE / (VIEW_DISTANCE - depth);
-    return {
-      transform: `translate(${x * scale}px, ${y * scale}px) scale(${scale})`,
-      opacity: 0.62 + (0.38 * depth) / RADIUS,
-    };
-  });
+function frameOf(place: number, laps: number): Keyframe {
+  const { x, y, depth } = pointOf(place, laps);
+  const scale = VIEW_DISTANCE / (VIEW_DISTANCE - depth);
+  return {
+    transform: `translate(${x * scale}px, ${y * scale}px) scale(${scale})`,
+    opacity: 0.62 + (0.38 * depth) / RADIUS,
+  };
 }
+
+const lapOf = (place: number) => Array.from({ length: STEPS + 1 }, (_, step) => frameOf(place, step / STEPS));
