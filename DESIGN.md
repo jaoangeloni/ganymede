@@ -39,8 +39,9 @@ and floating surfaces blur the canvas behind them. Panels stay opaque. Light fal
 in the [Windows icon guidelines](https://learn.microsoft.com/en-us/windows/win32/uxguide/vis-icons).
 
 A small control inside a row that already lights up, like the pencil in the sidebar, gets no frame of its own. Neither do
-delete and "Find similar" in the tools above an element. Coral marks what closes or removes: `window-close` and the
-`danger` button.
+delete and "Find similar" in the tools above an element, nor the back and collapse buttons in the sidebar title: the icon
+answers alone. The project name shows the line of the field it turns into. Coral marks what closes or removes:
+`window-close` and the `danger` button.
 
 Anything that floats over the canvas, like `ItemTools` and `SizeLabel`, is placed in screen coordinates, outside the layer
 that zooms, so it stays sharp at every scale.

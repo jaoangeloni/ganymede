@@ -20,7 +20,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
       className={`window-panel absolute inset-y-2 left-2 z-40 flex flex-col overflow-hidden rounded-3xl transition-[width] duration-(--base) ${collapsed ? "w-[50px]" : "w-60"}`}
     >
       <div className={`window-title flex shrink-0 items-center px-2 ${collapsed ? "flex-col gap-1 py-1" : "h-10"}`}>
-        <IconButton icon="left" label="Back to projects" onClick={onProjects} />
+        <IconButton icon="left" label="Back to projects" onClick={onProjects} className="before:hidden" />
         {!collapsed &&
           (renaming ? (
             <TextField
@@ -47,7 +47,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
                 data-tooltip={name}
                 aria-description="Rename project"
                 onClick={() => setRenaming(true)}
-                className="glass-hover block h-8 w-full truncate rounded-xl px-1.5 text-left text-sm font-semibold text-fg"
+                className="block h-6 w-full cursor-text truncate border-b border-transparent px-1.5 pt-0.5 text-left text-sm font-semibold text-fg transition-colors hover:border-control-line"
               >
                 {name}
               </button>
@@ -58,6 +58,7 @@ export function Sidebar({ name, collapsed, children, onRename, onCollapse, onPro
           size={20}
           label={collapsed ? "Open sidebar" : "Close sidebar"}
           onClick={onCollapse}
+          className="before:hidden hover:brightness-110"
         />
       </div>
       {!collapsed && (
