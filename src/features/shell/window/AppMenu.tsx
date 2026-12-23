@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { Mark } from "../../../components/Mark";
+import mark from "../../../assets/mark.svg";
 import { Menu, MenuItem } from "../../../components/Menu";
 import { openExternal } from "../../../lib/api";
 import { reduceMotion } from "../../../lib/platform";
@@ -40,7 +40,10 @@ export function AppMenu() {
   }
 
   return (
-    <Menu label="Ganymede" trigger={<Mark size={24} />}>
+    <Menu
+      label="Ganymede"
+      trigger={<img src={mark} width={24} height={24} alt="" draggable={false} className="mark" />}
+    >
       <MenuItem icon={next === "light" ? "sun" : "moon"} onClick={switchTheme}>
         {next === "light" ? "Light theme" : "Dark theme"}
       </MenuItem>

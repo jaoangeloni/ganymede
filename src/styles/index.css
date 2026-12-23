@@ -986,6 +986,25 @@
   }
 }
 
+:hover > .mark {
+  animation: wobble 900ms var(--ease-swift);
+}
+
+@keyframes wobble {
+  20% {
+    scale: 1.18 0.86;
+  }
+  42% {
+    scale: 0.9 1.13;
+  }
+  62% {
+    scale: 1.07 0.95;
+  }
+  80% {
+    scale: 0.98 1.03;
+  }
+}
+
 .sheen {
   position: absolute;
   inset: 0;

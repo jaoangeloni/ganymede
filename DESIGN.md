@@ -75,6 +75,10 @@ Glass icons name a subject or an action: a note, an image, delete. They keep a c
 and a gradient. Line icons move or resize the view: back, zoom, close. Both share a 24-unit grid in
 [`Icon.tsx`](src/components/Icon.tsx). A notice opens with the glass icon of what happened.
 
+The logo is three round drops of water, set apart and joined by thin necks, each with the same outline, highlight and
+slice as the icons. The silhouette must read as three balls at 24px. [`mark.svg`](src/assets/mark.svg) is the only copy:
+the title bar, the favicon and the app icons all come from it. It wobbles under the pointer.
+
 ## Motion
 
 Motion shows where something came from or went. A dialog grows from the button that opened it, a search result flies to
