@@ -6,14 +6,16 @@ import { MOD } from "../../lib/platform";
 
 interface Props {
   input: RefObject<HTMLInputElement | null>;
+  hidden: boolean;
+  query: string;
+  onQuery(query: string): void;
   busy: boolean;
   hero: boolean;
   onSearch(query: string): void;
   onClose(): void;
 }
 
-export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props) {
-  const [query, setQuery] = useState("");
+export function ReferenceSearch({ input, hidden, query, onQuery, busy, hero, onSearch, onClose }: Props) {
   const [circling, setCircling] = useState(false);
   if (busy && !circling) setCircling(true);
 
@@ -21,6 +23,7 @@ export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props)
     <form
       role="search"
       aria-label="Find images"
+      inert={hidden}
       data-search
       data-hero={hero || undefined}
       data-searching={circling || undefined}
@@ -47,7 +50,7 @@ export function ReferenceSearch({ input, busy, hero, onSearch, onClose }: Props)
         placeholder="Search images on the web"
         maxLength={300}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => onQuery(event.target.value)}
         variant="bare"
         className="flex-1"
       />

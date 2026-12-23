@@ -44,6 +44,7 @@ interface Options {
   tool: Tool;
   spaceHeld: boolean;
   onNote(center: Point): void;
+  onCast(at: Point): void;
   onShape(box: Box, drawn?: boolean): void;
   onLink(from: string, to: string, side: Side, toSide: Side): void;
   onMove(items: Item[]): void;
@@ -62,6 +63,7 @@ export function useBoardGestures({
   tool,
   spaceHeld,
   onNote,
+  onCast,
   onShape,
   onLink,
   onMove,
@@ -136,7 +138,7 @@ export function useBoardGestures({
       gesture.current = { kind: "pan", ...start };
       camera.grab();
       setPanning(true);
-    } else if (tool === "note") {
+    } else if (tool === "note" || tool === "wand") {
       gesture.current = { kind: "place", ...start };
       camera.grab();
     } else if (tool === "shape") {
@@ -222,7 +224,7 @@ export function useBoardGestures({
     if (!drag || drag.pointerId !== event.pointerId) return;
     reset();
     if (drag.kind === "place") {
-      if (!drag.moved && event.type === "pointerup") onNote(worldOf(event));
+      if (!drag.moved && event.type === "pointerup") (tool === "wand" ? onCast : onNote)(worldOf(event));
       return camera.release();
     }
     if (drag.kind === "draw") {

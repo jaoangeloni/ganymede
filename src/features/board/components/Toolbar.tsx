@@ -9,6 +9,7 @@ const TOOLS = [
   { id: "select", icon: "cursor", label: "Select", key: "v" },
   { id: "note", icon: "note", label: "Note", key: "n" },
   { id: "shape", icon: "rectangle", label: "Rectangle", key: "r" },
+  { id: "wand", icon: "wand", label: "Wand", key: "w" },
 ] as const satisfies readonly { id: string; icon: IconName; label: string; key: string }[];
 
 export type Tool = (typeof TOOLS)[number]["id"];

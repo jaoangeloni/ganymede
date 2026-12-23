@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const HUES = ["azure", "iris", "lemon", "coral"] as const;
+const HUES = ["azure", "iris", "lemon", "coral", "ink"] as const;
 type Hue = (typeof HUES)[number];
 
 export function IconGradients() {
@@ -232,6 +232,14 @@ export const glassIcons = {
         <Detail d="M7.4 8.3h9.2M7.4 12.2h5.2" />
       </Glass>
       <Outlined hue="lemon" d="M14 21.9v-3a4.3 4.3 0 0 1 4.3-4.3h3.1" fill="var(--lemon-light)" />
+    </g>
+  ),
+  wand: (
+    <g transform="rotate(-45 12 12)">
+      <path d={box(9.6, -0.8, 4.8, 25.6, 1.8)} fill="#fff" stroke="#fff" strokeWidth="3" />
+      <Outlined hue="ink" d={box(9.6, -0.8, 4.8, 25.6, 1.8)} fill="url(#ink)" />
+      <Outlined hue="ink" d={box(9.6, -0.8, 4.8, 6.8, 1.8)} fill="#fff" />
+      <Detail d="M11.4 8.4v13.4" width={1.1} color="rgb(255 255 255 / 0.55)" />
     </g>
   ),
   rectangle: <Tile hue="iris" x={2} y={2} w={20} r={5} />,

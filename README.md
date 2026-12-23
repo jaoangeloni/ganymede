@@ -53,16 +53,16 @@ pick up where you left off.
 
 ## Keyboard shortcuts
 
-| Keys            | Action                      |
-| --------------- | --------------------------- |
-| `Ctrl K` or `F` | Search images on the web    |
-| `V` `N` `R`     | Select, note, rectangle     |
-| `L`             | Connect two selected items  |
-| `Ctrl O`        | Import image files          |
-| `Ctrl E`        | Fit the board               |
-| `Ctrl 0`        | Actual size                 |
-| `Ctrl Z`        | Bring back what you removed |
-| `Space` + drag  | Pan                         |
+| Keys            | Action                        |
+| --------------- | ----------------------------- |
+| `Ctrl K` or `F` | Search images on the web      |
+| `V` `N` `R` `W` | Select, note, rectangle, wand |
+| `L`             | Connect two selected items    |
+| `Ctrl O`        | Import image files            |
+| `Ctrl E`        | Fit the board                 |
+| `Ctrl 0`        | Actual size                   |
+| `Ctrl Z`        | Bring back what you removed   |
+| `Space` + drag  | Pan                           |
 
 ## How it is built
 

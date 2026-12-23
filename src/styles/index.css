@@ -29,6 +29,10 @@
   --coral: #ff6969;
   --coral-deep: #da2860;
   --coral-edge: #b01f4e;
+  --ink-light: #6d7783;
+  --ink: #2a3037;
+  --ink-deep: #0d1013;
+  --ink-edge: #07090b;
 
   --bg: light-dark(#f1f3f5, #111111);
   --surface: light-dark(#ffffff, #1c1c1c);
@@ -849,7 +853,15 @@
     bottom 640ms var(--ease-soft),
     left var(--base) var(--ease-swift),
     right var(--base) var(--ease-swift),
-    width var(--base) var(--ease-swift);
+    width var(--base) var(--ease-swift),
+    opacity var(--base) var(--ease-swift),
+    transform 560ms var(--ease-soft);
+
+  &[inert] {
+    opacity: 0;
+    transform: translateY(32px) scale(0.9);
+    transition: none;
+  }
 
   &[data-hero] {
     bottom: calc(50% - 185px);
@@ -859,6 +871,25 @@
   &:has(input:focus) {
     outline: 2px solid var(--primary);
     outline-offset: 0;
+  }
+}
+
+.wand > .icon {
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: 90% 90%;
+  transition:
+    opacity var(--fast),
+    scale var(--fast) var(--ease-swift),
+    rotate var(--base) var(--ease-swift);
+
+  :hover:not(:has(:is(button, .glass, .floating-panel):hover)) > .wand > & {
+    opacity: 1;
+    scale: 1;
+  }
+
+  :active > .wand > & {
+    rotate: 8deg;
   }
 }
 

@@ -17,6 +17,7 @@ Every value below lives in [`src/styles/index.css`](src/styles/index.css). Chang
 - **Four hues**, azure, iris, lemon and coral, each with a light, base, deep and edge step. Icons, jelly buttons and
   rectangles draw from them. A new icon uses these steps and no other colors, besides white. Mint is only for
   rectangles and arrows.
+- **Ink** is the black of the wand and nothing else. Its white outline keeps it readable over any image, in both themes.
 - **Arrows** are green, a pastel core inside a darker outline, so they stay readable on the sky. They turn primary under
   the pointer or when selected.
 - Each semantic token holds both themes in one line with `light-dark()`. A component never asks which theme is on.
@@ -100,6 +101,13 @@ its place on the canvas, and the rows of a list slide to close a gap.
   element at once. [`Reflow`](src/components/Reflow.tsx) moves the rows of a list.
 - An image is in one place at a time. A result leaves the list when it goes to the canvas and returns to the same spot
   when it is removed from there.
+- The wand replaces the pointer and carries a small field below it. Long text wraps, then scrolls after five lines. The
+  search bar hides at once and rises back into place when the wand is put away.
+- The wand tips slightly while the button is down, with no bounce. Each search has ten rounds, counted in the bar. After
+  the last one the pointer returns and the bar empties. Picking up the wand again refills them.
+- While a round loads, the three hopping icons mark where the wand was clicked. Then the images burst from that point,
+  overshoot and land in the free space around, never on top of another image or note. The nearest items recoil, except
+  those an arrow joins.
 - Results run in two columns that close every gap. What is on screen keeps its side: only the last images change column,
   to keep both ends level, and more arrive when the list runs low. A photo republished by another site appears once.
 - A new arrow draws itself from its source and its head lands last. The elements it joins stay still.

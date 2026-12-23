@@ -10,6 +10,7 @@ import {
   type Ref,
   type SetStateAction,
 } from "react";
+import { flushSync } from "react-dom";
 import { ContextMenu } from "../../components/ContextMenu";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
@@ -32,13 +33,15 @@ import { type Restack, restack } from "./pins";
 import { useBoardMenu } from "./hooks/useBoardMenu";
 import { useBoardItems } from "./hooks/useBoardItems";
 import { useBoardImport } from "./hooks/useBoardImport";
+import { ROUNDS, useWand } from "./hooks/useWand";
 import { BoardScene } from "./components/BoardScene";
 import { DotGrid } from "./components/DotGrid";
 import { EmptyBoard } from "./components/EmptyBoard";
 import { FontSize, ItemTools, ShapeStyle } from "./components/ItemTools";
 import { SizeLabel } from "./components/SizeLabel";
+import { Wand } from "./components/Wand";
 import { ARROW_HEAD, connectionPaths } from "./connections";
-import { enterItems, enterLink, lift, type Origin } from "./entrance";
+import { enterItems, enterLink, isBurst, lift, type Origin, recoil } from "./entrance";
 import { boardItems, extentOf } from "./geometry";
 
 const LAYER_KEYS: Record<string, Restack> = { "]": "forward", "[": "backward", "}": "front", "{": "back" };
@@ -105,7 +108,11 @@ export function Board({
   const [tool, setTool] = useState<Tool>("select");
   const [dropping, setDropping] = useState(false);
   const [quietRemoval, setQuietRemoval] = useState<string>();
+  const [query, setQuery] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
+  const wandInput = useRef<HTMLTextAreaElement>(null);
+  const words = query.trim();
+  const wielding = tool === "wand";
 
   const measureImage = useCallback(
     (id: string, width: number, height: number) => {
@@ -114,10 +121,15 @@ export function Board({
     [dispatch],
   );
   const focusCanvas = () => surface.current?.focus({ preventScroll: true });
-  const focusSearch = () => searchInput.current?.focus({ preventScroll: true });
+  const focusSearch = () => (wandInput.current ?? searchInput.current)?.focus({ preventScroll: true });
   const chooseTool = (next: Tool) => {
     setTool(next);
-    focusCanvas();
+    if (next !== "wand") focusCanvas();
+    else if (!wielding) wand.refill();
+  };
+  const openSearch = () => {
+    if (wielding) flushSync(() => setTool("select"));
+    focusSearch();
   };
 
   const { items, stack, stacking, byId } = scene;
@@ -133,6 +145,10 @@ export function Board({
     if (!canvas || !before) return;
     const added = items.filter(({ id }) => !before.has(id));
     if (added.length) enterItems(canvas, added, origin.current);
+    if (isBurst(origin.current)) {
+      const loose = items.filter(({ id, kind }) => before.has(id) && kind !== "shape");
+      recoil(canvas, loose, links, origin.current.burst);
+    }
     for (const { id } of links) if (!before.has(id)) enterLink(canvas, id);
     origin.current = undefined;
   });
@@ -161,7 +177,7 @@ export function Board({
     inactive,
     onTool: chooseTool,
     onShortcut: shortcut,
-    onSearch: focusSearch,
+    onSearch: openSearch,
     onAction: (key) => {
       if (key === "l") return connectSelection(selection);
       const item = selection.length === 1 ? itemOf(selection[0]) : undefined;
@@ -201,6 +217,7 @@ export function Board({
       tool,
       spaceHeld,
       onNote: addNote,
+      onCast: castWand,
       onShape: addShape,
       onMove: edits.commit,
       onLink: edits.addLink,
@@ -217,7 +234,7 @@ export function Board({
     selection,
     setSelection,
     worldOf,
-    onSearch: focusSearch,
+    onSearch: openSearch,
     onConnect: connectSelection,
     onGroup: (ids) => dispatch({ type: "folder-created", id: `folder:${newId()}`, items: ids }),
     onNote: addNote,
@@ -231,6 +248,11 @@ export function Board({
     onReorder: reorder,
     onRemove: remove,
   });
+
+  const dismissMenu = () => {
+    closeMenu();
+    if (wielding) focusSearch();
+  };
 
   const fit = () => {
     const picked = items.filter((item) => selection.includes(item.id));
@@ -262,6 +284,24 @@ export function Board({
     origin.current ??= at;
     dispatch({ type: "refs-added", spaceId: space.id, refs: images, at, placementArea });
   };
+  const wand = useWand({
+    placed: byId,
+    onBurst: (images, at) => {
+      origin.current = { burst: at };
+      flushSync(() => dispatch({ type: "refs-added", spaceId: space.id, refs: images, at, scatter: true }));
+    },
+    onSpent: (search) => {
+      if (wandInput.current?.value.trim() !== search) return;
+      setQuery("");
+      chooseTool("select");
+    },
+  });
+  function castWand(at: Point) {
+    focusSearch();
+    void wand.cast(words, at);
+  }
+  const atPointer = () =>
+    pointer.current ? worldOf({ clientX: pointer.current.x, clientY: pointer.current.y }) : centerOfView();
   useImperativeHandle(ref, () => ({
     focusSearch,
     focusCanvas,
@@ -294,8 +334,7 @@ export function Board({
 
   function shortcut(key: string) {
     if (key === "z" && edits.removedCount) edits.undo();
-    else if (key === "n")
-      addNote(pointer.current ? worldOf({ clientX: pointer.current.x, clientY: pointer.current.y }) : centerOfView());
+    else if (key === "n") addNote(atPointer());
     else if (key === "o") fromFiles();
     else if (key === "a") setSelection(items.map((item) => item.id));
     else if (LAYER_KEYS[key]) reorder(selection, LAYER_KEYS[key]);
@@ -321,15 +360,17 @@ export function Board({
   const linkTools = selectedLink && middleOf(selectedLink);
   const sized = draft ? { ...draft, angle: 0 } : grip === "resize" ? live?.values().next().value : undefined;
 
-  const cursor = holdingItem
-    ? "cursor-grabbing [&_*]:cursor-grabbing!"
-    : panning
-      ? "cursor-grabbing"
-      : spaceHeld
-        ? "cursor-grab"
-        : linking || tool !== "select"
-          ? "cursor-crosshair"
-          : "[&_[data-pin][role=button]]:cursor-grab";
+  const cursor = wielding
+    ? "cursor-none [&_:is(.glass,.floating-panel)]:cursor-default"
+    : holdingItem
+      ? "cursor-grabbing [&_*]:cursor-grabbing!"
+      : panning
+        ? "cursor-grabbing"
+        : spaceHeld
+          ? "cursor-grab"
+          : linking || tool !== "select"
+            ? "cursor-crosshair"
+            : "[&_[data-pin][role=button]]:cursor-grab";
 
   return (
     <div
@@ -339,8 +380,9 @@ export function Board({
       tabIndex={-1}
       inert={inactive}
       onMouseDownCapture={(event) => {
-        if (event.button === 1) event.preventDefault();
+        if (event.button === 1 || wielding) event.preventDefault();
       }}
+      onPointerEnter={() => wielding && focusSearch()}
       onAuxClickCapture={(event) => {
         if (event.button === 1) event.preventDefault();
       }}
@@ -368,7 +410,7 @@ export function Board({
         fromDrop(event.dataTransfer, worldOf(event));
       }}
       {...handlers}
-      onDoubleClick={onDoubleClick}
+      onDoubleClick={wielding ? undefined : onDoubleClick}
       onContextMenu={onContextMenu}
       className={`absolute inset-0 touch-none overflow-clip bg-(image:--sky) ${cursor}`}
     >
@@ -440,11 +482,44 @@ export function Board({
         />
       )}
       <p role="status" className="sr-only">
-        {dropping ? "Drop to add images" : importing ? "Importing images…" : ""}
+        {dropping
+          ? "Drop to add images"
+          : importing
+            ? "Importing images…"
+            : wand.waiting.length
+              ? "Searching Bing Images…"
+              : ""}
       </p>
+      {wand.waiting.map((at, index) => {
+        const { x, y } = onScreen(at.x, at.y);
+        return (
+          <span
+            key={index}
+            aria-hidden
+            className="floating-panel pointer-events-none absolute z-20 grid h-10 -translate-1/2 animate-fade-in place-items-center rounded-full px-3.5 [animation-delay:150ms]"
+            style={{ left: x, top: y }}
+          >
+            <ElementIcons size={18} className="loading" />
+          </span>
+        );
+      })}
+      {wielding && (
+        <Wand
+          input={wandInput}
+          pointer={pointer}
+          query={query}
+          rounds={words && `${wand.used(words)}/${ROUNDS}`}
+          onQuery={setQuery}
+          onCast={() => castWand(atPointer())}
+          onClose={() => chooseTool("select")}
+        />
+      )}
       <ReferenceSearch
         hero={!items.length}
         input={searchInput}
+        hidden={wielding}
+        query={query}
+        onQuery={setQuery}
         busy={searchBusy}
         onSearch={onSearch}
         onClose={focusCanvas}
@@ -478,6 +553,12 @@ export function Board({
           </span>
         )}
         {notices}
+        {wand.notice && (
+          <Notice key={wand.notice.text} icon={wand.notice.icon} onTimeout={wand.dismissNotice}>
+            <span role="alert">{wand.notice.text}</span>
+            <IconButton icon="close" label="Dismiss" onClick={wand.dismissNotice} />
+          </Notice>
+        )}
         {edits.removedCount > 0 && edits.removedKey !== quietRemoval && (
           <Notice key={edits.removedKey} icon="trash" onTimeout={() => setQuietRemoval(edits.removedKey)}>
             <span role="status">{edits.removedCount === 1 ? "Item removed" : "Items removed"}</span>
@@ -488,7 +569,7 @@ export function Board({
           </Notice>
         )}
       </NoticeStack>
-      {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={closeMenu} />}
+      {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={dismissMenu} />}
     </div>
   );
 }

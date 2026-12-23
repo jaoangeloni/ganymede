@@ -40,8 +40,10 @@ export function useBoardKeys({ inactive, onTool, onShortcut, onSearch, onAction,
     else if (!event.altKey && key === "f") {
       event.preventDefault();
       onSearch();
-    } else if (tool) onTool(tool);
-    else if (key === "delete" || key === "backspace") onDelete();
+    } else if (tool) {
+      event.preventDefault();
+      onTool(tool);
+    } else if (key === "delete" || key === "backspace") onDelete();
   });
 
   useEffect(() => {

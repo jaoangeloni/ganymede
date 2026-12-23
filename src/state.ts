@@ -1,4 +1,4 @@
-import { boardItems, freePinCenter } from "./features/board/geometry";
+import { boardItems, freePinCenter, scatterPins } from "./features/board/geometry";
 import { anchorLink } from "./features/board/connections";
 import { pinGrid } from "./features/board/pins";
 import { dropOrphans, hasImageSize } from "./lib/library";
@@ -38,7 +38,14 @@ export type Action =
   | { type: "space-duplicated"; id: string; copyId: string }
   | { type: "space-renamed"; id: string; name: string }
   | { type: "space-deleted"; id: string }
-  | { type: "refs-added"; spaceId: string; refs: Reference[]; at: Point; placementArea?: Pick<Box, "w" | "h"> }
+  | {
+      type: "refs-added";
+      spaceId: string;
+      refs: Reference[];
+      at: Point;
+      placementArea?: Pick<Box, "w" | "h">;
+      scatter?: boolean;
+    }
   | { type: "ref-renamed"; id: string; name: string }
   | { type: "ref-sized"; id: string; width: number; height: number }
   | { type: "pins-changed"; pins: Pin[] }
@@ -143,11 +150,13 @@ function updateLibrary(library: Library, spaceId: string, action: Action): Libra
         }
         return refs[ref.id];
       });
+      const { items } = boardItems(board, refs);
       const at =
         action.placementArea && placed.length === 1
-          ? freePinCenter(placed[0], action.at, action.placementArea, boardItems(board, refs).items)
+          ? freePinCenter(placed[0], action.at, action.placementArea, items)
           : action.at;
-      const next = { ...board, pins: [...board.pins, ...pinGrid(placed, at)] };
+      const pins = action.scatter ? scatterPins(placed, at, items) : pinGrid(placed, at);
+      const next = { ...board, pins: [...board.pins, ...pins] };
       return { refs, spaces: spaces.map((space) => (space === target ? { ...space, board: next } : space)) };
     }
 

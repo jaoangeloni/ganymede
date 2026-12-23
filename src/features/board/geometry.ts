@@ -2,6 +2,9 @@ import type { BoardNote, BoardShape, Box, Pin, Point, Reference, Space, Viewport
 import { NOTE, PIN, pinHeight, restingTilt, SHAPE } from "./pins";
 
 const LINK_MARGIN = 160;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const SCATTER = { side: 150, vary: 70, step: 22, stretch: 1.25, tilt: 2.4 };
+
 export type Item = { id: string; x: number; y: number; w: number; h: number; angle: number } & (
   { kind: "pin"; source: Pin } | { kind: "note"; source: BoardNote } | { kind: "shape"; source: BoardShape }
 );
@@ -54,6 +57,38 @@ export function freePinCenter(ref: Reference, at: Point, area: Pick<Box, "w" | "
     at.y,
   );
   return { x: at.x, y: bottom + padY + PIN.gap };
+}
+
+const noise = (seed: number) => {
+  const value = Math.sin(seed) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+export function scatterPins(refs: Reference[], at: Point, items: Item[]): Pin[] {
+  const occupied = items.filter(({ kind }) => kind !== "shape").map(extentOf);
+  const fits = ({ x0, y0, x1, y1 }: ReturnType<typeof extentOf>) =>
+    !occupied.some(
+      (box) => x1 + PIN.gap > box.x0 && x0 - PIN.gap < box.x1 && y1 + PIN.gap > box.y0 && y0 - PIN.gap < box.y1,
+    );
+
+  return refs.map((ref, index) => {
+    const random = (salt: number) => noise(at.x + at.y * 7 + index * 13 + salt);
+    const square = pinHeight(PIN.w, ref) / PIN.w;
+    const w = Math.round((SCATTER.side + SCATTER.vary * random(1)) / Math.sqrt(square));
+    const h = pinHeight(w, ref);
+    const angle = (random(2) - 0.5) * SCATTER.tilt;
+    const turn = random(3) * 2 * Math.PI;
+
+    for (let step = 0; ; step++) {
+      const reach = SCATTER.step * Math.sqrt(step);
+      const x = Math.round(at.x + reach * Math.cos(turn + step * GOLDEN_ANGLE) * SCATTER.stretch - w / 2);
+      const y = Math.round(at.y + (reach * Math.sin(turn + step * GOLDEN_ANGLE)) / SCATTER.stretch - h / 2);
+      const extent = extentOf({ x, y, w, h, angle });
+      if (!fits(extent)) continue;
+      occupied.push(extent);
+      return { refId: ref.id, x, y, w, angle };
+    }
+  });
 }
 
 const spanOf = (a: Point, b: Point): Box => ({
