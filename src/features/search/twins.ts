@@ -1,4 +1,5 @@
 import type { Reference } from "../../types";
+import type { Page } from "./useReferenceSearch";
 
 const SIDE = 8;
 const TOLERANCE = 0.15;
@@ -8,7 +9,21 @@ type Fingerprint = { colors: number[]; contrast: number } | null;
 
 const fingerprints = new WeakMap<Reference, Promise<Fingerprint>>();
 
-export async function withoutTwins(refs: Reference[], shown: Reference[]) {
+const keysOf = (ref: Reference) => [ref.id, ref.thumbUrl, ref.imageUrl];
+
+export async function unseenIn({ refs, next }: Page, shown: Reference[], image?: Reference): Promise<Page> {
+  const seen = new Set((image ? [image, ...shown] : shown).flatMap(keysOf));
+  const unseen = refs.filter((ref) => {
+    const keys = keysOf(ref);
+    if (keys.some((key) => seen.has(key))) return false;
+    keys.forEach((key) => seen.add(key));
+    return true;
+  });
+  const fresh = image ? unseen : await withoutTwins(unseen, shown);
+  return { refs: fresh, next: fresh.length ? next : null };
+}
+
+async function withoutTwins(refs: Reference[], shown: Reference[]) {
   if (!shown.length) return refs;
   const [known, found] = await Promise.all([shown, refs].map((list) => Promise.all(list.map(fingerprintOf))));
   return refs.filter((_, index) => {

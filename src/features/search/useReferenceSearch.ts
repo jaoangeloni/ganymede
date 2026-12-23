@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { hasImageSize } from "../../lib/library";
 import type { Reference } from "../../types";
 import { searchBing } from "./bing";
-import { withoutTwins } from "./twins";
+import { unseenIn } from "./twins";
 import { searchSameEnergy, uploadToSameEnergy, visualQuery } from "./visualSearch";
 
-export type LoadPage = (signal: AbortSignal) => Promise<{ refs: Reference[]; next: LoadPage | null }>;
+export type Page = { refs: Reference[]; next: LoadPage | null };
+export type LoadPage = (signal: AbortSignal) => Promise<Page>;
 
 export interface Search {
   query: string;
@@ -15,8 +16,6 @@ export interface Search {
   image?: Reference;
   imageUnavailable?: boolean;
 }
-
-const keysOf = (ref: Reference) => [ref.id, ref.thumbUrl, ref.imageUrl];
 
 export function useReferenceSearch() {
   const [search, setSearch] = useState<Search | null>(null);
@@ -44,18 +43,9 @@ export function useReferenceSearch() {
     show(pending);
 
     try {
-      const page = await next(signal);
-      const seen = new Set(refs.flatMap(keysOf));
-      if (image) for (const key of keysOf(image)) seen.add(key);
-      const unseen = page.refs.filter((ref) => {
-        const keys = keysOf(ref);
-        if (keys.some((key) => seen.has(key))) return false;
-        keys.forEach((key) => seen.add(key));
-        return true;
-      });
-      const fresh = image ? unseen : await withoutTwins(unseen, refs);
+      const page = await unseenIn(await next(signal), refs, image);
       if (latest.current !== pending) return;
-      show({ ...pending, status: "ready", refs: [...refs, ...fresh], next: fresh.length ? page.next : null });
+      show({ ...pending, status: "ready", refs: [...refs, ...page.refs], next: page.next });
     } catch {
       if (latest.current === pending) show({ ...pending, status: "error" });
     }
