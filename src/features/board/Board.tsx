@@ -409,9 +409,9 @@ export function Board({
               aria-description="Sends a copy of the image to online search providers"
               aria-controls="search-results"
               onClick={() => onSearchSimilar(refs[selected.id])}
-              className="press flex h-7 items-center gap-1 rounded-full pr-2.5 pl-1 text-sm font-medium whitespace-nowrap"
+              className="press flex h-7.5 items-center gap-1 rounded-[10px] pr-2.5 pl-1 text-[15px] font-medium whitespace-nowrap"
             >
-              {similarBusy === selected.id ? <Orbit size={24} /> : <Icon name="catalog" size={24} />}
+              {similarBusy === selected.id ? <Orbit size={26} /> : <Icon name="catalog" size={26} />}
               Find similar
             </button>
           )}
@@ -431,7 +431,7 @@ export function Board({
         <div
           ref={ghost}
           aria-hidden
-          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3rem)] z-30 animate-zone-in rounded-3xl border-2 border-dashed border-primary bg-primary/10 data-leaving:animate-zone-out"
+          className="pointer-events-none absolute top-2 right-[max(1rem,var(--right))] bottom-2 left-[calc(var(--left)+3.5rem)] z-30 animate-zone-in rounded-3xl border-2 border-dashed border-primary bg-primary/10 data-leaving:animate-zone-out"
         />
       )}
       <p role="status" className="sr-only">

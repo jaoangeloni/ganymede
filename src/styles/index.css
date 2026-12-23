@@ -844,9 +844,9 @@
 
 .reference-search {
   bottom: 8px;
-  left: calc(var(--left) + 3rem);
+  left: calc(var(--left) + 3.5rem);
   right: max(1rem, var(--right));
-  width: min(31rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3rem));
+  width: min(31rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3.5rem));
   margin-inline: auto;
   transition:
     bottom 640ms var(--ease-soft),
@@ -856,7 +856,7 @@
 
   &[data-hero] {
     bottom: calc(50% - 76px);
-    width: min(38rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3rem));
+    width: min(38rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3.5rem));
   }
 
   &:has(input:focus) {

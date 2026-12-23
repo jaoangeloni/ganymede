@@ -52,14 +52,15 @@ the sidebar and on a project without images. Below it goes a short label, and th
 
 ## Shape and space
 
-- Corners are soft, like jelly. Buttons with text, fields, notices and floating bars are pills. Icon buttons and rows
-  take 12px, menus 16px, panels, dialogs, prints and canvas items 24px. On the canvas a corner never takes more than a
-  quarter of a side, so a small rectangle stays a rectangle. A nested corner is always smaller than the one around it:
-  an image takes half the radius of its frame.
+- Corners are soft, like jelly. Buttons with text, fields and notices are pills. The bars over the canvas are softer
+  squares: 16px for the toolbar and 15px for the tools above an element, each 5px more than its buttons. Icon buttons
+  and rows take 12px, menus 16px, panels, dialogs, prints and canvas items 24px. On the canvas a corner never takes more
+  than a quarter of a side, so a small rectangle stays a rectangle. A nested corner is always smaller than the one
+  around it: an image takes half the radius of its frame.
   ([Windows geometry](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/geometry))
 - An image is the same print everywhere: the frame is 15px on the canvas, in the results and on a project cover.
 - Spacing follows a 4px grid. Panels keep 8px from the window and from each other.
-- Icon buttons are 32px, or 34px in the canvas toolbar and 28px in the tools above an element. Main buttons and fields
+- Icon buttons are 32px, or 36px in the canvas toolbar and 30px in the tools above an element. Main buttons and fields
   are 36px tall. Text actions in notices and element tools follow the height of their bar. Nothing you can click is
   smaller than [24px](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
 

@@ -7,7 +7,7 @@ export const noticeAction = "press glass-hover h-8 rounded-full px-3 font-medium
 const NOTICE_MS = 6000;
 
 export function NoticeStack({
-  className = "top-2 right-[max(1rem,var(--right))] left-[calc(var(--left)+3rem)]",
+  className = "top-2 right-[max(1rem,var(--right))] left-[calc(var(--left)+3.5rem)]",
   children,
 }: {
   className?: string;

@@ -15,8 +15,8 @@ export type Tool = (typeof TOOLS)[number]["id"];
 export const toolForKey = (key: string) => TOOLS.find((tool) => tool.key === key)?.id;
 
 const ZOOM_STEP = 1.25;
-const BUTTON = 34;
-const STEP = BUTTON + 2;
+const BUTTON = 36;
+const STEP = BUTTON + 5;
 
 export function viewShortcut(key: string, onFit: () => void, onZoom: (factor?: number) => void): boolean {
   const keys: Record<string, () => void> = {
@@ -72,51 +72,52 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
         role="toolbar"
         aria-label="Tools"
         aria-orientation="vertical"
-        className="glass pointer-events-auto flex flex-col items-center gap-0.5 rounded-full p-1 pb-2"
+        className="glass pointer-events-auto flex flex-col items-center gap-[5px] rounded-2xl p-[5px]"
       >
-        <div className="relative flex flex-col gap-0.5">
+        <div className="relative flex flex-col gap-[5px]">
           <span
             ref={marker}
             aria-hidden
-            className="glass-selected absolute size-8.5 rounded-full"
+            className="glass-selected absolute size-9 rounded-[11px]"
             style={{ translate: `0 ${index * STEP}px` }}
           />
           {TOOLS.map(({ id, icon, label, key }) => (
             <IconButton
               key={id}
               icon={icon}
-              size={22}
+              size={24}
               label={label}
               data-tooltip={`${label} (${key.toUpperCase()})`}
               aria-pressed={id === tool}
               onClick={() => onTool(id)}
-              className="relative size-8.5 rounded-full"
+              className="relative size-9 rounded-[11px]"
             />
           ))}
         </div>
         <Divider />
         <IconButton
           icon="image"
-          size={22}
+          size={24}
           label="Import image files"
           data-tooltip={`Import image files (${MOD}O)`}
           onClick={onImport}
-          className="size-8.5 rounded-full"
+          className="size-9 rounded-[11px]"
         />
         <Divider />
         <IconButton
           icon="fit"
+          size={20}
           label={zoom.fitLabel}
           data-tooltip={`${zoom.fitLabel} (${MOD}E)`}
           onClick={zoom.onFit}
-          className="size-8.5 rounded-full"
+          className="size-9 rounded-[11px]"
         />
         <button
           type="button"
           onClick={zoom.onActual}
           data-tooltip={`Actual size (${MOD}0)`}
           aria-label={`Zoom ${zoomPercent(zoom.scale)}%, reset to actual size`}
-          className="icon-button h-6.5 w-8.5 rounded-full text-xs text-muted tabular-nums hover:text-fg"
+          className="icon-button h-7 w-9 rounded-[11px] text-[13px] text-muted tabular-nums hover:text-fg"
         >
           <span>{zoomPercent(zoom.scale)}%</span>
         </button>
@@ -125,4 +126,4 @@ export function Toolbar({ tool, onTool, onImport, zoom }: Props) {
   );
 }
 
-const Divider = () => <span className="my-1 h-px w-5 bg-line" />;
+const Divider = () => <span className="my-0.5 h-px w-5.5 bg-line" />;
