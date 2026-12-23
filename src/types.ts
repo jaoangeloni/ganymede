@@ -11,6 +11,7 @@ export interface Reference {
   author?: string;
   title?: string;
   alt?: string;
+  animated?: boolean;
 }
 
 export interface Pin {

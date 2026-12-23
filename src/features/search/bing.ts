@@ -4,6 +4,7 @@ import type { LoadPage } from "./useReferenceSearch";
 
 interface BingMeta {
   murl?: string;
+  bmurl?: string;
   purl?: string;
   turl?: string;
   t?: string;
@@ -28,16 +29,18 @@ function fromBing(meta: BingMeta, width: number, height: number): Reference | nu
 
   const title = clean(meta.t);
   const description = clean(meta.desc);
+  const animation = meta.bmurl?.startsWith("https://") ? meta.bmurl : undefined;
   return {
     id: `bing:${murl}`,
     source: "bing",
-    imageUrl: murl.startsWith("https://") ? murl : turl,
+    imageUrl: animation ?? (murl.startsWith("https://") ? murl : turl),
     thumbUrl: turl,
     sourceUrl: purl,
     width,
     height,
     title,
     alt: description !== title ? description : undefined,
+    animated: !!animation,
   };
 }
 

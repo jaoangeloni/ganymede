@@ -27,11 +27,15 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
   const fail = (url: string) => setFailed((current) => [...current, url]);
   const className = fit === "cover" ? "object-cover" : "object-contain";
   const shown = loaded && loaded.url === source;
-  const sharp = resolution === "original" || fullSize === original || (shown && resolution > loaded.longSide);
+  const sharp =
+    reference.animated || resolution === "original" || fullSize === original || (shown && resolution > loaded.longSide);
+  const seeThrough = reference.source === "local" || reference.animated;
+  const replaced = seeThrough && fullSize === original;
 
   return (
     <>
       {!shown && <ImagePlaceholder unavailable={!source} alt={alt} />}
+      {shown && seeThrough && <span aria-hidden className="absolute inset-px bg-white/80" />}
       {source && (
         <img
           src={source}
@@ -49,7 +53,7 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
             onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
           }}
           onError={() => fail(source)}
-          className={`relative size-full ${className} ${shown ? (loaded.late ? "animate-develop" : "") : "opacity-0"}`}
+          className={`relative size-full ${className} ${!shown || replaced ? "opacity-0" : loaded.late ? "animate-develop" : ""}`}
         />
       )}
       {sharp && original && original !== source && !failed.includes(original) && (
@@ -60,7 +64,10 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
           draggable={false}
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={() => setFullSize(original)}
+          onLoad={({ currentTarget }) => {
+            const show = () => setFullSize(original);
+            void currentTarget.decode().then(show, show);
+          }}
           onError={() => fail(original)}
           className={`pointer-events-none absolute inset-0 size-full ${className} ${fullSize === original ? "opacity-100" : "opacity-0"}`}
         />

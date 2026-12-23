@@ -2,12 +2,12 @@ use std::{
     collections::HashSet,
     fs,
     io::Cursor,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{mpsc, Arc, Mutex, MutexGuard, PoisonError},
     time::Duration,
 };
 
-use image::{imageops::FilterType, DynamicImage, ImageFormat};
+use image::{imageops::FilterType, DynamicImage, ImageFormat, ImageReader, RgbaImage};
 use percent_encoding::percent_decode_str;
 use rusqlite::{params, Connection, OptionalExtension};
 use tauri::http::{header, Request, Response, StatusCode};
@@ -20,6 +20,7 @@ use crate::{
 const THUMB_SIDE: u32 = 256;
 const PREVIEW_SIDE: u32 = 640;
 const MAX_IMAGE_BYTES: usize = 12 * 1024 * 1024;
+const THUMBNAIL_VERSION: u32 = 1;
 
 const SCHEMA: &str = "
 PRAGMA journal_mode = WAL;
@@ -41,15 +42,45 @@ fn file_name(id: &str) -> String {
     id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).collect()
 }
 
-fn jpeg(image: &DynamicImage, side: u32) -> Option<Vec<u8>> {
-    let small = if image.width().max(image.height()) > side {
-        image.resize(side, side, FilterType::Triangle)
-    } else {
-        image.clone()
-    };
+fn map_colors(image: &mut RgbaImage, map: fn(u32, u32) -> u32) {
+    for pixel in image.pixels_mut() {
+        let [colors @ .., alpha] = &mut pixel.0;
+        for color in colors {
+            *color = map(u32::from(*color), u32::from(*alpha)).min(255) as u8;
+        }
+    }
+}
+
+fn shrink_transparent(mut image: RgbaImage, side: u32) -> RgbaImage {
+    map_colors(&mut image, |color, alpha| color * alpha / 255);
+    let mut small = DynamicImage::from(image).resize(side, side, FilterType::Triangle).into_rgba8();
+    map_colors(&mut small, |color, alpha| color * 255 / alpha.max(1));
+    small
+}
+
+fn thumbnail(image: &DynamicImage, side: u32) -> Option<Vec<u8>> {
+    let fits = image.width().max(image.height()) <= side;
+    let transparent = image
+        .color()
+        .has_alpha()
+        .then(|| image.to_rgba8())
+        .filter(|pixels| pixels.pixels().any(|pixel| pixel.0[3] < 255));
+
     let mut bytes = Cursor::new(Vec::new());
-    small.to_rgb8().write_to(&mut bytes, ImageFormat::Jpeg).ok()?;
+    if let Some(pixels) = transparent {
+        let small = if fits { pixels } else { shrink_transparent(pixels, side) };
+        small.write_to(&mut bytes, ImageFormat::WebP).ok()?;
+    } else {
+        let small = if fits { image.clone() } else { image.resize(side, side, FilterType::Triangle) };
+        small.to_rgb8().write_to(&mut bytes, ImageFormat::Jpeg).ok()?;
+    }
     Some(bytes.into_inner())
+}
+
+fn may_be_transparent(path: &Path) -> bool {
+    ImageReader::open(path)
+        .and_then(ImageReader::with_guessed_format)
+        .is_ok_and(|image| image.format().is_some_and(|format| format != ImageFormat::Jpeg))
 }
 
 impl Store {
@@ -123,7 +154,7 @@ impl Store {
         fs::write(self.originals.join(file_name(id)), bytes)?;
         self.db().execute(
             "INSERT INTO media (id, thumb, preview) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET thumb = excluded.thumb, preview = excluded.preview",
-            params![id, jpeg(&image, THUMB_SIDE), jpeg(&image, PREVIEW_SIDE)],
+            params![id, thumbnail(&image, THUMB_SIDE), thumbnail(&image, PREVIEW_SIDE)],
         )?;
         Ok(())
     }
@@ -142,11 +173,24 @@ impl Store {
                 let _ = fs::remove_file(entry.path());
             }
         }
+        if db.query_row("PRAGMA user_version", [], |row| row.get::<_, u32>(0))? < THUMBNAIL_VERSION {
+            self.drop_opaque_thumbnails(&db, &refs)?;
+            db.pragma_update(None, "user_version", THUMBNAIL_VERSION)?;
+        }
         let mut missing = db.prepare(
             "SELECT id FROM items WHERE kind = 'ref' AND id NOT IN (SELECT id FROM media WHERE thumb IS NOT NULL)",
         )?;
         let rows = missing.query_map([], |row| row.get(0))?;
         rows.collect()
+    }
+
+    fn drop_opaque_thumbnails(&self, db: &Connection, refs: &HashSet<String>) -> rusqlite::Result<()> {
+        for id in refs.iter().filter(|id| id.starts_with("local:")) {
+            if may_be_transparent(&self.originals.join(file_name(id))) {
+                db.execute("DELETE FROM media WHERE id = ?1", [id])?;
+            }
+        }
+        Ok(())
     }
 
     fn work(&self, queue: mpsc::Receiver<String>, client: &reqwest::Client) {
@@ -184,8 +228,8 @@ impl Store {
              SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM items WHERE kind = 'ref' AND id = ?1)",
             params![
                 id,
-                jpeg(&image, THUMB_SIDE),
-                id.starts_with("local:").then(|| jpeg(&image, PREVIEW_SIDE)).flatten()
+                thumbnail(&image, THUMB_SIDE),
+                id.starts_with("local:").then(|| thumbnail(&image, PREVIEW_SIDE)).flatten()
             ],
         )?;
         Ok(())
@@ -253,6 +297,48 @@ mod tests {
         assert_eq!(status("media://localhost/original/local%3Akept"), StatusCode::OK);
         assert_eq!(status("media://localhost/original/local%3Agone"), StatusCode::NOT_FOUND);
 
-        fs::remove_dir_all(dir).unwrap();
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn keeps_transparency_and_replaces_the_thumbnails_that_lost_it() {
+        let dir = std::env::temp_dir().join(format!("ganymede-alpha-{}", std::process::id()));
+        let encode = |image: DynamicImage, format| {
+            let mut bytes = Cursor::new(Vec::new());
+            image.write_to(&mut bytes, format).unwrap();
+            bytes.into_inner()
+        };
+        let half_red =
+            RgbaImage::from_fn(900, 900, |x, _| image::Rgba([255, 0, 0, 255].map(|v| if x < 450 { 0 } else { v })));
+        let solid = DynamicImage::new_rgb8(900, 900);
+
+        let store = Store::open(dir.clone()).unwrap();
+        for (id, bytes) in [
+            ("local:clear", encode(half_red.clone().into(), ImageFormat::Png)),
+            ("local:moving", encode(half_red.into(), ImageFormat::Gif)),
+            ("local:photo", encode(solid, ImageFormat::Jpeg)),
+        ] {
+            store.save_original(id, &bytes).unwrap();
+            store.write(&[("ref".into(), String::new(), id.into(), "{}".into())], &[]).unwrap();
+        }
+
+        for id in ["local:clear", "local:moving"] {
+            let small = image::load_from_memory(&store.cached_image(id, true).unwrap()).unwrap().to_rgba8();
+            assert_eq!((small.width(), small.get_pixel(10, 10).0[3]), (PREVIEW_SIDE, 0));
+            assert!(small.pixels().all(|pixel| pixel.0[3] < 8 || pixel.0[0] > 240), "{id} has a dark fringe");
+        }
+        let kind = |id: &str| image::guess_format(&store.cached_image(id, true).unwrap()).unwrap();
+        assert_eq!(kind("local:photo"), ImageFormat::Jpeg);
+        let original =
+            store.serve(&Request::get("media://localhost/original/local%3Amoving").body(Vec::new()).unwrap());
+        assert_eq!(original.headers()[header::CONTENT_TYPE], "image/gif");
+
+        store.db().pragma_update(None, "user_version", 0).unwrap();
+        fs::remove_file(dir.join("originals").join(file_name("local:moving"))).unwrap();
+        assert_eq!(store.sweep().unwrap(), ["local:clear"]);
+        assert!(store.cached_image("local:moving", true).is_some());
+
+        drop(store);
+        let _ = fs::remove_dir_all(dir);
     }
 }

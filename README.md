@@ -42,7 +42,8 @@ arrow keys and open the page it came from.
 **Stay organized.** The Elements sidebar lists everything on the board. Group items into folders, rename them, and
 select from the list or the canvas.
 
-**Bring your own images.** Drop files in, paste from the clipboard or import from your computer.
+**Bring your own images.** Drop files in, paste from the clipboard or import from your computer. GIFs keep moving and
+transparent images stay transparent.
 
 **Light or dark.** Switch themes from the logo menu. The canvas stays neutral in both, so your images set the color.
 

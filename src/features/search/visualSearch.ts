@@ -65,11 +65,32 @@ export const searchSameEnergy =
     return { refs, next: page + 1 < PAGE_COUNTS.length ? searchSameEnergy(id, page + 1) : null };
   };
 
+async function toJpeg(photo: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(photo);
+  try {
+    const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Couldn’t prepare image");
+
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn’t encode image"))), "image/jpeg", 0.86),
+    );
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function visualQuery(ref: Reference, signal: AbortSignal): Promise<Blob> {
   if (isTauri()) {
     const bytes = await loadPreview(ref.id);
     signal.throwIfAborted();
-    return new Blob([bytes], { type: "image/jpeg" });
+    return toJpeg(new Blob([bytes]));
   }
 
   const urls = new Set([srcOf(ref.thumbUrl), srcOf(ref.imageUrl)]);
@@ -82,28 +103,7 @@ export async function visualQuery(ref: Reference, signal: AbortSignal): Promise<
       });
       if (!response.ok) continue;
 
-      const bitmap = await createImageBitmap(await response.blob());
-      try {
-        const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        const context = canvas.getContext("2d", { alpha: false });
-        if (!context) throw new Error("Couldn’t prepare image");
-
-        context.fillStyle = "#fff";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        return await new Promise((resolve, reject) =>
-          canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error("Couldn’t encode image"))),
-            "image/jpeg",
-            0.86,
-          ),
-        );
-      } finally {
-        bitmap.close();
-      }
+      return await toJpeg(await response.blob());
     } catch {
       signal.throwIfAborted();
     }

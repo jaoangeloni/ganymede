@@ -16,14 +16,18 @@ export function srcOf(url: string): string {
   return id ? mediaUrl(variant === "thumb" ? "preview" : variant === "small" ? "thumb" : "original", id) : url;
 }
 
-function storedFormat(bytes: ArrayBuffer): boolean {
-  const head = new Uint8Array(bytes, 0, Math.min(12, bytes.byteLength));
-  const header = new TextDecoder().decode(head);
-  return (
-    (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) ||
-    (head[0] === 0x89 && header.slice(1, 4) === "PNG") ||
-    (header.startsWith("RIFF") && header.endsWith("WEBP"))
-  );
+const WEBP_FLAGS = 20;
+const WEBP_ANIMATED = 2;
+
+function formatOf(bytes: ArrayBuffer) {
+  const head = new Uint8Array(bytes, 0, Math.min(WEBP_FLAGS + 1, bytes.byteLength));
+  const text = String.fromCharCode(...head);
+  const gif = text.startsWith("GIF8");
+  const webp = text.startsWith("RIFF") && text.startsWith("WEBP", 8);
+  return {
+    stored: gif || webp || text.startsWith("\xff\xd8\xff") || text.startsWith("\x89PNG"),
+    animated: gif || (webp && text.startsWith("VP8X", 12) && (head[WEBP_FLAGS] & WEBP_ANIMATED) > 0),
+  };
 }
 
 async function importBlob(blob: Blob, title?: string, sourceUrl = ""): Promise<Reference> {
@@ -32,11 +36,12 @@ async function importBlob(blob: Blob, title?: string, sourceUrl = ""): Promise<R
   const bitmap = await createImageBitmap(blob);
   const id = `local:${newId()}`;
   const { width, height } = bitmap;
+  let bytes = await blob.arrayBuffer();
+  const { stored, animated } = formatOf(bytes);
 
   try {
     if (desktop) {
-      let bytes = await blob.arrayBuffer();
-      if (!storedFormat(bytes)) {
+      if (!stored) {
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
@@ -67,6 +72,7 @@ async function importBlob(blob: Blob, title?: string, sourceUrl = ""): Promise<R
     width,
     height,
     title,
+    animated,
   };
 }
 

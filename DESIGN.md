@@ -114,3 +114,5 @@ its place on the canvas, and the rows of a list slide to close a gap.
   [3:1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). A glass edge is softer, so the icon or label
   inside it has to be enough on its own.
 - Images keep their own colors. Highlights stay on the frame.
+- An imported image with transparency sits on translucent white in both themes, never on black.
+- A GIF plays wherever it shows. Its still thumbnail holds the place until it loads.
