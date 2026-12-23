@@ -59,7 +59,6 @@ export function usePanZoom(
     commit(current.current);
   };
   const fly = (to: Viewport, ms: number, ease: (t: number) => number) => {
-    // Retarget from the last frame, even when several wheel events arrive before the next paint.
     const start = flight.current?.last ?? performance.now();
     flight.current = { from: current.current, to, start, last: start, ms: reduceMotion() ? 0 : ms, ease };
     if (inertia.current) return;
@@ -91,7 +90,6 @@ export function usePanZoom(
   const zoom = (point: Point, factor?: number) => {
     const from = current.current;
     const pending = flight.current?.to.scale ?? from.scale;
-    // Keep the new cursor position fixed in the visible frame, even mid-flight.
     const to = zoomAt(from, point, factor === undefined ? 1 : pending * factor);
     if (to === from) return settle();
     if (flight.current && to.scale === pending) return;
