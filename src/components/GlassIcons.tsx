@@ -1,8 +1,13 @@
+import type { ReactNode } from "react";
+
+const HUES = ["azure", "iris", "lemon", "coral"] as const;
+type Hue = (typeof HUES)[number];
+
 export function IconGradients() {
   return (
     <svg aria-hidden width="0" height="0" className="pointer-events-none absolute">
       <defs>
-        {["azure", "mint", "iris", "lemon", "coral"].map((hue) => (
+        {HUES.map((hue) => (
           <linearGradient key={hue} id={hue} x1=".25" x2=".6" y2="1">
             <stop stopColor={`var(--${hue}-light)`} />
             <stop offset=".42" stopColor={`var(--${hue})`} />
@@ -14,379 +19,309 @@ export function IconGradients() {
           <stop offset=".48" stopColor="#fff" stopOpacity=".26" />
           <stop offset="1" stopColor="var(--azure-light)" stopOpacity=".84" />
         </linearGradient>
-        <radialGradient id="lens" cx=".64" cy=".68" r=".78">
-          <stop stopColor="#ecfbff" />
-          <stop offset=".62" stopColor="var(--azure-light)" />
-          <stop offset="1" stopColor="var(--azure-deep)" />
-        </radialGradient>
         <radialGradient id="glow" cx=".72" cy="1.1" r=".58">
           <stop stopColor="#ecfbff" />
           <stop offset=".4" stopColor="var(--azure-light)" stopOpacity=".78" />
           <stop offset="1" stopColor="var(--azure-light)" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="mark-planet" x1=".2" x2=".65" y2="1">
-          <stop stopColor="#b4f0ff" />
-          <stop offset=".38" stopColor="#4cc4ff" />
-          <stop offset="1" stopColor="#0f74e0" />
-        </linearGradient>
-        <linearGradient id="mark-moon" x1=".2" x2=".6" y2="1">
-          <stop stopColor="#fffbc2" />
-          <stop offset=".45" stopColor="#ffdb45" />
-          <stop offset="1" stopColor="#ff9f1a" />
-        </linearGradient>
-        <linearGradient id="mark-gloss" y2="1">
-          <stop stopColor="#fff" stopOpacity=".85" />
-          <stop offset="1" stopColor="#fff" stopOpacity=".08" />
-        </linearGradient>
-        <radialGradient id="mark-glow" cx=".6" cy="1.05" r=".6">
-          <stop stopColor="#d9ffff" />
-          <stop offset="1" stopColor="#8af0ff" stopOpacity="0" />
+        <radialGradient id="warm-glow" cx=".72" cy="1.1" r=".58">
+          <stop stopColor="#fffdf0" />
+          <stop offset=".4" stopColor="#fff3b8" stopOpacity=".8" />
+          <stop offset="1" stopColor="#fff3b8" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="lens" x1=".2" x2=".75" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset="1" stopColor="#c4f3ff" />
+        </linearGradient>
+        <clipPath id="slice" clipPathUnits="objectBoundingBox">
+          <path d="M0 0H1V.13L0 .63Z" />
+        </clipPath>
       </defs>
     </svg>
   );
 }
 
-const image = (
-  <g>
-    <rect
-      x="1.5"
-      y="2.8"
-      width="21"
-      height="18.4"
-      rx="4"
-      fill="url(#azure)"
-      stroke="var(--azure-edge)"
-      strokeWidth="1.2"
-    />
-    <circle cx="16.7" cy="8" r="2.65" fill="var(--lemon-light)" stroke="#fff" strokeWidth=".7" />
-    <path d="M2 13.5 6.3 9q1-1 2.2.3L18 20.7H5.5Q2 20.7 2 17Z" fill="url(#mint)" />
-    <path d="m9 20.6 7.5-8.2q1.4-1.4 2.7 0l2.8 3V17q0 3.6-3.6 3.6Z" fill="var(--mint-edge)" />
-    <path d="m9 20 7.5-7.6q1.4-1.4 2.7 0l2.8 3v2.2Q21.8 20 19 20Z" fill="url(#mint)" />
-    <rect x="2.45" y="3.8" width="19.1" height="16.4" rx="3.2" fill="none" stroke="url(#rim)" />
-  </g>
+const Outlined = ({ hue, d, fill }: { hue: Hue; d: string; fill: string }) => (
+  <path d={d} fill={fill} stroke={`var(--${hue}-edge)`} strokeWidth="1.2" strokeLinejoin="round" />
 );
 
-function layerArrow(up: boolean, end: boolean) {
-  const edge = up ? "var(--azure-edge)" : "var(--iris-edge)";
+interface GlassProps {
+  hue: Hue;
+  d: string;
+  inner: string;
+  children?: ReactNode;
+}
+
+function Glass({ hue, d, inner, children }: GlassProps) {
+  const warm = hue === "lemon" || hue === "coral";
   return (
-    <g transform={up ? undefined : "rotate(180 12 12)"}>
-      {end && (
-        <rect
-          x="3"
-          y=".8"
-          width="18"
-          height="3"
-          rx="1.5"
-          fill={up ? "url(#azure)" : "url(#iris)"}
-          stroke={edge}
-          strokeWidth="1.2"
-        />
-      )}
-      <g transform={end ? "translate(0 4) scale(1 .83)" : undefined}>
-        <path
-          d="M10.6 2.8q1.4-1.4 2.8 0l8 8q1.4 1.8-.8 2H16v7q0 2-2 2h-4q-2 0-2-2v-7H3.4q-2.2-.2-.8-2Z"
-          fill={up ? "url(#azure)" : "url(#iris)"}
-          stroke={edge}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <path d="M4.7 11.3 12 4l7.3 7.3h-4.8v9h-5v-9Z" fill="url(#glow)" stroke="url(#rim)" strokeLinejoin="round" />
-      </g>
+    <g strokeLinejoin="round">
+      <Outlined hue={hue} d={d} fill={`url(#${hue})`} />
+      <path d={inner} fill={warm ? "url(#warm-glow)" : "url(#glow)"} />
+      {children}
+      <path d={inner} fill="#fff" opacity=".32" clipPath="url(#slice)" />
+      <path d={inner} fill="none" stroke="url(#rim)" />
     </g>
   );
 }
 
+const box = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+
+interface TileProps {
+  hue: Hue;
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  r: number;
+  children?: ReactNode;
+}
+
+const RIM_INSET = 1.2;
+
+function Tile({ hue, x, y, w, h = w, r, children }: TileProps) {
+  const inner = box(x + RIM_INSET, y + RIM_INSET, w - 2 * RIM_INSET, h - 2 * RIM_INSET, Math.max(0.4, r - RIM_INSET));
+  return (
+    <Glass hue={hue} d={box(x, y, w, h, r)} inner={inner}>
+      {children}
+    </Glass>
+  );
+}
+
+const Ball = ({ hue, x, y, r, children }: { hue: Hue; x: number; y: number; r: number; children?: ReactNode }) => (
+  <Tile hue={hue} x={x - r} y={y - r} w={2 * r} r={r}>
+    {children}
+  </Tile>
+);
+
+const Detail = ({ d, width = 1.8, color = "#fff" }: { d: string; width?: number; color?: string }) => (
+  <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+);
+
+const Rod = ({ hue, d, width = 2 }: { hue: Hue; d: string; width?: number }) => (
+  <g fill="none" strokeLinecap="round">
+    <path d={d} stroke={`var(--${hue}-edge)`} strokeWidth={width + 2.2} />
+    <path d={d} stroke={`var(--${hue})`} strokeWidth={width} />
+  </g>
+);
+
+function GlassLine({ hue, d }: { hue: Hue; d: string }) {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke={`var(--${hue}-edge)`} strokeWidth="4.6" />
+      <path d={d} stroke={`url(#${hue})`} strokeWidth="2.4" />
+      <path d={d} stroke="#fff" strokeOpacity=".5" strokeWidth="2.4" clipPath="url(#slice)" />
+    </g>
+  );
+}
+
+const picture = (
+  <Tile hue="azure" x={1.5} y={2.75} w={21} h={18.5} r={5}>
+    <circle cx="16.4" cy="8.4" r="2.2" fill="#fff" />
+    <path d="M2.7 15.2 7 10.6a1.7 1.7 0 0 1 2.5 0l8.9 9.45H6.5a3.8 3.8 0 0 1-3.8-3.8Z" fill="#fff" opacity=".6" />
+    <path d="m9.2 20.05 5.5-5.6a1.7 1.7 0 0 1 2.4 0l4.2 4.1a3.8 3.8 0 0 1-3.3 1.5Z" fill="#fff" />
+  </Tile>
+);
+
+const lens = (
+  <g>
+    <Rod hue="iris" d="m19 19 2.9 2.9" />
+    <circle cx="16.2" cy="16.2" r="5" fill="url(#lens)" stroke="var(--iris-edge)" strokeWidth="3.6" />
+    <circle cx="16.2" cy="16.2" r="5" fill="none" stroke="url(#iris)" strokeWidth="1.6" />
+    <Detail d="M13.9 15.8a2.5 2.5 0 0 1 1.8-1.9" width={1.2} />
+  </g>
+);
+
+const UP = {
+  d: "M10.6 2.8q1.4-1.4 2.8 0l8 8q1.4 1.8-.8 2H16v7q0 2-2 2h-4q-2 0-2-2v-7H3.4q-2.2-.2-.8-2Z",
+  inner: "M4.7 11.6 12 4.2l7.3 7.4h-4.5v8.9H9.2v-8.9Z",
+};
+const DOWN = {
+  d: "M10.6 21.2q1.4 1.4 2.8 0l8-8q1.4-1.8-.8-2H16v-7q0-2-2-2h-4q-2 0-2 2v7H3.4q-2.2.2-.8 2Z",
+  inner: "M4.7 12.4 12 19.8l7.3-7.4h-4.5V3.5H9.2v8.9Z",
+};
+
 export const glassIcons = {
-  top: layerArrow(true, true),
-  raise: layerArrow(true, false),
-  lower: layerArrow(false, false),
-  bottom: layerArrow(false, true),
+  top: (
+    <g>
+      <Tile hue="azure" x={3} y={0.9} w={18} h={3.8} r={1.9} />
+      <g transform="translate(0 4.3) scale(1 .82)">
+        <Glass hue="azure" {...UP} />
+      </g>
+    </g>
+  ),
+  raise: <Glass hue="azure" {...UP} />,
+  lower: <Glass hue="iris" {...DOWN} />,
+  bottom: (
+    <g>
+      <Tile hue="iris" x={3} y={19.3} w={18} h={3.8} r={1.9} />
+      <g transform="translate(0 .1) scale(1 .82)">
+        <Glass hue="iris" {...DOWN} />
+      </g>
+    </g>
+  ),
   eye: (
     <g>
-      <path
-        d="M1.6 13q-.8-1 0-2Q12-4.4 22.4 11q.8 1 0 2Q12 28.4 1.6 13Z"
-        fill="#ecfbff"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
+      <Outlined
+        hue="azure"
+        d="M1.6 13q-.8-1 0-2Q5.8 4.6 12 4.6T22.4 11q.8 1 0 2-4.2 6.4-10.4 6.4T1.6 13Z"
+        fill="url(#lens)"
       />
-      <circle cx="12" cy="12" r="6.6" fill="url(#azure)" stroke="var(--azure-edge)" strokeWidth="1.2" />
-      <circle cx="12" cy="12" r="3.6" fill="#173c91" />
-      <circle cx="10.5" cy="10" r="1.65" fill="#fff" />
+      <Ball hue="azure" x={12} y={12} r={5.7}>
+        <circle cx="12" cy="12" r="2.3" fill="var(--azure-edge)" />
+      </Ball>
     </g>
   ),
   pencil: (
-    <g transform="rotate(42 12 12)" strokeLinejoin="round">
-      <path
-        d="M8 16V3q0-2 2-2h4q2 0 2 2v13l-4 8Z"
-        fill="var(--lemon-light)"
-        stroke="var(--lemon-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M8 6h8v10H8Z" fill="url(#lemon)" stroke="var(--lemon-edge)" strokeWidth="1.2" />
-      <path d="M8 5V3q0-2 2-2h4q2 0 2 2v2Z" fill="url(#coral)" stroke="var(--coral-edge)" strokeWidth="1.2" />
-      <path d="M10 7v8" stroke="var(--lemon-light)" strokeWidth="1.6" />
-      <path d="m10 20 2 4 2-4Z" fill="#173c91" />
+    <g transform="rotate(42 12 12)">
+      <Outlined hue="lemon" d="M8 16h8l-3.1 7a1 1 0 0 1-1.8 0Z" fill="var(--lemon-light)" />
+      <path d="m11 21.2.5 1.3a.6.6 0 0 0 1 0l.5-1.3Z" fill="var(--lemon-edge)" />
+      <Tile hue="lemon" x={8} y={1} w={8} h={15.6} r={2.4} />
+      <Detail d="M8.6 5.2h6.8" width={1.2} color="var(--lemon-edge)" />
     </g>
   ),
   connect: (
-    <g transform="rotate(45 12 12)" strokeLinecap="round">
-      <rect
-        x="7"
-        y=".5"
-        width="10"
-        height="10.5"
-        rx="5"
-        fill="url(#mint)"
-        stroke="var(--mint-edge)"
-        strokeWidth="1.2"
-      />
-      <rect
-        x="7"
-        y="13"
-        width="10"
-        height="10.5"
-        rx="5"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M12 6v12" stroke="#173c91" strokeWidth="4" />
-      <path d="M12 6v12" stroke="#ecfbff" strokeWidth="2" />
+    <g transform="rotate(45 12 12)">
+      <Tile hue="iris" x={6.8} y={0.6} w={10.4} h={10.6} r={5.2} />
+      <Tile hue="azure" x={6.8} y={12.8} w={10.4} h={10.6} r={5.2} />
+      <Detail d="M12 6.2v11.6" width={4.4} color="var(--azure-edge)" />
+      <Detail d="M12 6.2v11.6" width={2.2} />
     </g>
   ),
   folder: (
     <g>
-      <path
-        d="M2 6a3 3 0 0 1 3-3h4q1 0 2 1l1.8 1.8H19a3 3 0 0 1 3 3L21 15H3L2 9Z"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
+      <Outlined
+        hue="azure"
+        d="M2 7a4 4 0 0 1 4-4h3q1.2 0 2 .9l1.7 1.9H18a4 4 0 0 1 4 4V15H2Z"
+        fill="var(--azure-deep)"
       />
-      <rect x="4" y="7" width="16" height="9" rx="1.6" fill="#ecfbff" />
+      <path d={box(4.2, 7.2, 15.6, 8, 1.8)} fill="#f2fcff" />
       <g className="folder-front">
-        <path
-          d="M3.8 9h16.4q2.5 0 2.2 2.6l-1 7.1q-.3 2.3-2.9 2.3h-13q-2.6 0-2.9-2.3l-1-7.1Q1.3 9 3.8 9Z"
-          fill="url(#azure)"
-          stroke="var(--azure-edge)"
-          strokeWidth="1.2"
+        <Glass
+          hue="azure"
+          d="M3.8 9.2h16.4q2.5 0 2.2 2.5l-.9 6.7q-.3 2.7-3.1 2.7H5.6q-2.8 0-3.1-2.7l-.9-6.7q-.3-2.5 2.2-2.5Z"
+          inner="M4.1 10.4h15.8q1.5 0 1.3 1.5l-.8 6.3q-.2 1.7-2 1.7H5.6q-1.8 0-2-1.7l-.8-6.3q-.2-1.5 1.3-1.5Z"
         />
-        <path
-          d="M3.1 14.2 2.8 12q-.3-1.8 1.4-1.8h15.6q1.7 0 1.4 1.8l-.8 6.1"
-          fill="none"
-          stroke="url(#rim)"
-          strokeLinecap="round"
-        />
-        <path d="M3.7 15h16.6l-.4 3q-.3 2-2.5 2h-11q-2.2 0-2.4-2Z" fill="url(#glow)" />
-        <path d="M3.7 18q.3 1.8 2.5 1.8h10.5" fill="none" stroke="var(--azure-light)" strokeLinecap="round" />
       </g>
     </g>
   ),
-  image,
+  image: picture,
   webImage: (
     <g>
-      {image}
-      <circle cx="16.8" cy="16.8" r="6.6" fill="var(--azure-deep)" stroke="#fff" strokeWidth="1.2" />
-      <path d="M10.8 16.8h12M16.8 10.8q-5 6 0 12 5-6 0-12Z" fill="none" stroke="var(--azure-light)" strokeWidth=".9" />
+      {picture}
+      <Ball hue="iris" x={17} y={17} r={6.2}>
+        <Detail d="M12 17h10M17 12q-4 5 0 10 4-5 0-10Z" width={0.95} />
+      </Ball>
     </g>
   ),
   catalog: (
     <g>
-      <rect
-        x="4"
-        y="1.8"
-        width="16"
-        height="13"
-        rx="3"
-        fill="url(#iris)"
-        stroke="var(--iris-edge)"
-        strokeWidth="1.2"
-        transform="rotate(-8 12 8)"
-      />
-      <g transform="translate(18.8 2.3) scale(-.79 .79)">{image}</g>
-      <path d="m17.8 17.4 4 4.2" stroke="var(--iris-edge)" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="m17.8 17.4 4 4.2" stroke="url(#iris)" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="14.5" cy="14.4" r="5.2" fill="url(#azure)" stroke="var(--lemon-edge)" strokeWidth="1.2" />
-      <circle cx="14.5" cy="14.4" r="4.3" fill="url(#lens)" stroke="url(#lemon)" strokeWidth="1.85" />
-      <path d="M12.5 14q.35-1.6 2-1.8" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      <Tile hue="iris" x={6.6} y={1.4} w={15.4} h={13.6} r={4} />
+      <g transform="translate(.6 3.7) scale(.76)">{picture}</g>
+      {lens}
     </g>
   ),
   note: (
     <g>
-      <path
-        d="M6 2h12a3.5 3.5 0 0 1 3.5 3.5v8.1q0 2-1.4 3.4l-3.6 3.6Q15.1 22 13.1 22H6a3.5 3.5 0 0 1-3.5-3.5v-13A3.5 3.5 0 0 1 6 2Z"
-        fill="url(#lemon)"
-        stroke="var(--lemon-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M4 16V6q0-2.5 2.5-2.5h11q2.5 0 2.5 2.5v5" fill="none" stroke="url(#rim)" />
-      <path d="M4 17q0 3.5 3 3.5h5.5" stroke="var(--lemon-light)" strokeLinecap="round" fill="none" />
-      <path d="M7 8h10M7 12h6" stroke="var(--lemon-edge)" strokeWidth="1.6" strokeLinecap="round" />
-      <path
-        d="M14.1 21.8v-3.9q0-3.3 3.3-3.3h3.9q-.3 1.3-1.2 2.4l-3.6 3.6q-1.1 1-2.4 1.2Z"
-        fill="var(--lemon-light)"
-        stroke="var(--lemon-edge)"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
+      <Glass
+        hue="lemon"
+        d="M7.5 2h9a5 5 0 0 1 5 5v6.4a5 5 0 0 1-1.45 3.55l-3.6 3.6A5 5 0 0 1 12.9 22H7.5a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z"
+        inner="M7.5 3.2h9A3.8 3.8 0 0 1 20.3 7v6.4a3.8 3.8 0 0 1-1.1 2.7l-3.6 3.6a3.8 3.8 0 0 1-2.7 1.1H7.5A3.8 3.8 0 0 1 3.7 17V7a3.8 3.8 0 0 1 3.8-3.8Z"
+      >
+        <Detail d="M7.4 8.3h9.2M7.4 12.2h5.2" />
+      </Glass>
+      <Outlined hue="lemon" d="M14 21.9v-3a4.3 4.3 0 0 1 4.3-4.3h3.1" fill="var(--lemon-light)" />
     </g>
   ),
-  rectangle: (
-    <g>
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#iris)" stroke="var(--iris-edge)" strokeWidth="1.2" />
-      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4" fill="url(#glow)" stroke="url(#rim)" />
-      <path d="M4 14V7q0-3 3-3h10q3 0 3 2Z" fill="#fff" opacity=".29" />
-    </g>
-  ),
+  rectangle: <Tile hue="iris" x={2} y={2} w={20} r={5} />,
   cursor: (
-    <g>
-      <path
-        d="M2.2 5.4Q0 0 5.4 2.2L20 8.3q5.2 2.1 0 4.2l-2 .8q-3.4 1.3-4.7 4.7l-.8 2q-2.1 5.2-4.2 0Z"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M3.8 6.2Q2.1 2.1 6.2 3.8l12.1 5q3.8 1.6 0 3.1l-.7.3q-3.9 1.5-5.4 5.4l-.3.7q-1.5 3.8-3.1 0Z"
-        fill="none"
-        stroke="url(#rim)"
-      />
-    </g>
+    <Glass
+      hue="azure"
+      d="M2.2 5.4Q0 0 5.4 2.2L20 8.3q5.2 2.1 0 4.2l-2 .8q-3.4 1.3-4.7 4.7l-.8 2q-2.1 5.2-4.2 0Z"
+      inner="M3.8 6.2Q2.1 2.1 6.2 3.8l12.1 5q3.8 1.6 0 3.1l-.7.3q-3.9 1.5-5.4 5.4l-.3.7q-1.5 3.8-3.1 0Z"
+    />
   ),
   web: (
     <g>
-      <circle cx="11" cy="11" r="9.6" fill="url(#azure)" stroke="var(--azure-edge)" strokeWidth="1.2" />
-      <path
-        d="M4.2 6.2Q7 2.6 10.6 2.4q1.8 1.6-.4 3-.4 1.8-2.4 1.6-.2 2-2 1.8-1.8.8-1.4 2.6Q2.6 9 4.2 6.2ZM13 7.4q2.6-1.6 5-.4 2.2 3.6 1 7.4-2.4.4-2.6-2-3 .2-3.6-1.6-.8-2 .2-3.4ZM6.4 13q2.4-.4 4 1.2 1.4 1.8-.4 3.2-.6 2-2 1.8Q4.8 16.4 6.4 13Z"
-        fill="url(#mint)"
-      />
-      <circle cx="11" cy="11" r="8.5" fill="none" stroke="url(#rim)" />
-      <g className="search-lens">
-        <g>
-          <path d="m19 19 3 3" stroke="var(--lemon-edge)" strokeWidth="3.6" strokeLinecap="round" />
-          <circle cx="16.6" cy="16.6" r="4.2" fill="url(#lens)" stroke="var(--lemon-edge)" strokeWidth="3" />
-          <circle cx="16.6" cy="16.6" r="4.2" fill="none" stroke="url(#lemon)" strokeWidth="1.6" />
-          <path d="m19.8 19.8 2.2 2.2" stroke="url(#lemon)" strokeWidth="1.8" strokeLinecap="round" />
-        </g>
-      </g>
-    </g>
-  ),
-  check: (
-    <g>
-      <circle cx="12" cy="12" r="10" fill="url(#mint)" stroke="var(--mint-edge)" strokeWidth="1.2" />
-      <circle cx="12" cy="12" r="8.9" fill="none" stroke="url(#rim)" />
-      <path
-        d="m7.4 12.4 3.2 3.2 6-6.4"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Ball hue="azure" x={11} y={11} r={9.6}>
+        <Detail d="M2.7 11h16.6M11 2.7q-7.4 8.3 0 16.6 7.4-8.3 0-16.6Z" width={1.1} />
+      </Ball>
+      <g className="search-lens">{lens}</g>
     </g>
   ),
   warning: (
-    <g strokeLinejoin="round">
-      <path
-        d="M9.7 3.2q2.3-3.4 4.6 0l8 13.8q1.8 3.9-2.3 4.2H4q-4.1-.3-2.3-4.2Z"
-        fill="url(#lemon)"
-        stroke="var(--lemon-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M10.7 4q1.3-2 2.6 0l7.9 13.5q1 2.4-1.4 2.6H4.2q-2.4-.2-1.4-2.6Z" fill="none" stroke="url(#rim)" />
-      <path d="M12 8.2v5.2m0 3.6v.1" stroke="#173c91" strokeWidth="2.4" strokeLinecap="round" />
-    </g>
+    <Glass
+      hue="lemon"
+      d="M9.7 3.2q2.3-3.4 4.6 0l8 13.8q1.8 3.9-2.3 4.2H4q-4.1-.3-2.3-4.2Z"
+      inner="M10.7 4q1.3-2 2.6 0l7.9 13.5q1 2.4-1.4 2.6H4.2q-2.4-.2-1.4-2.6Z"
+    >
+      <Detail d="M12 8.6v4.8m0 3.4v.1" width={2.4} color="var(--lemon-edge)" />
+    </Glass>
   ),
   search: (
     <g>
-      <path d="m16.7 16.7 4.2 4.2" stroke="var(--azure-edge)" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="m16.7 16.7 4.2 4.2" stroke="url(#azure)" strokeWidth="3.1" strokeLinecap="round" />
-      <circle cx="9.8" cy="9.8" r="8.25" fill="url(#lens)" stroke="var(--azure-edge)" strokeWidth="1.2" />
-      <circle cx="9.8" cy="9.8" r="6.9" fill="none" stroke="url(#rim)" />
-      <path d="M5.6 9a4.5 4.5 0 0 1 3.7-3.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <Rod hue="azure" d="m17 17 4 4" />
+      <Glass hue="azure" d={box(1.2, 1.2, 17.2, 17.2, 8.6)} inner={box(2.4, 2.4, 14.8, 14.8, 7.4)} />
+      <circle cx="9.8" cy="9.8" r="5.4" fill="url(#lens)" stroke="var(--azure-edge)" strokeWidth=".8" />
+      <path d={box(4.4, 4.4, 10.8, 10.8, 5.4)} fill="var(--azure)" opacity=".22" clipPath="url(#slice)" />
     </g>
   ),
   sidebar: (
-    <g>
-      <rect
-        x="1.5"
-        y="3"
-        width="21"
-        height="18"
-        rx="4"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M10 5h8.5q2 0 2 2v10q0 2-2 2H10Z" fill="#ecfbff" />
-      <rect x="2.8" y="4.3" width="18.4" height="15.4" rx="3" fill="none" stroke="url(#rim)" />
-      <path d="M5 8h2m-2 4h2m-2 4h2" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
-    </g>
+    <Tile hue="azure" x={1.5} y={2.75} w={21} h={18.5} r={5}>
+      <path d={box(9.8, 5.5, 10, 13, 2.6)} fill="#fff" opacity=".92" />
+      <Detail d="M5.4 8.2h1.6M5.4 12h1.6M5.4 15.8h1.6" width={1.5} />
+    </Tile>
   ),
   moon: (
-    <g strokeLinejoin="round">
-      <path
-        d="M11.4 1.9A10.3 10.3 0 1 0 21.3 17.3Q22.0 15.8 20.3 15.5A10.5 10.5 0 0 1 12.7 3.5Q13.1 1.9 11.4 1.9Z"
-        fill="url(#iris)"
-        stroke="var(--iris-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M11.5 3.2A9.1 9.1 0 1 0 20 17 11.6 11.6 0 0 1 11.5 3.2Z" fill="url(#glow)" stroke="url(#rim)" />
-    </g>
+    <Glass
+      hue="iris"
+      d="M11.4 1.9A10.3 10.3 0 1 0 21.3 17.3Q22 15.8 20.3 15.5A10.5 10.5 0 0 1 12.7 3.5Q13.1 1.9 11.4 1.9Z"
+      inner="M11.5 3.2A9.1 9.1 0 1 0 20 17 11.6 11.6 0 0 1 11.5 3.2Z"
+    />
   ),
   sun: (
     <g>
-      <path
-        d="M12 1.4v2.2m0 16.8v2.2M1.4 12h2.2m16.8 0h2.2M4.5 4.5 6 6m12 12 1.5 1.5m-15 0L6 18M18 6l1.5-1.5"
-        stroke="url(#lemon)"
-        strokeLinecap="round"
-        strokeWidth="2.3"
+      <Rod
+        hue="lemon"
+        d="M12 1.9v1m0 18.2v1M1.9 12h1m18.2 0h1M4.9 4.9l.7.7m12.8 12.8.7.7m-14.2 0 .7-.7M18.4 5.6l.7-.7"
+        width={1.3}
       />
-      <circle cx="12" cy="12" r="6.1" fill="url(#lemon)" stroke="var(--lemon-edge)" strokeWidth="1.2" />
-      <circle cx="12" cy="12" r="4.85" fill="none" stroke="url(#rim)" />
+      <Ball hue="lemon" x={12} y={12} r={6.3} />
     </g>
   ),
   copy: (
     <g>
-      <rect x="2" y="2" width="14" height="16" rx="3.2" fill="url(#iris)" stroke="var(--iris-edge)" strokeWidth="1.2" />
-      <rect x="3.25" y="3.25" width="11.5" height="13.5" rx="2" fill="none" stroke="url(#rim)" />
-      <rect
-        x="8"
-        y="6"
-        width="14"
-        height="16"
-        rx="3.2"
-        fill="url(#azure)"
-        stroke="var(--azure-edge)"
-        strokeWidth="1.2"
-      />
-      <rect x="9.25" y="7.25" width="11.5" height="13.5" rx="2" fill="url(#glow)" stroke="url(#rim)" />
-      <path d="M12 12h6m-6 3.5h4" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <Tile hue="iris" x={1.8} y={1.8} w={14} h={16} r={4.2} />
+      <Tile hue="azure" x={8.2} y={6.2} w={14} h={16} r={4.2}>
+        <Detail d="M12.2 12.2h6m-6 3.7h3.8" width={1.7} />
+      </Tile>
     </g>
   ),
   trash: (
-    <g strokeLinejoin="round">
-      <path
-        d="M4 7h16l-1.2 12q-.3 3-3.3 3h-7q-3 0-3.3-3Z"
-        fill="url(#coral)"
-        stroke="var(--coral-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M5.5 8.5h13l-1 10q-.2 2-2.2 2H8.7q-2 0-2.2-2Z" fill="none" stroke="url(#rim)" />
-      <path d="M10 11.5v6m4-6v6" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-      <rect x="8.5" y="1.5" width="7" height="5" rx="2" fill="none" stroke="var(--coral-edge)" strokeWidth="1.2" />
-      <rect
-        x="2"
-        y="4.3"
-        width="20"
-        height="4"
-        rx="2"
-        fill="url(#coral)"
-        stroke="var(--coral-edge)"
-        strokeWidth="1.2"
-      />
-      <path d="M4.5 5.6h15" stroke="#fff" strokeLinecap="round" />
+    <g>
+      <Detail d="M9 4.6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.6" width={1.4} color="var(--coral-edge)" />
+      <Glass
+        hue="coral"
+        d="M4 7.5h16l-1.2 11.3q-.3 3.2-3.5 3.2H8.7q-3.2 0-3.5-3.2Z"
+        inner="M5.4 8.7h13.2l-1 9.9q-.2 2.2-2.4 2.2H8.8q-2.2 0-2.4-2.2Z"
+      >
+        <Detail d="M10 12.2v5M14 12.2v5" />
+      </Glass>
+      <Tile hue="coral" x={2} y={4.3} w={20} h={4} r={2} />
     </g>
+  ),
+  fit: (
+    <GlassLine
+      hue="azure"
+      d="M3.5 8.5V6A2.5 2.5 0 0 1 6 3.5h2.5m7 0H18A2.5 2.5 0 0 1 20.5 6v2.5m0 7V18a2.5 2.5 0 0 1-2.5 2.5h-2.5m-7 0H6A2.5 2.5 0 0 1 3.5 18v-2.5"
+    />
+  ),
+  font: <GlassLine hue="iris" d="M4.5 19.5 12 4l7.5 15.5M8 14.5h8" />,
+  external: (
+    <GlassLine
+      hue="azure"
+      d="M13.5 3.5h7v7m0-7L11.5 12.5M18.5 15v2.5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3H9"
+    />
   ),
 };

@@ -16,10 +16,7 @@
   --azure: #32caff;
   --azure-deep: #1180f0;
   --azure-edge: #0b4fb0;
-  --mint-light: #d2ff8f;
   --mint: #6ddb63;
-  --mint-deep: #12a066;
-  --mint-edge: #0c7f55;
   --iris-light: #c3d3ff;
   --iris: #8a90ff;
   --iris-deep: #6a4fe0;
@@ -868,11 +865,11 @@
 .search-lens,
 .search-lens > g {
   transform-box: view-box;
-  transform-origin: 11.93px 11.93px;
+  transform-origin: 11px 11px;
 }
 
 .search-lens > g {
-  transform-origin: 16.6px 16.6px;
+  transform-origin: 16.2px 16.2px;
 }
 
 [data-searching] {

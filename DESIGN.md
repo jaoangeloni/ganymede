@@ -14,8 +14,8 @@ Every value below lives in [`src/styles/index.css`](src/styles/index.css). Chang
 - **Neutrals** build panels and text.
 - **Primary** marks what is active: focus, selection, links under the pointer, drop targets. It is never a background
   for large areas.
-- **Five hues**, azure, mint, iris, lemon and coral, each with a light, base, deep and edge step. Icons, jelly buttons
-  and rectangles draw from them. A new icon uses these steps and no other colors, besides white and one dark navy.
+- **Four hues**, azure, iris, lemon and coral, each with a light, base, deep and edge step. Icons, jelly buttons and
+  rectangles draw from them. A new icon uses these steps and no other colors, besides white. Mint is only for rectangles.
 - **Arrows** are iris. No rectangle comes in that hue, so an arrow never reads as the edge of one, and it turns primary
   under the pointer or when selected.
 - Each semantic token holds both themes in one line with `light-dark()`. A component never asks which theme is on.
@@ -71,9 +71,11 @@ Barlow Semi Condensed is for titles. Everything else uses the system font at 14p
 
 ## Icons
 
-Glass icons name a subject or an action: a note, an image, delete. They keep a colored 1.2 outline, an inner highlight
-and a gradient. Line icons move or resize the view: back, zoom, close. Both share a 24-unit grid in
-[`Icon.tsx`](src/components/Icon.tsx). A notice opens with the glass icon of what happened.
+Glass icons name a subject or an action: a note, an image, delete. The rectangle is the model: one hue of glass with a
+colored 1.2 outline, an inner highlight, a glow at the bottom and a lighter slice cut diagonally across the top. Details
+are white, or the outline color where white would fade. A second hue only sets apart a second object, never a part of
+the first, or the icon reads as an emoji. Line icons navigate or control the window: back, more, close. Both share a
+24-unit grid in [`Icon.tsx`](src/components/Icon.tsx). A notice opens with the glass icon of what happened.
 
 The logo is three round drops of water, set apart and joined by thin necks, each with the same outline, highlight and
 slice as the icons. The silhouette must read as three balls at 24px. [`mark.svg`](src/assets/mark.svg) is the only copy:
