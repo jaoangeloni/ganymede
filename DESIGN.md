@@ -15,9 +15,10 @@ Every value below lives in [`src/styles/index.css`](src/styles/index.css). Chang
 - **Primary** marks what is active: focus, selection, links under the pointer, drop targets. It is never a background
   for large areas.
 - **Four hues**, azure, iris, lemon and coral, each with a light, base, deep and edge step. Icons, jelly buttons and
-  rectangles draw from them. A new icon uses these steps and no other colors, besides white. Mint is only for rectangles.
-- **Arrows** are iris. No rectangle comes in that hue, so an arrow never reads as the edge of one, and it turns primary
-  under the pointer or when selected.
+  rectangles draw from them. A new icon uses these steps and no other colors, besides white. Mint is only for
+  rectangles and arrows.
+- **Arrows** are green, a pastel core inside a darker outline, so they stay readable on the sky. They turn primary under
+  the pointer or when selected.
 - Each semantic token holds both themes in one line with `light-dark()`. A component never asks which theme is on.
 - The app opens in light. Only the person changes the theme, and the choice is kept.
 
