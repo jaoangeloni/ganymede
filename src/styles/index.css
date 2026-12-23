@@ -44,7 +44,7 @@
   --grid-dot: light-dark(rgb(30 100 175 / 0.3), rgb(255 255 255 / 0.14));
   --primary: light-dark(#0068c0, #8dd6ff);
   --on-primary: light-dark(#ffffff, #08283a);
-  --link: light-dark(#5c7690, #a5b8ca);
+  --link: light-dark(var(--iris-deep), var(--iris));
 
   --glass-edge: light-dark(#92abc5, #474747);
   --glass-shade: light-dark(rgb(25 68 119 / 0.09), rgb(0 0 0 / 0.2));

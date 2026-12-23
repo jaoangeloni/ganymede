@@ -1,9 +1,8 @@
-import { animate, copyOf, easing } from "../../lib/motion";
-import type { BoardLink, Point } from "../../types";
+import { animate, copyOf } from "../../lib/motion";
+import type { Point } from "../../types";
 import type { Item } from "./geometry";
 
 const STAGGER_MS = 34;
-const NUDGE_PX = 7;
 
 export type Origin = "drawn" | Point | HTMLElement;
 
@@ -71,8 +70,8 @@ async function fly(copy: HTMLElement, pin: HTMLElement) {
   animate(pin, [{ scale: 1.05 }, { scale: 1 }], 640, "jelly");
 }
 
-export function enterLink(canvas: Element, link: BoardLink, from: Item, to: Item, scale: number) {
-  const node = nodeOf(canvas, "link", link.id);
+export function enterLink(canvas: Element, id: string) {
+  const node = nodeOf(canvas, "link", id);
   if (!node) return;
   for (const line of node.querySelectorAll("[data-shaft]")) {
     line.setAttribute("pathLength", "1");
@@ -80,24 +79,4 @@ export function enterLink(canvas: Element, link: BoardLink, from: Item, to: Item
   }
   const arrow = node.querySelector("[data-arrow]");
   if (arrow) animate(arrow, [{ transform: "scale(0)" }, { transform: "none" }], 560, "jelly", { delay: 270 });
-
-  const [a, b] = [centerOf(from), centerOf(to)];
-  const push = NUDGE_PX / scale / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
-  const target = nodeOf(canvas, "pin", to.id);
-  if (target)
-    animate(
-      target,
-      [
-        { transform: "none" },
-        {
-          transform: `translate(${(b.x - a.x) * push}px, ${(b.y - a.y) * push}px)`,
-          offset: 0.18,
-          easing: easing("soft"),
-        },
-        { transform: "none" },
-      ],
-      620,
-      "linear",
-      { delay: 290 },
-    );
 }

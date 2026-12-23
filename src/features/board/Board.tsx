@@ -133,10 +133,7 @@ export function Board({
     if (!canvas || !before) return;
     const added = items.filter(({ id }) => !before.has(id));
     if (added.length) enterItems(canvas, added, origin.current);
-    for (const link of links) {
-      const [from, to] = [byId.get(link.from), byId.get(link.to)];
-      if (from && to && !before.has(link.id)) enterLink(canvas, link, from, to, view.scale);
-    }
+    for (const { id } of links) if (!before.has(id)) enterLink(canvas, id);
     origin.current = undefined;
   });
 

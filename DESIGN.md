@@ -16,6 +16,8 @@ Every value below lives in [`src/styles/index.css`](src/styles/index.css). Chang
   for large areas.
 - **Five hues**, azure, mint, iris, lemon and coral, each with a light, base, deep and edge step. Icons, jelly buttons
   and rectangles draw from them. A new icon uses these steps and no other colors, besides white and one dark navy.
+- **Arrows** are iris. No rectangle comes in that hue, so an arrow never reads as the edge of one, and it turns primary
+  under the pointer or when selected.
 - Each semantic token holds both themes in one line with `light-dark()`. A component never asks which theme is on.
 - The app opens in light. Only the person changes the theme, and the choice is kept.
 
@@ -87,6 +89,7 @@ its place on the canvas, and the rows of a list slide to close a gap.
   when it is removed from there.
 - Results run in two columns that close every gap. What is on screen keeps its side: only the last images change column,
   to keep both ends level, and more arrive when the list runs low. A photo republished by another site appears once.
+- A new arrow draws itself from its source and its head lands last. The elements it joins stay still.
 - What a project already had stays still when it opens. Drawing and resizing follow the pointer with no spring, and
   dragging several elements or removing a large group plays nothing.
 - Animate `transform` and `opacity` where possible. Everything stops with `prefers-reduced-motion`.
