@@ -1,6 +1,6 @@
 [package]
 name = "ganymede"
-version = "0.2.0"
+version = "0.3.0"
 description = "A desktop canvas for finding and arranging visual references"
 edition = "2021"
 
