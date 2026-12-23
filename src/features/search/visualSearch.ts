@@ -1,6 +1,7 @@
 import { fetchSameEnergy, isTauri, loadPreview } from "../../lib/api";
 import { srcOf } from "../../lib/images";
 import type { Reference } from "../../types";
+import type { LoadPage } from "./useReferenceSearch";
 
 type SameImage = {
   id: string;
@@ -13,7 +14,7 @@ type SameImage = {
 
 const SAME_API = "https://imageapi.same.energy";
 const IMAGE_ID = /^[a-z0-9]{1,64}$/i;
-export const sameEnergyCounts = [100, 300, 900];
+const PAGE_COUNTS = [100, 300, 900];
 
 const https = (url: string | undefined) => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
@@ -31,35 +32,38 @@ export async function uploadToSameEnergy(photo: Blob, signal: AbortSignal): Prom
   return id;
 }
 
-export async function searchSameEnergy(id: string, page: number, signal: AbortSignal): Promise<Reference[]> {
-  const count = sameEnergyCounts[page];
-  const { images } = samePayload<{ images: SameImage[] }>(await fetchSameEnergy({ id, count }, signal));
+export const searchSameEnergy =
+  (id: string, page = 0): LoadPage =>
+  async (signal) => {
+    const count = PAGE_COUNTS[page];
+    const { images } = samePayload<{ images: SameImage[] }>(await fetchSameEnergy({ id, count }, signal));
 
-  return images.flatMap((item): Reference[] => {
-    const { metadata, sha1, prefix, width, height } = item;
-    if (item.id === id || !IMAGE_ID.test(item.id) || metadata?.nsfw) return [];
+    const refs = images.flatMap((item): Reference[] => {
+      const { metadata, sha1, prefix, width, height } = item;
+      if (item.id === id || !IMAGE_ID.test(item.id) || metadata?.nsfw) return [];
 
-    const thumbPath = prefix === "s6" ? prefix : `thumbnails/blobs/${prefix}`;
-    const thumbUrl =
-      prefix && /^[a-z0-9]{1,12}$/i.test(prefix) && /^[a-f0-9]{40}$/i.test(sha1)
-        ? `https://blobcdn.same.energy/${thumbPath}/${sha1.slice(0, 2)}/${sha1.slice(2, 4)}/${sha1}`
-        : `${SAME_API}/thumbnail?id=${item.id}`;
-    const hasSize = width > 0 && height > 0;
+      const thumbPath = prefix === "s6" ? prefix : `thumbnails/blobs/${prefix}`;
+      const thumbUrl =
+        prefix && /^[a-z0-9]{1,12}$/i.test(prefix) && /^[a-f0-9]{40}$/i.test(sha1)
+          ? `https://blobcdn.same.energy/${thumbPath}/${sha1.slice(0, 2)}/${sha1.slice(2, 4)}/${sha1}`
+          : `${SAME_API}/thumbnail?id=${item.id}`;
+      const hasSize = width > 0 && height > 0;
 
-    return [
-      {
-        id: `same-energy:${item.id}`,
-        source: "url",
-        imageUrl: `${SAME_API}/image?id=${item.id}`,
-        thumbUrl,
-        sourceUrl: https(metadata?.post_url) || https(metadata?.original_url),
-        title: metadata?.title?.trim() || metadata?.caption?.trim() || undefined,
-        width: hasSize ? width : 0,
-        height: hasSize ? height : 0,
-      },
-    ];
-  });
-}
+      return [
+        {
+          id: `same-energy:${item.id}`,
+          source: "url",
+          imageUrl: `${SAME_API}/image?id=${item.id}`,
+          thumbUrl,
+          sourceUrl: https(metadata?.post_url) || https(metadata?.original_url),
+          title: metadata?.title?.trim() || metadata?.caption?.trim() || undefined,
+          width: hasSize ? width : 0,
+          height: hasSize ? height : 0,
+        },
+      ];
+    });
+    return { refs, next: page + 1 < PAGE_COUNTS.length ? searchSameEnergy(id, page + 1) : null };
+  };
 
 export async function visualQuery(ref: Reference, signal: AbortSignal): Promise<Blob> {
   if (isTauri()) {

@@ -1,6 +1,8 @@
 import { Component, createRef, type ComponentProps } from "react";
 import { animate } from "../lib/motion";
 
+const onScreen = ({ top, bottom }: DOMRect) => bottom > 0 && top < window.innerHeight;
+
 export class Reflow extends Component<ComponentProps<"ul">> {
   list = createRef<HTMLUListElement>();
   slides: (Animation | undefined)[] = [];
@@ -22,7 +24,9 @@ export class Reflow extends Component<ComponentProps<"ul">> {
       to: row.getBoundingClientRect(),
     }));
     for (const { row, from, to } of rows) {
+      if (!onScreen(to) && !(from && onScreen(from))) continue;
       if (!from) {
+        for (const entrance of row.getAnimations()) entrance.cancel();
         animate(row, [{ opacity: 0, scale: 0.8 }, {}], 460, "soft");
       } else if (from.x !== to.x || from.y !== to.y) {
         const start = `translate(${from.x - to.x}px, ${from.y - to.y}px)`;

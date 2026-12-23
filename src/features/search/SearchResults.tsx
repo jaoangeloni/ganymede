@@ -18,12 +18,12 @@ interface Props {
 
 export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, onClose }: Props) {
   const [closing, setClosing] = useState(false);
-  const hasResults = search.pages.length > 0;
+  const count = search.refs.length;
+  const hasResults = count > 0;
   const busy = search.status === "loading";
   const failed = search.status === "error";
   const canLoad = search.next !== null && search.status === "ready";
 
-  const count = search.pages.reduce((total, page) => total + page.length, 0);
   const found = `${count} ${count === 1 ? "image" : "images"} found`;
   const feedback = busy
     ? search.image
@@ -79,7 +79,7 @@ export function SearchResults({ search, placed, onPlace, onMeasure, onLoadMore, 
       </header>
       {hasResults && (
         <SearchGrid
-          pages={search.pages}
+          refs={search.refs}
           placed={placed}
           onPlace={onPlace}
           onMeasure={onMeasure}

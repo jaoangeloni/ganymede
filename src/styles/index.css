@@ -183,7 +183,6 @@
   --animate-unfold: unfold 520ms var(--ease-soft) 230ms backwards;
   --animate-fold: fold 200ms var(--ease-glide) forwards;
   --animate-nod: nod 700ms var(--ease-jelly) 230ms backwards;
-  --animate-seal: seal 620ms var(--ease-jelly) 260ms backwards;
   --animate-develop: develop 620ms var(--ease-swift) backwards;
   --animate-result-in: result-in 560ms var(--ease-soft) backwards;
   --animate-shrink: shrink 200ms ease-in forwards;
@@ -299,12 +298,6 @@
   @keyframes nod {
     from {
       rotate: -22deg;
-    }
-  }
-  @keyframes seal {
-    from {
-      scale: 0;
-      rotate: -40deg;
     }
   }
   @keyframes develop {

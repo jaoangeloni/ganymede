@@ -1,5 +1,6 @@
 import type { Reference } from "../../types";
 import { fetchBing } from "../../lib/api";
+import type { LoadPage } from "./useReferenceSearch";
 
 interface BingMeta {
   murl?: string;
@@ -11,7 +12,7 @@ interface BingMeta {
 
 const ENTITIES: Record<string, string> = { quot: '"', amp: "&", apos: "'", lt: "<", gt: ">" };
 const RESULT_LINK = /<a\b(?:[^>"]|"[^"]*")*?\bclass="iusc"(?:[^>"]|"[^"]*")*>/g;
-const PAGE_SIZE = 35;
+const NEXT_PAGE = /\bdata-nextUrl="(\/images\/async\?[^"]+)"/;
 
 const decodeEntities = (text: string) =>
   text.replace(/&(#x[0-9a-f]+|#\d+|quot|amp|apos|lt|gt);/gi, (entity, name: string) => {
@@ -55,12 +56,13 @@ function parseBing(html: string): Reference[] {
   return refs;
 }
 
-export async function searchBing(query: string, page: number): Promise<Reference[]> {
-  const params = new URLSearchParams({
-    q: query,
-    first: String(page * PAGE_SIZE),
-    count: String(PAGE_SIZE),
-    mmasync: "1",
-  });
-  return parseBing(await fetchBing(`https://www.bing.com/images/async?${params}`));
-}
+const pageAt =
+  (path: string): LoadPage =>
+  async () => {
+    const html = await fetchBing(`https://www.bing.com${path}`);
+    const next = html.match(NEXT_PAGE)?.[1];
+    return { refs: parseBing(html), next: next ? pageAt(decodeEntities(next)) : null };
+  };
+
+export const searchBing = (query: string) =>
+  pageAt(`/images/async?${new URLSearchParams({ q: query, first: "0", count: "35", mmasync: "1" })}`);

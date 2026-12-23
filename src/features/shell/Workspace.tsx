@@ -41,7 +41,7 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
     if (index >= 0) setPreview({ refs, index });
   };
   const readImages = (data: DataTransfer) => {
-    const searchRefs = search?.pages.flat() ?? [];
+    const searchRefs = search?.refs ?? [];
     return transferredImages(data, (id) => searchRefs.find((ref) => ref.id === id) ?? library.refs[id]);
   };
 
@@ -66,7 +66,7 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
             id,
           )
         }
-        searchBusy={!search?.image && search?.status === "loading" && !search.pages.length}
+        searchBusy={!search?.image && search?.status === "loading" && !search.refs.length}
         similarBusy={search?.status === "loading" ? search.image?.id : undefined}
         onSearch={(query) => void run(query)}
         onSearchSimilar={(image) => void runSimilar(image)}

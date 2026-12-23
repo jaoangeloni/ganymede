@@ -83,6 +83,10 @@ its place on the canvas, and the rows of a list slide to close a gap.
 - CSS animates whatever it can, through the `--animate-*` tokens. [`motion.ts`](src/lib/motion.ts) covers what depends on
   positions: `leave` plays an exit before the state changes, and `ghost` leaves a copy behind when React removes an
   element at once. [`Reflow`](src/components/Reflow.tsx) moves the rows of a list.
+- An image is in one place at a time. A result leaves the list when it goes to the canvas and returns to the same spot
+  when it is removed from there.
+- Results run in two columns that close every gap. What is on screen keeps its side: only the last images change column,
+  to keep both ends level, and more arrive when the list runs low. A photo republished by another site appears once.
 - What a project already had stays still when it opens. Drawing and resizing follow the pointer with no spring, and
   dragging several elements or removing a large group plays nothing.
 - Animate `transform` and `opacity` where possible. Everything stops with `prefers-reduced-motion`.

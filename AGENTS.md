@@ -40,5 +40,5 @@ The browser preview keeps state in memory. The desktop app uses SQLite and local
 - Give canvas gestures immediate visual feedback. Use motion to show what moved, what can receive a drop, or what just arrived, and keep controls usable with reduced motion.
 - WebKitGTK, the Linux webview, stops painting elements that animate inside CSS columns and blurs repeated backgrounds while zooming. Keep the separate lists in `SearchGrid` and the drawn `DotGrid`.
 - Keep Tauri permissions minimal. Recover poisoned mutex guards and avoid runtime `unwrap()` or `expect()`.
-- Send the user's query to Bing's `/images/async` results page only after a user action. Use human volume and respect Bing blocks.
+- Send the user's query to Bing's `/images/async` results page only after a user action. Use human volume and respect Bing blocks. Load more through the `data-nextUrl` of the last page: it tells Bing what was already shown.
 - Use Conventional Commits. Keep planning files out of the repository.

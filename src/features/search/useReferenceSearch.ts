@@ -2,23 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { hasImageSize } from "../../lib/library";
 import type { Reference } from "../../types";
 import { searchBing } from "./bing";
-import { sameEnergyCounts, searchSameEnergy, uploadToSameEnergy, visualQuery } from "./visualSearch";
+import { withoutTwins } from "./twins";
+import { searchSameEnergy, uploadToSameEnergy, visualQuery } from "./visualSearch";
+
+export type LoadPage = (signal: AbortSignal) => Promise<{ refs: Reference[]; next: LoadPage | null }>;
 
 export interface Search {
   query: string;
-  pages: Reference[][];
-  next: number | null;
+  refs: Reference[];
+  next: LoadPage | null;
   status: "loading" | "ready" | "error";
   image?: Reference;
-  cursor?: string;
   imageUnavailable?: boolean;
 }
-
-const PAGE_SIZE = 35;
-const pagesOf = (refs: Reference[]) =>
-  Array.from({ length: Math.ceil(refs.length / PAGE_SIZE) }, (_, page) =>
-    refs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
-  );
 
 const keysOf = (ref: Reference) => [ref.id, ref.thumbUrl, ref.imageUrl];
 
@@ -41,29 +37,25 @@ export function useReferenceSearch() {
     return activeRequest.current.signal;
   }
 
-  async function loadPage(
-    { query, pages, image, cursor }: Pick<Search, "query" | "pages" | "image" | "cursor">,
-    page: number,
-  ) {
+  async function load({ query, refs, image }: Pick<Search, "query" | "refs" | "image">, next: LoadPage) {
     const signal = startRequest();
-    if (!page) setSizes(new Map());
-    const pending: Search = { query, pages, image, cursor, next: page, status: "loading" };
+    if (!refs.length) setSizes(new Map());
+    const pending: Search = { query, refs, image, next, status: "loading" };
     show(pending);
 
     try {
-      const refs = cursor ? await searchSameEnergy(cursor, page, signal) : await searchBing(query, page);
-      if (latest.current !== pending) return;
-
-      const seen = new Set(pages.flat().flatMap(keysOf));
+      const page = await next(signal);
+      const seen = new Set(refs.flatMap(keysOf));
       if (image) for (const key of keysOf(image)) seen.add(key);
-      const fresh = refs.filter((ref) => {
+      const unseen = page.refs.filter((ref) => {
         const keys = keysOf(ref);
         if (keys.some((key) => seen.has(key))) return false;
         keys.forEach((key) => seen.add(key));
         return true;
       });
-      const hasNext = fresh.length > 0 && (!image || page + 1 < sameEnergyCounts.length);
-      show({ ...pending, status: "ready", pages: [...pages, ...pagesOf(fresh)], next: hasNext ? page + 1 : null });
+      const fresh = image ? unseen : await withoutTwins(unseen, refs);
+      if (latest.current !== pending) return;
+      show({ ...pending, status: "ready", refs: [...refs, ...fresh], next: fresh.length ? page.next : null });
     } catch {
       if (latest.current === pending) show({ ...pending, status: "error" });
     }
@@ -72,7 +64,7 @@ export function useReferenceSearch() {
   async function runSimilar(image: Reference) {
     if (latest.current?.image?.id === image.id && latest.current.status === "loading") return;
     const signal = startRequest();
-    const pending: Search = { query: "Similar images", image, pages: [], next: null, status: "loading" };
+    const pending: Search = { query: "Similar images", image, refs: [], next: null, status: "loading" };
     show(pending);
 
     let photo: Blob;
@@ -84,8 +76,8 @@ export function useReferenceSearch() {
     }
 
     try {
-      const cursor = await uploadToSameEnergy(photo, signal);
-      if (!signal.aborted) await loadPage({ ...pending, cursor }, 0);
+      const id = await uploadToSameEnergy(photo, signal);
+      if (!signal.aborted) await load(pending, searchSameEnergy(id));
     } catch {
       if (!signal.aborted) show({ ...pending, status: "error" });
     }
@@ -94,11 +86,8 @@ export function useReferenceSearch() {
   function loadMore() {
     const current = latest.current;
     if (!current || current.status === "loading") return;
-    if (current.image && !current.cursor) {
-      if (current.status === "error") void runSimilar(current.image);
-      return;
-    }
-    if (current.next !== null) void loadPage(current, current.next);
+    if (current.next) void load(current, current.next);
+    else if (current.image && current.status === "error") void runSimilar(current.image);
   }
 
   function clear() {
@@ -119,12 +108,10 @@ export function useReferenceSearch() {
         ? search
         : {
             ...search,
-            pages: search.pages.map((page) =>
-              page.map((ref) => {
-                const size = sizes.get(ref.id);
-                return size && !hasImageSize(ref) ? { ...ref, ...size } : ref;
-              }),
-            ),
+            refs: search.refs.map((ref) => {
+              const size = sizes.get(ref.id);
+              return size && !hasImageSize(ref) ? { ...ref, ...size } : ref;
+            }),
           },
     [search, sizes],
   );
@@ -132,7 +119,7 @@ export function useReferenceSearch() {
   return {
     search: measured,
     measure,
-    run: (query: string) => loadPage({ query, pages: [] }, 0),
+    run: (query: string) => load({ query, refs: [] }, searchBing(query)),
     runSimilar,
     loadMore,
     clear,
