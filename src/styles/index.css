@@ -37,7 +37,7 @@
   --muted: light-dark(#53606c, #bdbdbd);
   --line: light-dark(#d6dce2, #303030);
   --control-line: light-dark(#798693, #6b6b6b);
-  --sky: linear-gradient(light-dark(#dfebf6, #191919), light-dark(#edf3f9, #131313) 45%, light-dark(#f7fafc, #0e0e0e));
+  --sky: linear-gradient(light-dark(#dfebf6, #191919) 0 0);
   --grid-dot: light-dark(rgb(30 100 175 / 0.3), rgb(255 255 255 / 0.14));
   --primary: light-dark(#0068c0, #8dd6ff);
   --on-primary: light-dark(#ffffff, #08283a);

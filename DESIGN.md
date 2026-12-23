@@ -8,7 +8,7 @@ Every value below lives in [`src/styles/index.css`](src/styles/index.css). Chang
 
 ## Color
 
-- **Sky** is the wall behind everything, pale blue fading to near white. In the dark theme it is graphite, a step below
+- **Sky** is the wall behind everything, one flat, pale blue. In the dark theme it is graphite, a step below
   the panels, and blue is left to icons and actions. It stays still. Only the canvas has dots: they follow the view, so
   an empty area still shows that it moved.
 - **Neutrals** build panels and text.
