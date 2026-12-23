@@ -48,7 +48,8 @@ that zooms, so it stays sharp at every scale.
 ## Empty states
 
 `ElementIcons`, a note, an image and a rectangle side by side, stands for a canvas with nothing to show: on the home, in
-the sidebar and on a project without images. Below it goes a short label, and the main action when there is one.
+the sidebar and on a project without images. Below it goes a short label, and the main action when there is one. The
+empty canvas has its own: a turning sphere of icons, evenly spaced and all the same size, that fade toward the back.
 
 ## Shape and space
 

@@ -855,7 +855,7 @@
     width var(--base) var(--ease-swift);
 
   &[data-hero] {
-    bottom: calc(50% - 76px);
+    bottom: calc(50% - 185px);
     width: min(38rem, calc(100% - var(--left) - max(1rem, var(--right)) - 3.5rem));
   }
 
