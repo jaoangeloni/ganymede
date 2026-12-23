@@ -26,6 +26,11 @@ export function extentOf({ x, y, w, h, angle }: Pick<Item, "x" | "y" | "w" | "h"
   return { x0: cx - ex, y0: cy - ey, x1: cx + ex, y1: cy + ey };
 }
 
+export function overlaps(item: Item, { x, y, w, h }: Box) {
+  const { x0, y0, x1, y1 } = extentOf(item);
+  return x0 < x + w && x1 > x && y0 < y + h && y1 > y;
+}
+
 export function freePinCenter(ref: Reference, at: Point, area: Pick<Box, "w" | "h">, items: Item[]): Point {
   const padX = (PIN.w + PIN.gap) / 2;
   const padY = (pinHeight(PIN.w, ref) + PIN.gap) / 2;
@@ -165,15 +170,8 @@ export function drawShape(from: Point, to: Point, { shiftKey, altKey }: Modifier
 
 export function marqueeHits(items: Item[], area: Box, view: Viewport): string[] {
   const { x, y, scale } = view;
-  return items.flatMap((item) => {
-    const { x0, y0, x1, y1 } = extentOf(item);
-    const overlaps =
-      x + x0 * scale < area.x + area.w &&
-      x + x1 * scale > area.x &&
-      y + y0 * scale < area.y + area.h &&
-      y + y1 * scale > area.y;
-    return overlaps ? [item.id] : [];
-  });
+  const world = { x: (area.x - x) / scale, y: (area.y - y) / scale, w: area.w / scale, h: area.h / scale };
+  return items.flatMap((item) => (overlaps(item, world) ? [item.id] : []));
 }
 
 export const CORNERS = ["nw", "ne", "sw", "se"] as const;

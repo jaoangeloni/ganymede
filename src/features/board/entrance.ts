@@ -60,8 +60,9 @@ function burst(canvas: Element, items: Item[], from: Point) {
       { transform: "scale(0.96)", offset: 0.8, easing: "ease-out" },
       { transform: "none" },
     ];
-    animate(pin, flight, duration, "linear");
+    pin.dataset.flying = "";
     animate(pin.firstElementChild, paper, duration, "linear");
+    void Promise.resolve(animate(pin, flight, duration, "linear")?.finished).finally(() => delete pin.dataset.flying);
   });
 }
 

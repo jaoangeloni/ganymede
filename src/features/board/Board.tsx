@@ -47,6 +47,7 @@ import { boardItems, extentOf } from "./geometry";
 const LAYER_KEYS: Record<string, Restack> = { "]": "forward", "[": "backward", "}": "front", "{": "back" };
 const TOOLS_LABEL = { pin: "Image tools", note: "Note tools", shape: "Rectangle tools" };
 const MAX_ANIMATED_REMOVALS = 40;
+const NO_LINKS: BoardLink[] = [];
 const CANVAS_CONTROLS = "[data-search]:not([data-hero]), [role=toolbar]";
 
 export interface BoardActions {
@@ -134,7 +135,7 @@ export function Board({
 
   const { items, stack, stacking, byId } = scene;
   const itemOf = (id: string) => byId.get(id);
-  const links = space.board.links ?? [];
+  const links = space.board.links ?? NO_LINKS;
 
   const known = useRef<Set<string>>(null);
   const origin = useRef<Origin>(undefined);
@@ -360,17 +361,8 @@ export function Board({
   const linkTools = selectedLink && middleOf(selectedLink);
   const sized = draft ? { ...draft, angle: 0 } : grip === "resize" ? live?.values().next().value : undefined;
 
-  const cursor = wielding
-    ? "cursor-none [&_:is(.glass,.floating-panel)]:cursor-default"
-    : holdingItem
-      ? "cursor-grabbing [&_*]:cursor-grabbing!"
-      : panning
-        ? "cursor-grabbing"
-        : spaceHeld
-          ? "cursor-grab"
-          : linking || tool !== "select"
-            ? "cursor-crosshair"
-            : "[&_[data-pin][role=button]]:cursor-grab";
+  const hold = wielding ? "" : holdingItem || panning ? "cursor-grabbing" : spaceHeld ? "cursor-grab" : "";
+  const cursor = wielding ? "cursor-none" : linking || tool !== "select" ? "cursor-crosshair" : "";
 
   return (
     <div
@@ -412,13 +404,14 @@ export function Board({
       {...handlers}
       onDoubleClick={wielding ? undefined : onDoubleClick}
       onContextMenu={onContextMenu}
-      className={`absolute inset-0 touch-none overflow-clip bg-(image:--sky) ${cursor}`}
+      className={`absolute inset-0 touch-none overflow-clip bg-(image:--sky) ${hold || cursor} ${wielding ? "[&_:is(.glass,.floating-panel)]:cursor-default" : ""}`}
     >
       <DotGrid view={view} />
       <BoardScene
         scene={scene}
         links={links}
         view={view}
+        cursor={cursor || "cursor-auto [&_[data-pin][role=button]]:cursor-grab"}
         selection={selection}
         refs={refs}
         live={live}
@@ -433,6 +426,7 @@ export function Board({
         selectItem={selectItem}
         onImageSize={measureImage}
       />
+      {hold && <div aria-hidden className={`absolute inset-0 z-10 ${hold}`} />}
       {selected && (
         <ItemTools
           key={selected.id}

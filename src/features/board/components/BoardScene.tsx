@@ -1,17 +1,18 @@
-import { memo } from "react";
+import { memo, useMemo, useSyncExternalStore } from "react";
 import { Picture } from "../../../components/Picture";
 import { hasImageSize } from "../../../lib/library";
 import type { BoardLink, Box, Point, Reference, Viewport } from "../../../types";
-import { type boardItems, cornerOf, CORNERS, itemLabel, type Item } from "../geometry";
-import { MAX_SCALE, pixelDensity } from "../camera";
+import { type boardItems, cornerOf, CORNERS, itemLabel, overlaps, type Item } from "../geometry";
+import { MAX_SCALE, nearby, pixelDensity } from "../camera";
 import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
 
-interface SceneProps {
+interface ItemsProps {
   scene: ReturnType<typeof boardItems>;
   links: BoardLink[];
-  view: Viewport;
+  near: Box;
+  scale: number;
   selection: string[];
   refs: Record<string, Reference>;
   live: Map<string, Item> | null;
@@ -27,10 +28,41 @@ interface SceneProps {
   onImageSize(id: string, width: number, height: number): void;
 }
 
-export function BoardScene({
+interface SceneProps extends Omit<ItemsProps, "near" | "scale"> {
+  view: Viewport;
+  cursor: string;
+}
+
+const onResize = (changed: () => void) => {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
+};
+
+export function BoardScene({ view, cursor, ...props }: SceneProps) {
+  useSyncExternalStore(onResize, () => `${window.innerWidth} ${window.innerHeight}`);
+  const { x, y, w, h } = nearby(view);
+  const near = useMemo(() => ({ x, y, w, h }), [x, y, w, h]);
+  return (
+    <div
+      data-single={props.selection.length === 1 || undefined}
+      className={`absolute top-0 left-0 will-change-[translate] ${cursor}`}
+      style={{ translate: `${view.x}px ${view.y}px` }}
+    >
+      <div
+        className="relative isolate origin-top-left will-change-transform"
+        style={{ zoom: MAX_SCALE, transform: `scale(${view.scale / MAX_SCALE})` }}
+      >
+        <Items {...props} near={near} scale={view.scale} />
+      </div>
+    </div>
+  );
+}
+
+const Items = memo(function Items({
   scene: { items, byId, stacking },
   links,
-  view,
+  near,
+  scale,
   selection,
   refs,
   live,
@@ -44,102 +76,89 @@ export function BoardScene({
   finishText,
   selectItem,
   onImageSize,
-}: SceneProps) {
-  const pixels = pixelDensity(view.scale);
+}: ItemsProps) {
+  const pixels = pixelDensity(scale);
   const picked = new Set(selection);
   const boxOf = (id: string) => live?.get(id) ?? byId.get(id);
   const depthOf = (id: string) => 2 * (stacking.get(id) ?? 0);
   const raised = 2 * items.length + 1;
   return (
-    <div
-      data-single={selection.length === 1 || undefined}
-      className="absolute top-0 left-0"
-      style={{ translate: `${view.x}px ${view.y}px` }}
-    >
-      <div
-        className="relative isolate origin-top-left"
-        style={{
-          zoom: MAX_SCALE,
-          transform: `scale(${view.scale / MAX_SCALE})`,
-        }}
-      >
-        <BoardConnections
-          links={links}
-          linking={linking}
-          selected={picked}
-          scale={view.scale}
-          raised={raised}
-          depthOf={depthOf}
-          itemOf={boxOf}
-          onSelect={selectItem}
-        />
-        {items.map((original) => {
-          const item = live?.get(original.id) ?? original;
-          const reference = refs[original.id];
-          const held = live?.has(original.id) ?? false;
-          return (
-            <ItemNode
-              key={original.id}
-              item={item}
-              reference={reference}
-              z={depthOf(original.id)}
-              selected={picked.has(original.id)}
-              lifted={held && moving}
-              instant={resizing || (live?.size ?? 0) > 1}
-              editing={editing === original.id}
-              target={linking?.to?.id === original.id}
-              controls={
-                selection.length === 1 &&
-                picked.has(original.id) &&
-                !moving &&
-                !editing &&
-                Math.min(item.w, item.h) * view.scale >= 48
-              }
-              connecting={!!linking}
-              pixels={reference?.imageUrl === reference?.thumbUrl ? 0 : pixels}
-              zoom={
-                picked.has(item.id) || item.kind === "shape" || linking?.to?.id === item.id ? view.scale : undefined
-              }
-              scanning={scanning === item.id}
-              onText={finishText}
-              onSelect={selectItem}
-              onImageSize={onImageSize}
-            />
-          );
-        })}
-        {draft && (
-          <div
-            aria-hidden
-            className="board-shape pointer-events-none absolute top-0 left-0 rounded-(--corner)"
-            style={{
-              translate: `${draft.x}px ${draft.y}px`,
-              width: draft.w,
-              height: draft.h,
-              "--corner": cornerOf(draft),
-              zIndex: raised + 1,
-              "--zoom": view.scale,
-            }}
+    <>
+      <BoardConnections
+        links={links}
+        linking={linking}
+        selected={picked}
+        scale={scale}
+        raised={raised}
+        depthOf={depthOf}
+        itemOf={boxOf}
+        onSelect={selectItem}
+      />
+      {items.map((original) => {
+        const item = live?.get(original.id) ?? original;
+        const reference = refs[original.id];
+        const held = live?.has(original.id) ?? false;
+        return (
+          <ItemNode
+            key={original.id}
+            item={item}
+            away={editing !== original.id && !overlaps(item, near)}
+            reference={reference}
+            z={depthOf(original.id)}
+            selected={picked.has(original.id)}
+            lifted={held && moving}
+            instant={resizing || (live?.size ?? 0) > 1}
+            editing={editing === original.id}
+            target={linking?.to?.id === original.id}
+            controls={
+              selection.length === 1 &&
+              picked.has(original.id) &&
+              !moving &&
+              !editing &&
+              Math.min(item.w, item.h) * scale >= 48
+            }
+            connecting={!!linking}
+            pixels={reference?.imageUrl === reference?.thumbUrl ? 0 : pixels}
+            zoom={picked.has(item.id) || item.kind === "shape" || linking?.to?.id === item.id ? scale : undefined}
+            scanning={scanning === item.id}
+            onText={finishText}
+            onSelect={selectItem}
+            onImageSize={onImageSize}
           />
-        )}
-        {noteAim && (
-          <div
-            aria-hidden
-            className="note-paper pointer-events-none absolute top-0 left-0 animate-fade-in rounded-3xl opacity-60"
-            style={{
-              translate: `${noteAim.x - NOTE.w / 2}px ${noteAim.y - NOTE.w / 2}px`,
-              width: NOTE.w,
-              height: NOTE.w,
-              zIndex: raised + 1,
-              "--fold": `${Math.round(NOTE.w * NOTE.fold)}px`,
-            }}
-          >
-            <div className="note-sheet absolute inset-0" />
-          </div>
-        )}
-      </div>
-    </div>
+        );
+      })}
+      {draft && (
+        <div
+          aria-hidden
+          className="board-shape pointer-events-none absolute top-0 left-0 rounded-(--corner)"
+          style={{
+            translate: `${draft.x}px ${draft.y}px`,
+            width: draft.w,
+            height: draft.h,
+            "--corner": cornerOf(draft),
+            zIndex: raised + 1,
+            "--zoom": scale,
+          }}
+        />
+      )}
+      {noteAim && (
+        <div
+          aria-hidden
+          className="note-paper pointer-events-none absolute top-0 left-0 animate-fade-in rounded-3xl opacity-60"
+          style={{
+            translate: `${noteAim.x - NOTE.w / 2}px ${noteAim.y - NOTE.w / 2}px`,
+            width: NOTE.w,
+            height: NOTE.w,
+            zIndex: raised + 1,
+            "--fold": `${Math.round(NOTE.w * NOTE.fold)}px`,
+          }}
+        >
+          <div className="note-sheet absolute inset-0" />
+        </div>
+      )}
+    </>
   );
-}
+});
 
 const RESIZE_CORNERS = {
   nw: "top-(--grip) left-(--grip) -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize",
@@ -156,6 +175,7 @@ const PORTS = {
 
 interface NodeProps {
   item: Item;
+  away: boolean;
   reference: Reference | undefined;
   z: number;
   selected: boolean;
@@ -175,6 +195,7 @@ interface NodeProps {
 
 const ItemNode = memo(function ItemNode({
   item,
+  away,
   reference,
   z,
   selected,
@@ -197,6 +218,7 @@ const ItemNode = memo(function ItemNode({
   return (
     <div
       data-pin={item.id}
+      data-away={away || undefined}
       role={editing ? "group" : "button"}
       aria-label={label}
       aria-pressed={editing ? undefined : selected}
@@ -207,7 +229,7 @@ const ItemNode = memo(function ItemNode({
         event.preventDefault();
         onSelect(item.id, event.shiftKey);
       }}
-      className="group absolute top-0 left-0 rounded-(--corner) will-change-transform data-leaving:animate-burst"
+      className="group absolute top-0 left-0 rounded-(--corner) will-change-transform not-data-flying:data-away:hidden data-leaving:animate-burst"
       style={{
         translate: `${item.x}px ${item.y}px`,
         width: item.w,

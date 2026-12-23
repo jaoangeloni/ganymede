@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { Board, type BoardActions } from "../board/Board";
 import { boardItems } from "../board/geometry";
 import { SearchResults } from "../search/SearchResults";
@@ -10,7 +10,9 @@ import { IconButton } from "../../components/IconButton";
 import { Notice } from "../../components/Notice";
 import { transferredImages } from "../../lib/images";
 import type { Action } from "../../state";
-import type { Library, Reference, Space } from "../../types";
+import type { BoardFolder, Library, Reference, Space } from "../../types";
+
+const NO_FOLDERS: BoardFolder[] = [];
 
 interface Props {
   library: Library;
@@ -29,11 +31,13 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
   const [importFailed, setImportFailed] = useState(0);
 
   const spaceId = space.id;
-  const { pins, notes, shapes, order, folders } = space.board;
+  const { pins, notes, shapes, order, folders = NO_FOLDERS } = space.board;
   const scene = useMemo(
     () => boardItems({ pins, notes, shapes, order }, library.refs),
     [pins, notes, shapes, order, library.refs],
   );
+  const layers = useMemo(() => [...scene.stack].reverse().flatMap((id) => scene.byId.get(id) ?? []), [scene]);
+  const removeItems = useCallback((ids: string[]) => board.current?.removeItems(ids), []);
   useEffect(() => board.current?.focusCanvas(), []);
 
   const openPreview = (refs: Reference[], id: string) => {
@@ -99,13 +103,13 @@ export function Workspace({ library, space, dispatch, notice, onProjects }: Prop
       >
         <Layers
           key={spaceId}
-          items={[...scene.stack].reverse().flatMap((id) => scene.byId.get(id) ?? [])}
-          folders={folders ?? []}
+          items={layers}
+          folders={folders}
           refs={library.refs}
           selection={selection}
           setSelection={setSelection}
           dispatch={dispatch}
-          onRemoveItems={(ids) => board.current?.removeItems(ids)}
+          onRemoveItems={removeItems}
         />
       </Sidebar>
 

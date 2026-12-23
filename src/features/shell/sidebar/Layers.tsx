@@ -1,4 +1,5 @@
 import {
+  memo,
   useRef,
   useState,
   type Dispatch,
@@ -36,7 +37,15 @@ interface Props {
   onRemoveItems(ids: string[]): void;
 }
 
-export function Layers({ items, folders, refs, selection, setSelection, dispatch, onRemoveItems }: Props) {
+export const Layers = memo(function Layers({
+  items,
+  folders,
+  refs,
+  selection,
+  setSelection,
+  dispatch,
+  onRemoveItems,
+}: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [menu, setMenu] = useState<(Point & { id: string; folder: boolean; trigger: HTMLButtonElement | null }) | null>(
@@ -361,4 +370,4 @@ export function Layers({ items, folders, refs, selection, setSelection, dispatch
       )}
     </section>
   );
-}
+});

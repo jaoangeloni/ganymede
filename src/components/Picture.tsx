@@ -53,6 +53,7 @@ export function Picture({ reference, resolution = 0, alt = "", loading, fit = "c
             onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
           }}
           onError={() => fail(source)}
+          onAnimationEnd={() => setLoaded((current) => current && { ...current, late: false })}
           className={`relative size-full ${className} ${!shown || replaced ? "opacity-0" : loaded.late ? "animate-develop" : ""}`}
         />
       )}

@@ -193,7 +193,8 @@ export function useBoardGestures({
       };
       setMarquee(box);
       const hits = marqueeHits(items, box, view);
-      return setSelection([...new Set([...drag.base, ...hits])]);
+      const picked = [...new Set([...drag.base, ...hits])];
+      return setSelection((current) => (current.join() === picked.join() ? current : picked));
     }
     const [dx, dy] = [event.clientX - drag.startX, event.clientY - drag.startY];
     if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
