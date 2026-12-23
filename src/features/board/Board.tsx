@@ -411,6 +411,7 @@ export function Board({
         scene={scene}
         links={links}
         view={view}
+        settled={space.board.viewport.scale}
         cursor={cursor || "cursor-auto [&_[data-pin][role=button]]:cursor-grab"}
         selection={selection}
         refs={refs}

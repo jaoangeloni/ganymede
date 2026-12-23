@@ -5,6 +5,7 @@ import type { Reference } from "../types";
 import { ImagePlaceholder } from "./ImagePlaceholder";
 
 const SWIFT_LOAD_MS = 200;
+const TINY = 128;
 
 interface Props {
   reference: Reference;
@@ -18,61 +19,45 @@ interface Props {
 export function Picture({ reference, resolution = 0, alt = "", loading, fit = "cover", onSize }: Props) {
   const [mounted] = useState(() => performance.now());
   const [failed, setFailed] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState<{ url: string; longSide: number; late: boolean }>();
-  const [fullSize, setFullSize] = useState<string>();
+  const [shown, setShown] = useState<{ url: string; late: boolean }>();
+  const [thumbSide, setThumbSide] = useState(Infinity);
 
   const original = srcOf(reference.imageUrl);
-  const cached = reference.source === "local" ? "" : mediaUrl("thumb", reference.id);
-  const source = [srcOf(reference.thumbUrl), original, cached].find((url) => url && !failed.includes(url));
-  const fail = (url: string) => setFailed((current) => [...current, url]);
-  const className = fit === "cover" ? "object-cover" : "object-contain";
-  const shown = loaded && loaded.url === source;
-  const sharp =
-    reference.animated || resolution === "original" || fullSize === original || (shown && resolution > loaded.longSide);
+  const thumb = srcOf(reference.thumbUrl);
+  const small = mediaUrl("thumb", reference.id);
+  const tiny = resolution !== "original" && resolution > 0 && resolution <= TINY;
+  const sharp = shown && (reference.animated || resolution === "original" || resolution > thumbSide);
+  const enough = !resolution && shown?.url !== original ? shown?.url : undefined;
+  const ranked = sharp ? [original, thumb, small] : tiny ? [small, thumb, original] : [thumb, original, small];
+  const wanted = [enough, ...ranked].find((url) => url && !failed.includes(url));
+  const layers = [...new Set([shown?.url, wanted])].flatMap((url) => url ?? []);
   const seeThrough = reference.source === "local" || reference.animated;
-  const replaced = seeThrough && fullSize === original;
 
   return (
     <>
-      {!shown && <ImagePlaceholder unavailable={!source} alt={alt} />}
+      {!shown && <ImagePlaceholder unavailable={!wanted} alt={alt} />}
       {shown && seeThrough && <span aria-hidden className="absolute inset-px bg-white/80" />}
-      {source && (
+      {layers.map((url, index) => (
         <img
-          src={source}
-          alt={alt}
-          loading={loading}
+          key={url}
+          src={url}
+          alt={index ? "" : alt}
+          loading={shown ? "eager" : loading}
           draggable={false}
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={({ currentTarget }) => {
-            setLoaded({
-              url: source,
-              longSide: Math.max(currentTarget.naturalWidth, currentTarget.naturalHeight),
-              late: performance.now() - mounted > SWIFT_LOAD_MS,
-            });
-            onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
-          }}
-          onError={() => fail(source)}
-          onAnimationEnd={() => setLoaded((current) => current && { ...current, late: false })}
-          className={`relative size-full ${className} ${!shown || replaced ? "opacity-0" : loaded.late ? "animate-develop" : ""}`}
-        />
-      )}
-      {sharp && original && original !== source && !failed.includes(original) && (
-        <img
-          src={original}
-          loading={resolution === "original" ? "eager" : "lazy"}
-          alt=""
-          draggable={false}
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={({ currentTarget }) => {
-            const show = () => setFullSize(original);
+            const { naturalWidth, naturalHeight } = currentTarget;
+            const show = () => setShown({ url, late: !shown && performance.now() - mounted > SWIFT_LOAD_MS });
+            if (url === thumb) setThumbSide(Math.max(naturalWidth, naturalHeight));
             void currentTarget.decode().then(show, show);
+            onSize?.(naturalWidth, naturalHeight);
           }}
-          onError={() => fail(original)}
-          className={`pointer-events-none absolute inset-0 size-full ${className} ${fullSize === original ? "opacity-100" : "opacity-0"}`}
+          onError={() => setFailed((current) => [...current, url])}
+          onAnimationEnd={() => setShown({ url, late: false })}
+          className={`absolute inset-0 size-full ${fit === "cover" ? "object-cover" : "object-contain"} ${url !== shown?.url ? "opacity-0" : shown.late && !tiny ? "animate-develop" : ""}`}
         />
-      )}
+      ))}
     </>
   );
 }

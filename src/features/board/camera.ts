@@ -5,7 +5,8 @@ export const MAX_SCALE = 2;
 
 const FIT_PADDING = { side: 72, bottom: 136 };
 const DOTS = { world: 20, min: 10 };
-const CELL = 256;
+const CELL = 128;
+const MARGIN = 2;
 
 interface Size {
   width: number;
@@ -56,12 +57,14 @@ export function zoomBetween(a: Viewport, b: Viewport, k: number): Viewport {
   return { scale: a.scale * Math.exp(logRatio * k), x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
+export const rasterScale = (scale: number, settled: number) =>
+  scale > 1 || (scale > 0.5 && settled > 0.5) ? MAX_SCALE : 1;
+
 export function nearby({ x, y, scale }: Viewport): Box {
-  const cell = CELL / 2 ** Math.round(Math.log2(scale));
-  const before = (offset: number) => (Math.floor(-offset / scale / cell) - 1) * cell;
-  const after = (offset: number, size: number) => (Math.ceil((size - offset) / scale / cell) + 1) * cell;
-  const [left, top] = [before(x), before(y)];
-  return { x: left, y: top, w: after(x, window.innerWidth) - left, h: after(y, window.innerHeight) - top };
+  const from = (offset: number) => ((Math.floor(-offset / CELL) - MARGIN) * CELL) / scale;
+  const to = (offset: number, size: number) => ((Math.ceil((size - offset) / CELL) + MARGIN) * CELL) / scale;
+  const [left, top] = [from(x), from(y)];
+  return { x: left, y: top, w: to(x, window.innerWidth) - left, h: to(y, window.innerHeight) - top };
 }
 
 export function dotGrid({ scale }: Viewport) {

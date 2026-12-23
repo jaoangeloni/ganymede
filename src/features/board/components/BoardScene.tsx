@@ -3,7 +3,7 @@ import { Picture } from "../../../components/Picture";
 import { hasImageSize } from "../../../lib/library";
 import type { BoardLink, Box, Point, Reference, Viewport } from "../../../types";
 import { type boardItems, cornerOf, CORNERS, itemLabel, overlaps, type Item } from "../geometry";
-import { MAX_SCALE, nearby, pixelDensity } from "../camera";
+import { MAX_SCALE, nearby, pixelDensity, rasterScale } from "../camera";
 import { NOTE, PIN, shapeColor } from "../pins";
 import { BoardConnections } from "./BoardConnections";
 import { CONNECTION_SIDES, type Linking } from "../connections";
@@ -13,6 +13,8 @@ interface ItemsProps {
   links: BoardLink[];
   near: Box;
   scale: number;
+  settled: number;
+  raster: number;
   selection: string[];
   refs: Record<string, Reference>;
   live: Map<string, Item> | null;
@@ -28,7 +30,7 @@ interface ItemsProps {
   onImageSize(id: string, width: number, height: number): void;
 }
 
-interface SceneProps extends Omit<ItemsProps, "near" | "scale"> {
+interface SceneProps extends Omit<ItemsProps, "near" | "scale" | "raster"> {
   view: Viewport;
   cursor: string;
 }
@@ -42,17 +44,18 @@ export function BoardScene({ view, cursor, ...props }: SceneProps) {
   useSyncExternalStore(onResize, () => `${window.innerWidth} ${window.innerHeight}`);
   const { x, y, w, h } = nearby(view);
   const near = useMemo(() => ({ x, y, w, h }), [x, y, w, h]);
+  const raster = rasterScale(view.scale, props.settled);
   return (
     <div
       data-single={props.selection.length === 1 || undefined}
-      className={`absolute top-0 left-0 will-change-[translate] ${cursor}`}
+      className={`absolute top-0 left-0 ${cursor}`}
       style={{ translate: `${view.x}px ${view.y}px` }}
     >
       <div
-        className="relative isolate origin-top-left will-change-transform"
-        style={{ zoom: MAX_SCALE, transform: `scale(${view.scale / MAX_SCALE})` }}
+        className="relative isolate origin-top-left"
+        style={{ zoom: raster, transform: `scale(${view.scale / raster})` }}
       >
-        <Items {...props} near={near} scale={view.scale} />
+        <Items {...props} near={near} scale={view.scale} raster={raster} />
       </div>
     </div>
   );
@@ -63,6 +66,8 @@ const Items = memo(function Items({
   links,
   near,
   scale,
+  settled,
+  raster,
   selection,
   refs,
   live,
@@ -77,7 +82,7 @@ const Items = memo(function Items({
   selectItem,
   onImageSize,
 }: ItemsProps) {
-  const pixels = pixelDensity(scale);
+  const pixels = pixelDensity(settled);
   const picked = new Set(selection);
   const boxOf = (id: string) => live?.get(id) ?? byId.get(id);
   const depthOf = (id: string) => 2 * (stacking.get(id) ?? 0);
@@ -118,7 +123,8 @@ const Items = memo(function Items({
               Math.min(item.w, item.h) * scale >= 48
             }
             connecting={!!linking}
-            pixels={reference?.imageUrl === reference?.thumbUrl ? 0 : pixels}
+            pixels={pixels}
+            textZoom={original.kind === "note" ? MAX_SCALE / raster : 1}
             zoom={picked.has(item.id) || item.kind === "shape" || linking?.to?.id === item.id ? scale : undefined}
             scanning={scanning === item.id}
             onText={finishText}
@@ -186,6 +192,7 @@ interface NodeProps {
   controls: boolean;
   connecting: boolean;
   pixels: number;
+  textZoom: number;
   zoom?: number;
   scanning: boolean;
   onText(id: string, text: string): void;
@@ -206,6 +213,7 @@ const ItemNode = memo(function ItemNode({
   controls,
   connecting,
   pixels,
+  textZoom,
   zoom,
   scanning,
   onText,
@@ -215,6 +223,7 @@ const ItemNode = memo(function ItemNode({
   const note = item.kind === "note" ? item.source : null;
   const shape = item.kind === "shape" ? item.source : null;
   const label = itemLabel(item, reference);
+  const text = { zoom: textZoom, scale: 1 / textZoom, width: `${textZoom * 100}%`, height: `${textZoom * 100}%` };
   return (
     <div
       data-pin={item.id}
@@ -271,10 +280,15 @@ const ItemNode = memo(function ItemNode({
                   placeholder="Write…"
                   onBlur={(event) => onText(item.id, event.currentTarget.value)}
                   onKeyDown={(event) => event.key === "Escape" && event.currentTarget.blur()}
-                  className="note-text block size-full resize-none bg-transparent outline-none select-text placeholder:text-(--note-ink)/80"
+                  style={text}
+                  className="note-text block origin-top-left resize-none bg-transparent outline-none select-text placeholder:text-(--note-ink)/80"
                 />
               ) : (
-                <div data-scroll className="note-text size-full overflow-y-auto wrap-break-word whitespace-pre-wrap">
+                <div
+                  data-scroll
+                  style={text}
+                  className="note-text origin-top-left overflow-y-auto wrap-break-word whitespace-pre-wrap"
+                >
                   {note.text || <span className="opacity-80">Empty note</span>}
                 </div>
               )}
@@ -284,8 +298,8 @@ const ItemNode = memo(function ItemNode({
               <div className="print-image size-full rounded-[calc(var(--corner)/2)]">
                 <Picture
                   reference={reference}
-                  loading={hasImageSize(reference) ? "lazy" : "eager"}
-                  resolution={(Math.max(item.w, item.h) - 2 * PIN.frame) * pixels}
+                  loading={away && hasImageSize(reference) ? "lazy" : "eager"}
+                  resolution={away ? 0 : (Math.max(item.w, item.h) - 2 * PIN.frame) * pixels}
                   alt={reference.alt ?? reference.title ?? ""}
                   fit="contain"
                   onSize={
