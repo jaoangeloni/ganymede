@@ -69,12 +69,33 @@ const noise = (seed: number) => {
   return value - Math.floor(value);
 };
 
-export function scatterPins(refs: Reference[], at: Point, items: Item[]): Pin[] {
-  const occupied = items.filter(({ kind }) => kind !== "shape").map(extentOf);
-  const fits = ({ x0, y0, x1, y1 }: ReturnType<typeof extentOf>) =>
-    !occupied.some(
-      (box) => x1 + PIN.gap > box.x0 && x0 - PIN.gap < box.x1 && y1 + PIN.gap > box.y0 && y0 - PIN.gap < box.y1,
+type Extent = ReturnType<typeof extentOf>;
+
+function crowdOf(items: Item[]) {
+  const cells = new Map<number, Extent[]>();
+  const cellsOf = ({ x0, y0, x1, y1 }: Extent) => {
+    const keys: number[] = [];
+    for (let x = Math.floor((x0 - PIN.gap) / PIN.w); x * PIN.w < x1 + PIN.gap; x++)
+      for (let y = Math.floor((y0 - PIN.gap) / PIN.w); y * PIN.w < y1 + PIN.gap; y++) keys.push(x * 1e5 + y);
+    return keys;
+  };
+  const add = (box: Extent) => {
+    for (const key of cellsOf(box)) cells.set(key, [...(cells.get(key) ?? []), box]);
+  };
+  const fits = ({ x0, y0, x1, y1 }: Extent) =>
+    !cellsOf({ x0, y0, x1, y1 }).some((key) =>
+      cells
+        .get(key)
+        ?.some(
+          (box) => x1 + PIN.gap > box.x0 && x0 - PIN.gap < box.x1 && y1 + PIN.gap > box.y0 && y0 - PIN.gap < box.y1,
+        ),
     );
+  items.forEach((item) => add(extentOf(item)));
+  return { add, fits };
+}
+
+export function scatterPins(refs: Reference[], at: Point, items: Item[]): Pin[] {
+  const crowd = crowdOf(items.filter(({ kind }) => kind !== "shape"));
 
   return refs.map((ref, index) => {
     const random = (salt: number) => noise(at.x + at.y * 7 + index * 13 + salt);
@@ -89,8 +110,8 @@ export function scatterPins(refs: Reference[], at: Point, items: Item[]): Pin[] 
       const x = Math.round(at.x + reach * Math.cos(turn + step * GOLDEN_ANGLE) * SCATTER.stretch - w / 2);
       const y = Math.round(at.y + (reach * Math.sin(turn + step * GOLDEN_ANGLE)) / SCATTER.stretch - h / 2);
       const extent = extentOf({ x, y, w, h, angle });
-      if (!fits(extent)) continue;
-      occupied.push(extent);
+      if (!crowd.fits(extent)) continue;
+      crowd.add(extent);
       return { refId: ref.id, x, y, w, angle };
     }
   });
